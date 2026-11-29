@@ -7,13 +7,28 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
-## [19.10] — 2026-11-28
 ## [19.11] — 2026-11-29
+
+The replay tab measures instead of quoting canned numbers, only the screened universe can be
+traded or filled, and the session clock survives a recreated view model.
 
 ### Fixed
 
-- **C-69/C-70/C-71:** Replay metrics measured, admitted universe gating, persisted session clock — BDD-first change process and CI pipeline.
+- **A replay is a measurement (C-69).** `BacktestMetrics` starts at zero instead of painting a
+  74.6% captured move, a 4.2 s invalidation and a fabricated regime P&L table; a run with fewer
+  than 30 candles returns `insufficientHistory` with the count it was given, each run builds its
+  own seeded `FeatureEngine`, and the captured-move metric reports the share of the impulse leg
+  the close retained instead of the 100.0% every earlier run reported.
+- **Only the screened universe is tradable (C-70).** `TradingAdmission` is the single rule: the
+  offline seed admits nothing, every planned and merged board set is filtered through it, an
+  unadmitted coin cannot be paper-filled or replayed, and the Audit tab scopes its rows to the
+  admitted set while keeping the housekeeping rows.
+- **The session clock is persisted (C-71).** `SessionStartStore` resumes the stored start (a
+  corrupt, negative or future start begins at now), so a recreated view model no longer restarts
+  the header at `00:00:00`, and `SYS_BOOT` is written once per session rather than once per
+  construction.
 
+## [19.10] — 2026-11-28
 
 The defects found on the shipped v1.0.38 build are fixed: the forecast no longer reports
 NaN, the catalogue is reachable from the ledgers, Guardrails scrolls, and the emergency

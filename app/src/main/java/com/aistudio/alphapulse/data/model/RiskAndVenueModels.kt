@@ -61,19 +61,19 @@ data class AuditLogEntry(
     val message: String
 )
 
+/**
+ * C-69: nothing here is invented. Every field is zero/empty until a replay computes it;
+ * the previous defaults (74.6% captured move, a fabricated regime PnL table) were rendered
+ * on the Replay tab as if they had been measured.
+ */
 data class BacktestMetrics(
-    val capturedMoveBeforeConfirmationPct: Double = 74.6, // Edge metric
-    val averageInvalidationSpeedSec: Double = 4.2,         // Speed cutting bad ideas
-    val orderMissRatePct: Double = 8.1,
-    val maxAdverseExcursionPct: Double = 1.15,
-    val pnlByRegime: Map<String, Double> = mapOf(
-        "Bullish Continuation" to 4250.0,
-        "Bearish Continuation" to 3890.0,
-        "Transition" to 1420.0,
-        "Balance" to 890.0
-    ),
-    val falsePositiveInvalidationPct: Double = 6.4,
-    val slowInvalidationPct: Double = 3.1,
+    val capturedMoveBeforeConfirmationPct: Double = 0.0, // Edge metric
+    val averageInvalidationSpeedSec: Double = 0.0,        // Speed cutting bad ideas
+    val orderMissRatePct: Double = 0.0,
+    val maxAdverseExcursionPct: Double = 0.0,
+    val pnlByRegime: Map<String, Double> = emptyMap(),
+    val falsePositiveInvalidationPct: Double = 0.0,
+    val slowInvalidationPct: Double = 0.0,
     // §37 replay-harness outputs (computed, not canned): zero until a replay runs.
     val totalPnlUsd: Double = 0.0,
     val replayedCampaigns: Int = 0,

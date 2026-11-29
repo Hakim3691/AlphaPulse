@@ -34,10 +34,16 @@ import kotlin.random.Random
 class ReplayEngine(
     private val invalidationEngine: InvalidationEngine = InvalidationEngine(),
     private val executionEngine: ExecutionEngine = ExecutionEngine(RiskEngine()),
-    private val featureEngine: FeatureEngine = FeatureEngine(Random(0x501A5EEDL))
+    /** A fresh deterministic feature engine per run, so one replay cannot bias the next. */
+    private val featureEngineFactory: (Long) -> FeatureEngine = { seed -> FeatureEngine(Random(seed)) }
 ) {
 
     companion object {
+        /** The fixed seed every replay starts from unless the caller overrides it. */
+        const val DEFAULT_SEED = 0x501A5EEDL
+
+        /** Below this many candles the harness has nothing to replay. */
+        const val MIN_HISTORY_CANDLES = 30
         /** Intrabar subdivisions per candle (tick granularity of the replay). */
         const val TICKS_PER_CANDLE = 12
 
@@ -94,7 +100,11 @@ class ReplayEngine(
         val templates: List<TemplateStats>,
         val totalTicks: Int,
         /** True when crowding/liquidity feeds were absent and the run degraded (§37). */
-        val degradedFeeds: Boolean
+        val degradedFeeds: Boolean,
+        /** True when the persisted history was shorter than [MIN_HISTORY_CANDLES]. */
+        val insufficientHistory: Boolean = false,
+        /** How many persisted candles the run was given, so the UI can name the gap. */
+        val candleCount: Int = 0
     )
 
     /** Mutable per-campaign state accumulated across the tick walk. */
@@ -139,10 +149,21 @@ class ReplayEngine(
         spreadPct: Double? = null,
         calibration: CoinCalibration? = null,
         baselineMode: Boolean = false,
-        secondsPerTick: Double = SECONDS_PER_TICK
+        secondsPerTick: Double = SECONDS_PER_TICK,
+        seed: Long = DEFAULT_SEED
     ): ReplayResult {
-        if (candles.size < 30) {
-            return ReplayResult(BacktestMetrics(), emptyList(), emptyList(), 0, fundingRatePct == null)
+        if (candles.size < MIN_HISTORY_CANDLES) {
+            // §37 honest degradation: no history means no measurement. Returning the
+            // model's defaults here was what put invented numbers on the Replay tab.
+            return ReplayResult(
+                metrics = BacktestMetrics(),
+                campaigns = emptyList(),
+                templates = emptyList(),
+                totalTicks = 0,
+                degradedFeeds = fundingRatePct == null,
+                insufficientHistory = true,
+                candleCount = candles.size
+            )
         }
         val degraded = fundingRatePct == null || spreadPct == null
         val funding = fundingRatePct ?: 0.0
@@ -156,7 +177,7 @@ class ReplayEngine(
             candles.takeLast(120),
             candles.takeLast(120)
         )
-        val paths = PathEngine(featureEngine).rankCandidatePaths(candidate, map)
+        val paths = PathEngine(featureEngineFactory(seed)).rankCandidatePaths(candidate, map)
         val planned = campaignEngineFor(candidate, map, paths, calibration, baselineMode)
         val tracked = planned.map { Tracked(it) }
 
@@ -212,14 +233,14 @@ class ReplayEngine(
             // §37 path-prediction metric: pre-staged boards capture the impulse leg.
             if (stagedAtOpen && impulse >= 0.7) {
                 val extreme = if (body >= 0) candle.high else candle.low
-                capturedSum += (abs(extreme - candle.open) / abs(body)).coerceIn(0.0, 1.0) * 100.0
+                capturedSum += ReplayMetrics.capturedMovePct(candle.open, candle.close, extreme)
                 capturedSamples++
             }
         }
 
         return summarize(
             tracked, tick, candles.last().close * scale, candidate,
-            capturedSum, capturedSamples, degraded, secondsPerTick
+            capturedSum, capturedSamples, degraded, secondsPerTick, candles.size
         )
     }
 
@@ -385,7 +406,8 @@ class ReplayEngine(
         capturedSum: Double,
         capturedSamples: Int,
         degraded: Boolean,
-        secondsPerTick: Double
+        secondsPerTick: Double,
+        candleCount: Int
     ): ReplayResult {
         var totalPnl = 0.0
         val replays = mutableListOf<CampaignReplay>()
@@ -447,7 +469,15 @@ class ReplayEngine(
             filledSliceCount = replays.sumOf { it.fillCount },
             proactiveEdgeVsBaselinePct = 0.0
         )
-        return ReplayResult(metrics, replays, templateStats(replays), totalTicks, degraded)
+        return ReplayResult(
+            metrics = metrics,
+            campaigns = replays,
+            templates = templateStats(replays),
+            totalTicks = totalTicks,
+            degradedFeeds = degraded,
+            insufficientHistory = false,
+            candleCount = candleCount
+        )
     }
 
     private fun atrSharePct(candidate: CryptoAsset, fraction: Double): Double {

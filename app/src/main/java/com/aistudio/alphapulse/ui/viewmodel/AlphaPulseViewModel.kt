@@ -15,6 +15,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aistudio.alphapulse.data.db.DecisionRecordEntity
+import com.aistudio.alphapulse.data.local.SessionClock
+import com.aistudio.alphapulse.data.local.SessionStartStore
 import com.aistudio.alphapulse.data.db.PredictionEntity
 import com.aistudio.alphapulse.data.model.ChartPoint
 import com.aistudio.alphapulse.data.model.ForecastTarget
@@ -240,7 +242,12 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     private var assetCycleJob: Job? = null
     private var countdownJob: Job? = null
     private var calibrationJob: Job? = null
-    private val sessionStartTimestamp = System.currentTimeMillis()
+    /**
+     * C-71: the session clock is persisted, so a recreated view model resumes it instead
+     * of restarting the header at 00:00:00 (which made the displayed session go backwards).
+     */
+    private val sessionStore = SessionStartStore.from(application)
+    private val sessionStartTimestamp = sessionStore.startOrBegin(System.currentTimeMillis())
 
     /**
      * C-62: this screen is the workspace's only selector, so its pick is published to the
@@ -402,7 +409,10 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         sessionTimerJob = viewModelScope.launch {
             while (isActive) {
                 delay(1000)
-                val elapsed = (System.currentTimeMillis() - sessionStartTimestamp) / 1000
+                val elapsed = SessionClock.elapsedSeconds(
+                    sessionStartTimestamp,
+                    System.currentTimeMillis()
+                )
                 _uiState.update { it.copy(sessionElapsedSeconds = elapsed) }
             }
         }

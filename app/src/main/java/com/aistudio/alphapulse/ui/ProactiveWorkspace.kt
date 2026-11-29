@@ -273,10 +273,16 @@ fun ProactiveWorkspaceScreen(
                         onRunScenario = actions.onRunScenario,
                         lastReplay = state.lastReplay,
                         isReplayRunning = state.isReplayRunning,
-                        onRunReplay = actions.onRunReplay
+                        onRunReplay = actions.onRunReplay,
+                        replayNotice = state.replayNotice
                     )
 
-                    ProactiveMsTab.AUDIT -> ProactiveAuditTab(entries = state.auditLogs)
+                    // C-70: the ledger only shows coin rows from the admitted universe.
+                    ProactiveMsTab.AUDIT -> ProactiveAuditTab(
+                        entries = state.auditLogs,
+                        admittedSymbols = state.admittedSymbols,
+                        universeIsLive = state.isLiveUniverse
+                    )
                     }
                 }
             }

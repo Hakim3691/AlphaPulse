@@ -51,8 +51,11 @@ class FinalizedContractGuardBddSpec {
         // one selection), C-63 (reachable modes with visible refusals) and C-64 (the
         // audit ledger grammar) extend it again; C-65 (forecast availability), C-66
         // (catalogue-to-ledger access), C-67 (one scroll container on Guardrails) and
-        // C-68 (labelled emergency controls) close the 19.10 defects. No row may disappear.
-        val expected = (1..68).map { "C-%02d".format(it) }.toSet()
+        // C-68 (labelled emergency controls) close the 19.10 defects; C-69 (replay is a
+        // measurement), C-70 (only the screened universe is tradable) and C-71 (the
+        // persisted session clock) close the replay/universe/session defects. No row may
+        // disappear.
+        val expected = (1..71).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +
