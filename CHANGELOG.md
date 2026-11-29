@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 ## [19.10] — 2026-11-28
+## [19.11] — 2026-11-29
+
+### Fixed
+
+- **C-69/C-70/C-71:** Replay metrics measured, admitted universe gating, persisted session clock — BDD-first change process and CI pipeline.
+
 
 The defects found on the shipped v1.0.38 build are fixed: the forecast no longer reports
 NaN, the catalogue is reachable from the ledgers, Guardrails scrolls, and the emergency
