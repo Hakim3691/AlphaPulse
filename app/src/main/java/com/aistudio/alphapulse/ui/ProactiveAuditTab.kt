@@ -67,11 +67,22 @@ import java.util.Locale
  * Spec Ref: Phase 2 §29, §32, §71, §72, C-22, C-64
  */
 @Composable
-fun ProactiveAuditTab(entries: List<AuditLogEntry>, modifier: Modifier = Modifier) {
+fun ProactiveAuditTab(
+    entries: List<AuditLogEntry>,
+    /** C-70: the screened universe, or null for an unfiltered preview/test ledger. */
+    admittedSymbols: Set<String>? = null,
+    universeIsLive: Boolean = false,
+    modifier: Modifier = Modifier
+) {
     var filter by remember { mutableStateOf(AuditLedgerFilter.ALL) }
     var detailed by remember { mutableStateOf<AuditLogEntry?>(null) }
 
-    val rows = AuditLedgerPresentation.visible(entries, filter)
+    val scoped = if (admittedSymbols == null) {
+        entries
+    } else {
+        AuditUniverseScope.within(entries, admittedSymbols, universeIsLive)
+    }
+    val rows = AuditLedgerPresentation.visible(scoped, filter)
 
     Column(
         modifier = modifier
@@ -80,8 +91,8 @@ fun ProactiveAuditTab(entries: List<AuditLogEntry>, modifier: Modifier = Modifie
             .padding(top = 8.dp)
             .testTag("proactive_audit_tab")
     ) {
-        AuditLedgerSummary(entries = entries, filter = filter)
-        AuditLedgerFilters(entries = entries, filter = filter, onSelect = { filter = it })
+        AuditLedgerSummary(entries = scoped, filter = filter)
+        AuditLedgerFilters(entries = scoped, filter = filter, onSelect = { filter = it })
 
         if (rows.isEmpty()) {
             Box(
@@ -95,7 +106,7 @@ fun ProactiveAuditTab(entries: List<AuditLogEntry>, modifier: Modifier = Modifie
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (entries.isEmpty()) {
+                    text = if (scoped.isEmpty()) {
                         "No audit decisions recorded yet — rows appear as the engine stages, cancels or flattens a board."
                     } else {
                         "No ${filter.label.lowercase()} rows in the ledger."

@@ -80,6 +80,37 @@ object AuditLedgerPresentation {
         }
 }
 
+/**
+ * C-70 — the ledger shows the universe the desk is actually trading.
+ *
+ * A coin row survives only when its coin is admitted by the live screen. Rows that
+ * describe the app rather than a coin (PORTFOLIO/ALL assets, SYS_/MODE_ campaign ids) are
+ * always kept, so the reason a session started, a mode was refused or diagnostics ran
+ * does not disappear with the universe filter.
+ *
+ * Spec Ref: §29, §71, C-64, C-70
+ */
+object AuditUniverseScope {
+
+    private val HOUSEKEEPING_ASSETS = setOf("PORTFOLIO", "ALL")
+
+    fun within(
+        entries: List<AuditLogEntry>,
+        admittedSymbols: Set<String>?,
+        universeIsLive: Boolean
+    ): List<AuditLogEntry> {
+        val admitted = if (universeIsLive && admittedSymbols != null) admittedSymbols else emptySet()
+        return entries.filter { entry ->
+            val asset = entry.asset.trim()
+            asset.isEmpty() ||
+                HOUSEKEEPING_ASSETS.contains(asset) ||
+                entry.campaignId.startsWith("SYS_") ||
+                entry.campaignId.startsWith("MODE_") ||
+                admitted.contains(asset)
+        }
+    }
+}
+
 /** Test tags the audit ledger specs address instead of matching label strings. */
 object ProactiveAuditTags {
     const val LEDGER = "audit_ledger"

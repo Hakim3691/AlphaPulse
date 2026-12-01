@@ -38,6 +38,7 @@ import com.aistudio.alphapulse.data.model.BacktestMetrics
 import com.aistudio.alphapulse.engine.SimulationScenario
 import com.aistudio.alphapulse.ui.theme.AmberWarning
 import com.aistudio.alphapulse.engine.ReplayEngine.ReplayResult
+import com.aistudio.alphapulse.ui.ReplayPresentation
 import com.aistudio.alphapulse.ui.theme.CardBackground
 import com.aistudio.alphapulse.ui.theme.CardBorder
 import com.aistudio.alphapulse.ui.theme.CrimsonBear
@@ -55,6 +56,8 @@ fun SimulationScreen(
     lastReplay: ReplayResult? = null,
     isReplayRunning: Boolean = false,
     onRunReplay: (Boolean) -> Unit = {},
+    /** C-69: why the last replay could not measure this coin, when it could not. */
+    replayNotice: String? = null,
     modifier: Modifier = Modifier
 ) {
     val scenarios = listOf(
@@ -142,31 +145,31 @@ fun SimulationScreen(
 
                 MetricItem(
                     title = "Captured Move Before Confirmation",
-                    value = "${metrics.capturedMoveBeforeConfirmationPct}%",
+                    value = ReplayPresentation.percent(metrics.capturedMoveBeforeConfirmationPct),
                     explanation = "Edge metric: validates proactive staging enters ahead of crowd",
                     valueColor = EmeraldBull
                 )
                 MetricItem(
                     title = "Avg Invalidation Speed",
-                    value = "${metrics.averageInvalidationSpeedSec} sec",
+                    value = ReplayPresentation.seconds(metrics.averageInvalidationSpeedSec),
                     explanation = "Speed cutting bad ideas before adverse momentum expands",
                     valueColor = CyanAccent
                 )
                 MetricItem(
                     title = "Order Miss Rate",
-                    value = "${metrics.orderMissRatePct}%",
+                    value = ReplayPresentation.percent(metrics.orderMissRatePct),
                     explanation = "Passive limit orders missed due to frontrunning or fast cancels",
                     valueColor = SlateTextPrimary
                 )
                 MetricItem(
                     title = "Max Adverse Excursion (MAE)",
-                    value = "${metrics.maxAdverseExcursionPct}%",
+                    value = ReplayPresentation.percent(metrics.maxAdverseExcursionPct),
                     explanation = "Max unrealized heat absorbed across active campaign slices",
                     valueColor = AmberWarning
                 )
                 MetricItem(
                     title = "False Positive Invalidation Rate",
-                    value = "${metrics.falsePositiveInvalidationPct}%",
+                    value = ReplayPresentation.percent(metrics.falsePositiveInvalidationPct),
                     explanation = "Premature cancellations before original target was reached",
                     valueColor = SlateTextMuted
                 )
@@ -219,7 +222,29 @@ fun SimulationScreen(
                         Text("Run Symmetric Baseline", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
-                lastReplay?.let { replay ->
+                if (replayNotice != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = replayNotice,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = AmberWarning,
+                            fontSize = 9.sp
+                        ),
+                        modifier = Modifier.testTag("replay_notice")
+                    )
+                } else if (lastReplay == null && !isReplayRunning) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "No replay has run for this coin yet. Replay History measures it over " +
+                            "the persisted 1h candles.",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = SlateTextMuted,
+                            fontSize = 9.sp
+                        ),
+                        modifier = Modifier.testTag("replay_empty")
+                    )
+                }
+                lastReplay?.takeIf { !it.insufficientHistory }?.let { replay ->
                     Spacer(modifier = Modifier.height(10.dp))
                     ReplayStatRow(
                         label = "Replayed boards",
@@ -231,15 +256,22 @@ fun SimulationScreen(
                     )
                     ReplayStatRow(
                         label = "Replay PnL",
-                        value = "$${replay.metrics.totalPnlUsd}"
+                        value = ReplayPresentation.usd(replay.metrics.totalPnlUsd)
                     )
                     ReplayStatRow(
                         label = "Miss rate / Max adverse excursion",
-                        value = "${replay.metrics.orderMissRatePct}% / ${replay.metrics.maxAdverseExcursionPct}%"
+                        value = ReplayPresentation.percent(replay.metrics.orderMissRatePct) +
+                            " / " + ReplayPresentation.percent(replay.metrics.maxAdverseExcursionPct)
                     )
                     ReplayStatRow(
                         label = "False-positive / slow invalidations",
-                        value = "${replay.metrics.falsePositiveInvalidationPct}% / ${replay.metrics.slowInvalidationPct}%"
+                        value =
+                            ReplayPresentation.percent(replay.metrics.falsePositiveInvalidationPct) +
+                                " / " + ReplayPresentation.percent(replay.metrics.slowInvalidationPct)
+                    )
+                    ReplayStatRow(
+                        label = "Replay candles",
+                        value = "${replay.candleCount}"
                     )
                     if (replay.degradedFeeds) {
                         Text(
@@ -283,11 +315,11 @@ fun SimulationScreen(
                             style = MaterialTheme.typography.labelSmall.copy(color = SlateTextPrimary, fontSize = 10.sp)
                         )
                         Text(
-                            text = "+$${pnl.toInt()} USD",
+                            text = "${ReplayPresentation.usd(pnl)} USD",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
-                                color = EmeraldBull,
+                                color = if (pnl < 0) CrimsonBear else EmeraldBull,
                                 fontSize = 10.sp
                             )
                         )

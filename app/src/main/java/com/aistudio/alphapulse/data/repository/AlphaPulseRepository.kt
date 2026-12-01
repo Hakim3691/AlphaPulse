@@ -58,10 +58,14 @@ import com.aistudio.alphapulse.domain.ml.TsfmInput
 import com.aistudio.alphapulse.domain.quant.QuantNarrativeAgent
 import com.aistudio.alphapulse.domain.pattern.PatternCandle
 import com.aistudio.alphapulse.domain.pattern.PatternForecastEvidence
+import com.aistudio.alphapulse.domain.pattern.PatternSkipAudit
 import com.aistudio.alphapulse.domain.pattern.PatternHorizon
 import com.aistudio.alphapulse.domain.pattern.PatternLedgerEngine
 import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
 import com.aistudio.alphapulse.domain.pattern.PatternSgdModel
+import com.aistudio.alphapulse.domain.pattern.PatternSequence
+import com.aistudio.alphapulse.domain.pattern.PatternStage
+import com.aistudio.alphapulse.domain.pattern.PatternTrajectory
 import com.aistudio.alphapulse.domain.strategy.QuantStrategyEngine
 import com.aistudio.alphapulse.domain.strategy.ScreenerSignal
 import com.aistudio.alphapulse.domain.strategy.SignalDirection
@@ -177,6 +181,13 @@ class AlphaPulseRepository(
     private data class CachedPatternSeries(val fetchedAt: Long, val candles: List<PatternCandle>)
 
     private val patternSeriesCache = HashMap<String, CachedPatternSeries>()
+
+    /**
+     * C-72: the refusal last printed per boundary. A horizon with no open prediction runs
+     * every cycle, so the `§73 skip` line is a change of state rather than a heartbeat — it
+     * must not bury the `§73 issue` rows it sits beside.
+     */
+    private val patternSkipAudit = PatternSkipAudit()
 
     /** The §74 board's shared bar series: one symbol at a time, refreshed once per bar. */
     private data class CachedStrategySeries(
@@ -1093,8 +1104,8 @@ class AlphaPulseRepository(
         // §73 + §16: the pattern ledger scores the same mounted ensemble on this same
         // inference pass. One network call and one model pass feed both ledgers, and a
         // horizon with no mounted model records that instead of inventing a drift.
-        runPatternLedger(symbol, now) { horizon ->
-            patternForecastFor(tsfmForecasts, modelState, currentSpot, horizon)
+        runPatternLedger(symbol, now) { horizon, stage ->
+            patternForecastFor(tsfmForecasts, modelState, currentSpot, horizon, stage, now)
         }
 
         val forecastTargets = mutableListOf<ForecastTarget>()
@@ -1645,6 +1656,7 @@ class AlphaPulseRepository(
         database.patternLedgerDao().clearAll()
         database.patternLedgerDao().clearWeights()
         patternSeriesCache.clear()
+        patternSkipAudit.clear()
     }
 
     /**
@@ -1657,8 +1669,12 @@ class AlphaPulseRepository(
     suspend fun runPatternLedger(
         symbol: String,
         now: Long = System.currentTimeMillis(),
-        /** The mounted ensemble's evidence for a horizon; NONE when nothing is mounted. */
-        forecastFor: (PatternHorizon) -> PatternForecastEvidence = { PatternForecastEvidence.NONE }
+        /**
+         * The mounted ensemble's evidence for a horizon; NONE when nothing is mounted. The
+         * aligned stage is passed along so the models can score the candles still missing.
+         */
+        forecastFor: (PatternHorizon, PatternStage?) -> PatternForecastEvidence =
+            { _, _ -> PatternForecastEvidence.NONE }
     ) {
         val asset = symbol.removeSuffix("USDT")
         val dao = database.patternLedgerDao()
@@ -1666,6 +1682,8 @@ class AlphaPulseRepository(
         for (horizon in PatternHorizon.entries) {
             val series = patternSeries(symbol, horizon, now)
             if (series.size < 2) continue
+            // C-72: where the formation currently stands, before anything is issued.
+            val stage = PatternSequence.align(series, horizon)
 
             val classes = PatternTaxonomy.idsFor(horizon)
             val key = "$asset#${horizon.id}"
@@ -1715,14 +1733,58 @@ class AlphaPulseRepository(
             // One open prediction per horizon: the previous one must settle first.
             val stillOpen = dao.openFor(asset, horizon.id)
             if (stillOpen.none { it.targetTime > now }) {
-                PatternLedgerEngine.issue(
+                val evidence = forecastFor(horizon, stage)
+                val attempt = PatternLedgerEngine.attempt(
                     symbol = symbol,
                     candles = series,
                     horizon = horizon,
                     nowMs = now,
-                    forecast = forecastFor(horizon)
-                )?.let { entry ->
+                    forecast = evidence,
+                    stage = stage
+                )
+                val entry = attempt.entry
+                if (entry != null) {
                     dao.insert(PatternLedgerEntity.from(entry))
+                    // C-72/C-73: every part of the composite is auditable at issue time.
+                    // The row carries the slot and the model terms in memory; only the
+                    // confidence is persisted until the schema is allowed to move. Read
+                    // from the entry, never from the caller's stage, so the line always
+                    // describes the row that was actually written.
+                    Log.d(
+                        "AlphaPulseRepository",
+                        "§73 issue ${entry.id} ${entry.predictedPatternName.replace(' ', '_')} " +
+                            "slot=${entry.slotLabel ?: "--"} fit=${patternScore(entry.slotFit)} " +
+                            "ml=${patternScore(entry.mlProbability)} " +
+                            "agree=${patternScore(entry.mlAgreement)} " +
+                            "ageMs=${entry.mlStalenessMs ?: "--"} " +
+                            "health=${patternScore(entry.weightHealth)} " +
+                            "conf=${patternScore(entry.confidence)} " +
+                            "src=${entry.tsfmProvider.ifEmpty { "--" }} " +
+                            "aligned=${entry.tsfmAligned ?: "--"}"
+                    )
+                } else {
+                    // C-72: a refusal is evidence too — the line names the sequence the floor
+                    // turned down and the composite that failed it, so "under the floor" is
+                    // never mistaken for "nothing was forming". It is printed once per
+                    // boundary and again only when the refusal changes (reason, sequence or
+                    // slot), never once per cycle: the issue lines are the review subject.
+                    val target = PatternLedgerEngine.targetTimestamp(now, horizon)
+                    val id = PatternLedgerEngine.idOf(symbol, horizon, target)
+                    if (patternSkipAudit.shouldLog(id, attempt)) {
+                        val composite = attempt.composite
+                        Log.d(
+                            "AlphaPulseRepository",
+                            "§73 skip $id " +
+                                "reason=${attempt.skip} " +
+                                "slot=${attempt.stage?.slotLabel ?: "--"} " +
+                                "fit=${patternScore(composite?.geometryFit)} " +
+                                "ml=${patternScore(composite?.mlProbability)} " +
+                                "agree=${patternScore(composite?.agreement)} " +
+                                "ageMs=${composite?.stalenessMs ?: "--"} " +
+                                "health=${patternScore(composite?.weightHealth)} " +
+                                "conf=${patternScore(composite?.confidence)}"
+                        )
+                    }
                 }
             }
         }
@@ -1739,12 +1801,22 @@ class AlphaPulseRepository(
      * ensemble (all shares still at zero) averages the models that did answer. No model,
      * no evidence: the row records that instead of a synthetic drift.
      */
+    /** Two-decimal rendering for the §73 audit line; `--` when the term is absent. */
+    private fun patternScore(value: Double?): String =
+        value?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "--"
+
     private fun patternForecastFor(
         forecasts: Map<String, TsfmForecast>,
         modelState: ModelState,
         spot: Double,
-        horizon: PatternHorizon
+        horizon: PatternHorizon,
+        stage: PatternStage?,
+        nowMs: Long
     ): PatternForecastEvidence {
+        // C-73: the same models, read as a path. Only a forming sequence has candles left.
+        val trajectory = stage?.let {
+            PatternTrajectory.assess(forecasts, modelState, horizon, it, nowMs, spot)
+        } ?: PatternTrajectory.Result.NONE
         val chronos = forecasts[EnsembleWeighting.CHRONOS_ID]
             ?.driftPerMinute(spot, horizon.minutes)
         val timesFm = forecasts[EnsembleWeighting.TIMESFM_ID]
@@ -1774,7 +1846,14 @@ class AlphaPulseRepository(
             chronos != null -> "chronos"
             else -> "timesfm"
         }
-        return PatternForecastEvidence(provider = provider, driftPct = driftPct)
+        return PatternForecastEvidence(
+            provider = provider,
+            driftPct = driftPct,
+            mlProbability = trajectory.probability,
+            agreement = trajectory.agreement,
+            stalenessMs = trajectory.stalenessMs,
+            weightHealth = trajectory.weightHealth
+        )
     }
 
     /**

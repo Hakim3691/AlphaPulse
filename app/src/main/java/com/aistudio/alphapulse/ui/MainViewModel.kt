@@ -11,6 +11,7 @@ import com.aistudio.alphapulse.data.local.CampaignEntity
 import com.aistudio.alphapulse.data.db.AppDatabase as AlphaDatabase
 import com.aistudio.alphapulse.data.local.DatabaseRepository
 import com.aistudio.alphapulse.data.local.ExecutionModeStore
+import com.aistudio.alphapulse.data.local.SessionStartStore
 import com.aistudio.alphapulse.data.model.AuditLogAction
 import com.aistudio.alphapulse.data.model.AuditLogEntry
 import com.aistudio.alphapulse.data.model.BacktestMetrics
@@ -36,6 +37,7 @@ import com.aistudio.alphapulse.engine.ClientOrderIds
 import com.aistudio.alphapulse.engine.LiveOrderCoordinator
 import com.aistudio.alphapulse.engine.LiveOrderDesk
 import com.aistudio.alphapulse.engine.OrderStager
+import com.aistudio.alphapulse.engine.TradingAdmission
 import com.aistudio.alphapulse.engine.ExecutionEngine
 import com.aistudio.alphapulse.engine.ExecutionGuardrails
 import com.aistudio.alphapulse.engine.FeatureEngine
@@ -125,6 +127,10 @@ data class MainUiState(
     val lastReplay: ReplayResult? = null,
     /** True while the §37 replay is computing. */
     val isReplayRunning: Boolean = false,
+    /** C-69: why the last replay could not measure the coin, when it could not. */
+    val replayNotice: String? = null,
+    /** C-70: the symbols the screen admitted; null means an unfiltered preview / test ledger. */
+    val admittedSymbols: Set<String>? = null,
     val selectedScenario: SimulationScenario? = null,
     val isSessionActive: Boolean = false,
     val isOrphanedOrderWarningOpen: Boolean = false,
@@ -177,6 +183,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** C-63: the one persisted execution mode; a restart restores what was chosen. */
     private val executionModeStore = ExecutionModeStore.from(application)
+
+    /** C-71: the one persisted session start, shared with the AlphaPulse header. */
+    private val sessionStore = SessionStartStore.from(application)
 
     /** C-62: AlphaPulse's selection, shared with this engine instead of re-chosen here. */
     private val selectionStore = WorkspaceSelectionStore.shared
@@ -417,12 +426,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         val map = structureEngine.buildLevelMap(defaultAsset)
         val candidatePaths = pathEngine.rankCandidatePaths(defaultAsset, map)
-        val initialCampaigns = campaignEngine.planCampaigns(
-            defaultAsset,
-            map,
-            candidatePaths,
-            forecasts = forecastsBySymbol[defaultAsset.symbol].orEmpty()
-        )
+        // C-70: the offline seed is a first-frame placeholder, not an admitted universe.
+        // Planning (and therefore staging and paper-filling) its rows is what traded a
+        // coin the screen had never admitted, so the seed paints no boards at all.
+        val initialCampaigns = emptyList<Campaign>()
         // §4: deterministic evidence even for the seed placeholder — no Random values
         // are ever painted as if they were market data.
         val initialEvidence = liveProvider.buildEvidenceFrame(defaultAsset)
@@ -433,9 +440,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             levelMap = map,
             paths = candidatePaths,
             campaigns = initialCampaigns,
-            selectedCampaign = initialCampaigns.firstOrNull(),
+            selectedCampaign = null,
             liveEvidence = initialEvidence,
-            selectedScenario = simulationHarness.availableScenarios.first()
+            selectedScenario = simulationHarness.availableScenarios.first(),
+            admittedSymbols = TradingAdmission.admittedSymbols(initialAssets, universeIsLive = false)
         )
 
         // Sync with local Room persistence
@@ -460,14 +468,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             repository.saveAssets(entities)
 
-            // Log startup
-            repository.logAction(
-                asset = defaultAsset.symbol,
-                campaignId = "SYS_BOOT",
-                action = AuditLogAction.CAMPAIGN_STAGED,
-                reasonCode = "SYSTEM_INITIALIZED",
-                message = "Proactive Market Structure Engine initialized in ${_uiState.value.executionMode.displayName} mode"
-            )
+            // C-71: one boot row per session, not one per recreated view model.
+            if (sessionStore.claimBoot(System.currentTimeMillis())) {
+                repository.logAction(
+                    asset = defaultAsset.symbol,
+                    campaignId = "SYS_BOOT",
+                    action = AuditLogAction.CAMPAIGN_STAGED,
+                    reasonCode = "SYSTEM_INITIALIZED",
+                    message = "Proactive Market Structure Engine initialized in " +
+                        "${_uiState.value.executionMode.displayName} mode"
+                )
+            }
         }
 
         startActiveDeltaMode(defaultAsset)
@@ -508,8 +519,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         val evidence = liveProvider.buildEvidenceFrame(chosen)
         // Phase 4: preserve reconciled fills, then run the staging gate (§22 step 7, §36).
+        // C-70: only admitted coins reach the gate; an offline seed stages nothing.
+        val admitted = TradingAdmission.admittedSymbols(universe, isLive)
         val merged = mergeFillState(planned, _uiState.value.campaigns)
-        val gatedCampaigns = gateAndLog(merged)
+        val gatedCampaigns = gateAndLog(
+            TradingAdmission.admitting(merged, symbolOf = { it.asset }, universe = universe, universeIsLive = isLive)
+        )
         // C-62: a refresh may re-plan the book; it must not close the board the operator
         // was inspecting. The selection is kept by id, falling back to the leading board
         // only when that board no longer exists.
@@ -527,6 +542,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             liveEvidence = evidence,
             calibration = calibration,
             isLiveUniverse = isLive,
+            admittedSymbols = admitted,
             layeredEvidence = layeredEvidenceFor(chosen.symbol)
         )
         routeLiveBoards(gatedCampaigns)
@@ -609,7 +625,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             forecasts = forecastsBySymbol[asset.symbol].orEmpty()
         )
         val evidence = liveProvider.buildEvidenceFrame(asset)
-        val gatedPlanned = gateAndLog(mergeFillState(planned, _uiState.value.campaigns))
+        // C-70: a seed row is inspectable but never staged.
+        val gatedPlanned = gateAndLog(
+            TradingAdmission.admitting(
+                items = mergeFillState(planned, _uiState.value.campaigns),
+                symbolOf = { it.asset },
+                universe = _uiState.value.assets,
+                universeIsLive = _uiState.value.isLiveUniverse
+            )
+        )
 
         // C-62: the engine's own selection is a selection too, recorded in the one store.
         selectionStore.select(asset.symbol)
@@ -1130,7 +1154,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     // The audit trail records exactly why the metrics stay neutral.
                     BacktestMetrics()
                 }
-                _uiState.value = _uiState.value.copy(backtestMetrics = metrics, isReplayRunning = false)
+                val scenarioNotice = if (hadHistory) null else {
+                    ReplayPresentation.notice(
+                        symbol = asset?.symbol ?: scenario.id,
+                        insufficientHistory = true,
+                        candleCount = candles.size,
+                        minimumCandles = MIN_SCENARIO_CANDLES,
+                        symbolAdmitted = true
+                    )
+                }
+                _uiState.value = _uiState.value.copy(
+                    backtestMetrics = metrics,
+                    isReplayRunning = false,
+                    replayNotice = scenarioNotice
+                )
                 repository.logAction(
                     asset = _uiState.value.selectedAsset?.symbol ?: "SIMULATION",
                     campaignId = scenario.id,
@@ -1243,7 +1280,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // §36 Paper mode: internal fill simulation of resting slices vs live price.
                 var working = updatedCampaigns
                 if (_uiState.value.executionMode == ExecutionMode.PAPER) {
+                    val paperUniverse = _uiState.value.assets
+                    val paperUniverseIsLive = _uiState.value.isLiveUniverse
                     working = working.map { c ->
+                        // C-70: never simulate a fill for a coin the screen has not admitted.
+                        if (!TradingAdmission.admits(c.asset, paperUniverse, paperUniverseIsLive)) {
+                            return@map c
+                        }
                         val filled = executionEngine.simulatePaperFills(c, updatedAsset.lastPrice)
                         if (filled != c) {
                             repository.logAction(
@@ -1963,19 +2006,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun runReplay(baseline: Boolean = false) {
         val asset = _uiState.value.selectedAsset ?: return
+        val symbol = asset.symbol
         if (_uiState.value.isReplayRunning) return
-        _uiState.value = _uiState.value.copy(isReplayRunning = true)
+        // C-70: replaying the offline seed was how the audit tab showed a coin the screen
+        // never admitted. Refuse it, and say so on the tab instead of doing nothing.
+        if (!TradingAdmission.admits(symbol, _uiState.value.assets, _uiState.value.isLiveUniverse)) {
+            _uiState.value = _uiState.value.copy(
+                isReplayRunning = false,
+                replayNotice = ReplayPresentation.notice(
+                    symbol = symbol,
+                    insufficientHistory = false,
+                    candleCount = 0,
+                    minimumCandles = ReplayEngine.MIN_HISTORY_CANDLES,
+                    symbolAdmitted = false
+                )
+            )
+            viewModelScope.launch {
+                logLiveNote(
+                    "REPLAY",
+                    "REPLAY_SYMBOL_NOT_ADMITTED",
+                    "$symbol is not in the admitted universe; replay held until the screen admits it"
+                )
+            }
+            return
+        }
+        _uiState.value = _uiState.value.copy(isReplayRunning = true, replayNotice = null)
         viewModelScope.launch {
             try {
                 val timeframes = runCatching { universeScreener.loadTimeframes(asset.symbol) }.getOrNull()
                 val candles = timeframes?.candles1h.orEmpty()
-                if (candles.size < 30) {
+                if (candles.size < ReplayEngine.MIN_HISTORY_CANDLES) {
                     logLiveNote(
                         "REPLAY",
                         "REPLAY_INSUFFICIENT_DATA",
-                        "Replay needs >=30 persisted 1h candles for ${asset.symbol}; found ${candles.size}"
+                        "Replay needs >=${ReplayEngine.MIN_HISTORY_CANDLES} persisted 1h candles " +
+                            "for ${asset.symbol}; found ${candles.size}"
                     )
-                    _uiState.value = _uiState.value.copy(isReplayRunning = false)
+                    _uiState.value = _uiState.value.copy(
+                        isReplayRunning = false,
+                        lastReplay = null,
+                        replayNotice = ReplayPresentation.notice(
+                            symbol = symbol,
+                            insufficientHistory = true,
+                            candleCount = candles.size,
+                            minimumCandles = ReplayEngine.MIN_HISTORY_CANDLES,
+                            symbolAdmitted = true
+                        )
+                    )
                     return@launch
                 }
                 val calibration = runCatching { universeScreener.loadCalibration(asset) }.getOrNull()
@@ -2008,7 +2085,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.value = _uiState.value.copy(
                     lastReplay = result,
                     backtestMetrics = result.metrics,
-                    isReplayRunning = false
+                    isReplayRunning = false,
+                    replayNotice = null
                 )
                 repository.logAction(
                     asset = asset.symbol,
@@ -2019,7 +2097,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         "PnL $${result.metrics.totalPnlUsd}, miss rate ${result.metrics.orderMissRatePct}%"
                 )
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(isReplayRunning = false)
+                _uiState.value = _uiState.value.copy(
+                    isReplayRunning = false,
+                    replayNotice = "Replay failed for $symbol: ${e.message ?: e.javaClass.simpleName}"
+                )
                 logLiveNote(
                     "REPLAY",
                     "REPLAY_FAILED",

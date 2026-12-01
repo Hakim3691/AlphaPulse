@@ -130,7 +130,13 @@ data class PatternLedgerEntity(
     val tsfmDriftPct: Double = 0.0,
     val tsfmAligned: Boolean? = null
 ) {
-    /** The screen and the engine both speak the domain record. */
+    /**
+     * The screen and the engine both speak the domain record.
+     *
+     * The slot reading and the model terms are issue-time evidence the v9 table does not
+     * store (C-72/C-73), so they are left unset here rather than defaulted: a re-read row
+     * reports them as unknown instead of claiming a completed `1/1` formation at fit 0.00.
+     */
     fun toEntry(): PatternLedgerEntry = PatternLedgerEntry(
         id = id,
         asset = asset,
@@ -170,6 +176,7 @@ data class PatternLedgerEntity(
             tsfmProvider = entry.tsfmProvider,
             tsfmDriftPct = entry.tsfmDriftPct,
             tsfmAligned = entry.tsfmAligned
+            // slotLabel / slotFit / ml* are deliberately not persisted until the schema moves.
         )
     }
 }

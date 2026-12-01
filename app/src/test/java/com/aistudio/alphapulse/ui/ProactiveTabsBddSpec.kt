@@ -262,6 +262,7 @@ class ProactiveTabsBddSpec {
     fun `given recorded decisions when the Audit tab renders then it reads the ledger rows rather than a placeholder`() {
         render(
             state = MainUiState(
+                admittedSymbols = null,
                 auditLogs = listOf(
                     AuditLogEntry(
                         id = 1,
