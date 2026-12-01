@@ -46,6 +46,18 @@ object PatternComposite {
     /** Applied to the model term when the contributing shares are degenerate. */
     const val HEALTH_DAMP = 0.85
 
+    /** Feed latency beyond this threshold is considered degraded. */
+    const val LATENCY_THRESHOLD_MS = 250L
+
+    /** Feed latency beyond this threshold is considered severely degraded. */
+    const val LATENCY_SEVERE_MS = 1000L
+
+    /** Applied to the model term when latency is degraded. */
+    const val LATENCY_DAMP_DEGRADED = 0.85
+
+    /** Applied to the model term when latency is severely degraded. */
+    const val LATENCY_DAMP_SEVERE = 0.60
+
     /** Hard ceiling: a displayed probability is never 1.00. */
     const val CEILING = 0.99
 
@@ -101,7 +113,8 @@ object PatternComposite {
             0.0
         } else {
             mlProbability * mlShare * agreementDamp(forecast.agreement) *
-                staleDamp(forecast.stalenessMs, barMs) * healthDamp(forecast.weightHealth)
+                staleDamp(forecast.stalenessMs, barMs) * healthDamp(forecast.weightHealth) *
+                latencyDamp(forecast.latencyMs)
         }
 
         val composite = realizedTerm + mlTerm
@@ -137,5 +150,19 @@ object PatternComposite {
     private fun healthDamp(health: Double?): Double {
         if (health == null) return 1.0
         return if (health >= HEALTH_FLOOR) 1.0 else HEALTH_DAMP
+    }
+
+    /**
+     * Latency dampening: when the Binance feed is degraded (>250ms) or unreachable
+     * (9999ms), the model term is dampened so stale data cannot inflate confidence.
+     * Unknown latency (null) is treated as healthy (no dampening).
+     */
+    fun latencyDamp(latencyMs: Long?): Double {
+        if (latencyMs == null) return 1.0
+        return when {
+            latencyMs >= LATENCY_SEVERE_MS -> LATENCY_DAMP_SEVERE
+            latencyMs >= LATENCY_THRESHOLD_MS -> LATENCY_DAMP_DEGRADED
+            else -> 1.0
+        }
     }
 }

@@ -41,7 +41,10 @@ data class PatternForecastEvidence(
     /** Age of the oldest contributing forecast at issue time; null when none answered. */
     val stalenessMs: Long? = null,
     /** Contributing members' share against the nominal mounted share, in [0, 1]. */
-    val weightHealth: Double? = null
+    val weightHealth: Double? = null,
+    /** C-74: Binance feed latency in millis at issue time; null when unknown. Used to dampen
+     * confidence when the feed is degraded (>250ms) or unreachable (9999ms). */
+    val latencyMs: Long? = null
 ) {
 
     /** Whether a mounted model actually contributed to this row. */
