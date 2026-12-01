@@ -7,6 +7,20 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.12] — 2026-12-01
+
+Single active pattern predictor per (asset, horizon), calibrated confidence, latency dampening, and test coverage.
+
+### Fixed
+
+- **Single active predictor per (asset, horizon).** `runPatternLedger` now computes the new candidate first, then supersedes the existing open prediction only when the new candidate beats it on composite score by ≥0.05 hysteresis threshold. Superseded rows get `STATUS_SUPERSEDED` and are excluded from Pend/Settled counters.
+- **Confidence calibration & latency dampening.** `PatternComposite.latencyDamp()` applies 0.85 dampening for 250–1000ms and 0.60 for >1000ms Binance latency; latency passed from `patternSeries()` through `patternForecastFor()` into `PatternForecastEvidence.latencyMs`.
+- **Counter reconciliation.** `openFor()` DAO query excludes superseded rows; `PatternLedgerSection` UI counters filter out superseded rows.
+
+### Added
+
+- **BDD spec `SupersedingLatencyCalibrationBddSpec.kt`** with 24 tests covering single-active-predictor enforcement, confidence calibration, FIT/LOSS and SGD LEARNING ACTION states, counter consistency, and latency dampening thresholds.
+
 ## [19.11] — 2026-11-29
 
 The replay tab measures instead of quoting canned numbers, only the screened universe can be
