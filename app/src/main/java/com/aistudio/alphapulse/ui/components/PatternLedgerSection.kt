@@ -70,9 +70,10 @@ fun PatternLedgerSection(
     }
     // The ledger is a working list: settled rows are already graded, so they only
     // appear when the user asks for them.
-    val visibleList = filteredList.filter { showSettled || !it.settled }
-    val pendingCount = filteredList.count { !it.settled }
-    val settledCount = filteredList.count { it.settled }
+    // Superseded rows are archived: they only appear when the user asks for settled rows.
+    val visibleList = filteredList.filter { showSettled || (!it.settled && it.status != PatternLedgerEngine.STATUS_SUPERSEDED) }
+    val pendingCount = filteredList.count { !it.settled && it.status != PatternLedgerEngine.STATUS_SUPERSEDED }
+    val settledCount = filteredList.count { it.settled && it.status != PatternLedgerEngine.STATUS_SUPERSEDED }
     // A hit is a settled row whose realized geometry matched the prediction. The
     // ledger's `inCone` flag is not persisted, so reading it here reported 0% forever.
     val hitCount = filteredList.count { it.settled && it.realizedPattern == it.predictedPatternName }

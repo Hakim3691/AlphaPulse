@@ -178,7 +178,7 @@ class AlphaPulseRepository(
     private val clock: () -> Long = System::currentTimeMillis
 ) {
     /** One horizon's cached bars, refreshed at most once per bar (§73). */
-    private data class CachedPatternSeries(val fetchedAt: Long, val candles: List<PatternCandle>)
+    private data class CachedPatternSeries(val fetchedAt: Long, val candles: List<PatternCandle>, val fetchLatencyMs: Long)
 
     private val patternSeriesCache = HashMap<String, CachedPatternSeries>()
 
@@ -1104,8 +1104,8 @@ class AlphaPulseRepository(
         // §73 + §16: the pattern ledger scores the same mounted ensemble on this same
         // inference pass. One network call and one model pass feed both ledgers, and a
         // horizon with no mounted model records that instead of inventing a drift.
-        runPatternLedger(symbol, now) { horizon, stage ->
-            patternForecastFor(tsfmForecasts, modelState, currentSpot, horizon, stage, now)
+        runPatternLedger(symbol, now) { horizon, stage, latencyMs ->
+            patternForecastFor(tsfmForecasts, modelState, currentSpot, horizon, stage, now, latencyMs)
         }
 
         val forecastTargets = mutableListOf<ForecastTarget>()
@@ -1673,14 +1673,14 @@ class AlphaPulseRepository(
          * The mounted ensemble's evidence for a horizon; NONE when nothing is mounted. The
          * aligned stage is passed along so the models can score the candles still missing.
          */
-        forecastFor: (PatternHorizon, PatternStage?) -> PatternForecastEvidence =
-            { _, _ -> PatternForecastEvidence.NONE }
+        forecastFor: (PatternHorizon, PatternStage?, Long) -> PatternForecastEvidence =
+            { _, _, _ -> PatternForecastEvidence.NONE }
     ) {
         val asset = symbol.removeSuffix("USDT")
         val dao = database.patternLedgerDao()
 
         for (horizon in PatternHorizon.entries) {
-            val series = patternSeries(symbol, horizon, now)
+            val (series, fetchLatencyMs) = patternSeries(symbol, horizon, now)
             if (series.size < 2) continue
             // C-72: where the formation currently stands, before anything is issued.
             val stage = PatternSequence.align(series, horizon)
@@ -1730,21 +1730,52 @@ class AlphaPulseRepository(
                 )
             }
 
-            // One open prediction per horizon: the previous one must settle first.
+// Single active predictor per (asset, horizon): compute the new candidate first,
+            // then decide whether to issue, supersede, or skip based on composite score.
             val stillOpen = dao.openFor(asset, horizon.id)
-            if (stillOpen.none { it.targetTime > now }) {
-                val evidence = forecastFor(horizon, stage)
-                val attempt = PatternLedgerEngine.attempt(
-                    symbol = symbol,
-                    candles = series,
-                    horizon = horizon,
-                    nowMs = now,
-                    forecast = evidence,
-                    stage = stage
-                )
-                val entry = attempt.entry
-                if (entry != null) {
-                    dao.insert(PatternLedgerEntity.from(entry))
+            val openPredictions = stillOpen.filter { it.targetTime > now }
+            val evidence = forecastFor(horizon, stage, fetchLatencyMs)
+            val attempt = PatternLedgerEngine.attempt(
+                symbol = symbol,
+                candles = series,
+                horizon = horizon,
+                nowMs = now,
+                forecast = evidence,
+                stage = stage
+            )
+            val newEntry = attempt.entry
+
+            // Superseding: if there's an open prediction and the new candidate beats it
+            // on composite score by at least HYSTERESIS_THRESHOLD, supersede the existing
+            // one and issue the new prediction. Otherwise, skip the new candidate.
+            val HYSTERESIS_THRESHOLD = 0.05
+            val superseded = if (openPredictions.isNotEmpty() && newEntry != null) {
+                val existing = openPredictions.last()  // most recent open prediction
+                val existingScore = existing.confidence
+                val newScore = newEntry.confidence
+                if (newScore > existingScore + HYSTERESIS_THRESHOLD) {
+                    // Supersede the existing prediction
+                    dao.update(
+                        existing.copy(
+                            status = PatternLedgerEngine.STATUS_SUPERSEDED,
+                            sgdAction = "Superseded by ${newEntry.predictedPatternName}",
+                            settled = false
+                        )
+                    )
+                    true
+                } else {
+                    false
+                }
+            } else {
+                false
+            }
+
+            // Issue the new prediction if:
+            // 1. There's no open prediction, OR
+            // 2. We just superseded an existing one
+            if (openPredictions.isEmpty() || superseded) {
+                if (newEntry != null) {
+                    dao.insert(PatternLedgerEntity.from(newEntry))
                     // C-72/C-73: every part of the composite is auditable at issue time.
                     // The row carries the slot and the model terms in memory; only the
                     // confidence is persisted until the schema is allowed to move. Read
@@ -1752,15 +1783,15 @@ class AlphaPulseRepository(
                     // describes the row that was actually written.
                     Log.d(
                         "AlphaPulseRepository",
-                        "§73 issue ${entry.id} ${entry.predictedPatternName.replace(' ', '_')} " +
-                            "slot=${entry.slotLabel ?: "--"} fit=${patternScore(entry.slotFit)} " +
-                            "ml=${patternScore(entry.mlProbability)} " +
-                            "agree=${patternScore(entry.mlAgreement)} " +
-                            "ageMs=${entry.mlStalenessMs ?: "--"} " +
-                            "health=${patternScore(entry.weightHealth)} " +
-                            "conf=${patternScore(entry.confidence)} " +
-                            "src=${entry.tsfmProvider.ifEmpty { "--" }} " +
-                            "aligned=${entry.tsfmAligned ?: "--"}"
+                        "§73 issue ${newEntry.id} ${newEntry.predictedPatternName.replace(' ', '_')} " +
+                            "slot=${newEntry.slotLabel ?: "--"} fit=${patternScore(newEntry.slotFit)} " +
+                            "ml=${patternScore(newEntry.mlProbability)} " +
+                            "agree=${patternScore(newEntry.mlAgreement)} " +
+                            "ageMs=${newEntry.mlStalenessMs ?: "--"} " +
+                            "health=${patternScore(newEntry.weightHealth)} " +
+                            "conf=${patternScore(newEntry.confidence)} " +
+                            "src=${newEntry.tsfmProvider.ifEmpty { "--" }} " +
+                            "aligned=${newEntry.tsfmAligned ?: "--"}"
                     )
                 } else {
                     // C-72: a refusal is evidence too — the line names the sequence the floor
@@ -1811,7 +1842,8 @@ class AlphaPulseRepository(
         spot: Double,
         horizon: PatternHorizon,
         stage: PatternStage?,
-        nowMs: Long
+        nowMs: Long,
+        latencyMs: Long = 0L
     ): PatternForecastEvidence {
         // C-73: the same models, read as a path. Only a forming sequence has candles left.
         val trajectory = stage?.let {
@@ -1852,7 +1884,8 @@ class AlphaPulseRepository(
             mlProbability = trajectory.probability,
             agreement = trajectory.agreement,
             stalenessMs = trajectory.stalenessMs,
-            weightHealth = trajectory.weightHealth
+            weightHealth = trajectory.weightHealth,
+            latencyMs = latencyMs
         )
     }
 
@@ -1866,11 +1899,12 @@ class AlphaPulseRepository(
         symbol: String,
         horizon: PatternHorizon,
         now: Long
-    ): List<PatternCandle> {
+    ): Pair<List<PatternCandle>, Long> {
         val key = "$symbol#${horizon.id}"
         val cached = patternSeriesCache[key]
-        if (cached != null && now - cached.fetchedAt < horizon.durationMs) return cached.candles
+        if (cached != null && now - cached.fetchedAt < horizon.durationMs) return Pair(cached.candles, cached.fetchLatencyMs)
 
+                val fetchStartMs = System.currentTimeMillis()
         val fetched = try {
             val array = client.getJsonArray(
                 "/fapi/v1/klines?symbol=$symbol&interval=${horizon.id}" +
@@ -1890,9 +1924,11 @@ class AlphaPulseRepository(
         } catch (_: Exception) {
             cached?.candles ?: emptyList()
         }
+        val fetchEndMs = System.currentTimeMillis()
+        val fetchLatencyMs = fetchEndMs - fetchStartMs
 
-        if (fetched.isNotEmpty()) patternSeriesCache[key] = CachedPatternSeries(now, fetched)
-        return fetched
+        if (fetched.isNotEmpty()) patternSeriesCache[key] = CachedPatternSeries(now, fetched, fetchLatencyMs)
+        return Pair(fetched, fetchLatencyMs)
     }
 
     /**

@@ -212,7 +212,7 @@ interface PatternLedgerDao {
     /** Unsettled rows for one horizon, used to decide whether a new one may be issued. */
     @Query(
         "SELECT * FROM pattern_ledger WHERE asset = :asset AND horizon = :horizon " +
-            "AND settled = 0 ORDER BY targetTime ASC"
+            "AND settled = 0 AND status != 'Superseded' ORDER BY targetTime ASC"
     )
     suspend fun openFor(asset: String, horizon: String): List<PatternLedgerEntity>
 

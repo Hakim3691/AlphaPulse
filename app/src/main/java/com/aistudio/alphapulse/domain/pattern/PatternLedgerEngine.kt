@@ -99,6 +99,7 @@ object PatternLedgerEngine {
     const val STATUS_PENDING = "Pending"
     const val STATUS_EVALUATING = "Evaluating"
     const val STATUS_SETTLED = "Settled"
+    const val STATUS_SUPERSEDED = "Superseded"
 
     /** Recorded when the boundary produced no auditable formation. */
     const val NO_PATTERN = "None"
