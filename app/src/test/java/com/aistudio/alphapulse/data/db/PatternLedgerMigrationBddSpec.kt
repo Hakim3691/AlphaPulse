@@ -2,6 +2,7 @@ package com.aistudio.alphapulse.data.db
 
 import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -171,6 +172,57 @@ class PatternLedgerMigrationBddSpec {
         assertEquals(
             "The mapper must not drop or reorder a field on the way through Room",
             entry,
+            restored
+        )
+    }
+
+    @Test
+    fun `given a developing row when it is re-read from Room then the slot and model terms are unknown rather than invented`() {
+        // C-72/C-73: the slot reading and the model terms are issue-time evidence that the v9
+        // table does not store. A row read back must say "not recorded" instead of claiming a
+        // completed 1/1 formation whose fit is 0.00.
+        val issued = PatternLedgerEntry(
+            id = "VVVUSDT-15m-1763336700000",
+            asset = "VVV",
+            horizon = "15m",
+            targetTime = 1_763_336_700_000L,
+            issuedTimestamp = 1_763_336_641_000L,
+            predictedPatternId = "morning-star",
+            predictedPatternName = "Morning Star",
+            predictedCategory = "Bullish Reversal",
+            confidence = 0.61,
+            status = "Pending",
+            sgdAction = "Pending Settlement",
+            slotLabel = "2/3",
+            slotFit = 0.92,
+            mlProbability = 0.74,
+            mlAgreement = 0.80,
+            mlStalenessMs = 45_000L,
+            weightHealth = 0.60
+        )
+
+        val restored = PatternLedgerEntity.from(issued).toEntry()
+
+        assertEquals("The issued row knows where the sequence stood", "2/3", issued.slotLabel)
+        assertNull(
+            "A re-read row cannot know the slot, so it must not report a completed 1/1",
+            restored.slotLabel
+        )
+        assertNull("An unknown fit is not 0.00", restored.slotFit)
+        assertNull("The model terms are not persisted, so they are unknown", restored.mlProbability)
+        assertNull(restored.mlAgreement)
+        assertNull(restored.mlStalenessMs)
+        assertNull(restored.weightHealth)
+        assertEquals(
+            "Everything the table does store must survive the round trip unchanged",
+            issued.copy(
+                slotLabel = null,
+                slotFit = null,
+                mlProbability = null,
+                mlAgreement = null,
+                mlStalenessMs = null,
+                weightHealth = null
+            ),
             restored
         )
     }

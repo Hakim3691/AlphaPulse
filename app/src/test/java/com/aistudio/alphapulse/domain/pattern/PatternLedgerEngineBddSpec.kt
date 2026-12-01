@@ -196,4 +196,177 @@ class PatternLedgerEngineBddSpec {
             PatternLedgerEngine.statusLabel(entry.copy(status = PatternLedgerEngine.STATUS_SETTLED), 400_000L)
         )
     }
+
+    /** A long bearish 15m bar — slot 0 of a morning star. */
+    private fun firstStarBar(openTime: Long) = bar(105.0, 105.2, 102.9, 103.1, openTime)
+
+    /** The star itself: a small body inside the first bar's range — slot 1. */
+    private fun starSlot(openTime: Long) = bar(103.05, 103.30, 102.95, 103.20, openTime)
+
+    @Test
+    fun `given a formation that has not finished when it is issued then the row is the developing sequence not the classifier's`() {
+        // Two of a morning star's three candles. The classifier only names a formation that
+        // has fully printed — and on 15m it needs a context bar — so a row here can only
+        // come from the slot path, which is exactly the path this pins.
+        val candles = listOf(firstStarBar(0L), starSlot(900_000L))
+        val series = PatternLedgerEngine.aggregate(candles, PatternHorizon.M15)
+        assertTrue(
+            "the classifier must be silent so the row proves the slot path: " +
+                PatternClassifier.classify(series, PatternHorizon.M15),
+            PatternClassifier.classify(series, PatternHorizon.M15).isEmpty()
+        )
+
+        val entry = PatternLedgerEngine.issue(
+            symbol = "VVVUSDT",
+            candles = candles,
+            horizon = PatternHorizon.M15,
+            nowMs = 5_341_000L
+        ) ?: throw AssertionError("A morning star two candles in must be issued")
+
+        assertEquals("morning-star", entry.predictedPatternId)
+        assertEquals("Morning Star", entry.predictedPatternName)
+        assertEquals("Bullish Reversal", entry.predictedCategory)
+        assertEquals("the row must carry the slot it was issued at", "2/3", entry.slotLabel)
+        assertEquals("2/3 of the mean fit is the realised term", 0.9210526315789473, entry.slotFit!!, 1e-9)
+        assertEquals(
+            "no model scored the last candle, so the composite is only the realised share",
+            0.61,
+            entry.confidence,
+            1e-9
+        )
+        assertNull("without a model there is no per-slot probability", entry.mlProbability)
+        assertNull(entry.tsfmAligned)
+        assertEquals(PatternLedgerEngine.STATUS_PENDING, entry.status)
+        assertEquals(
+            "the boundary is still the price ledger's phase-locked one",
+            PatternLedgerEngine.targetTimestamp(5_341_000L, PatternHorizon.M15),
+            entry.targetTime
+        )
+    }
+
+    @Test
+    fun `given a forming sequence whose composite is under the floor when it is issued then no row is claimed`() {
+        // A bullish bar, then a long bearish one: only the first candle of a three-candle
+        // formation fits, so 1/3 of the geometry is realised — 0.33, under the 0.50 floor.
+        val candles = listOf(
+            bar(100.0, 101.6, 99.9, 101.5, 0L),
+            bar(101.4, 101.5, 100.0, 100.2, 900_000L)
+        )
+        val series = PatternLedgerEngine.aggregate(candles, PatternHorizon.M15)
+        assertTrue(PatternClassifier.classify(series, PatternHorizon.M15).isEmpty())
+
+        val stage = PatternSequence.align(series, PatternHorizon.M15)
+            ?: throw AssertionError("one candle of a three-candle formation is still developing")
+        assertEquals("morning-star", stage.patternId)
+        assertEquals("1/3", stage.slotLabel)
+
+        val composite = PatternComposite.evaluate(
+            fit = stage.fitScore,
+            completedSlots = stage.completedSlots,
+            totalSlots = stage.totalSlots,
+            aligned = null,
+            forecast = PatternForecastEvidence.NONE,
+            barMs = PatternHorizon.M15.durationMs
+        )
+        assertTrue(
+            "the floor, not the absence of a formation, must be what refuses the row: ${composite.confidence}",
+            !composite.issued && composite.confidence < PatternClassifier.MIN_CONFIDENCE
+        )
+        assertEquals(0.33, composite.confidence, 1e-9)
+
+        assertNull(
+            "a sub-floor forming sequence must not become a ledger row",
+            PatternLedgerEngine.issue("VVVUSDT", candles, PatternHorizon.M15, 5_341_000L)
+        )
+
+        // The very same stage is issued once the models can carry the missing candles: the
+        // refusal above is the composite's, not a blanket ban on an unfinished formation.
+        val lifted = PatternLedgerEngine.issue(
+            symbol = "VVVUSDT",
+            candles = candles,
+            horizon = PatternHorizon.M15,
+            nowMs = 5_341_000L,
+            forecast = PatternForecastEvidence(
+                provider = "timesfm",
+                driftPct = 0.40,
+                mlProbability = 0.90,
+                agreement = 1.0,
+                stalenessMs = 0L,
+                weightHealth = 1.0
+            )
+        ) ?: throw AssertionError("the same stage must be issued when the composite clears the floor")
+
+        assertEquals("1/3", lifted.slotLabel)
+        assertEquals("morning-star", lifted.predictedPatternId)
+        assertEquals("0.90 of the two missing candles lifts 0.33 over the floor", 0.95, lifted.confidence, 1e-9)
+        assertEquals(0.90, lifted.mlProbability!!, 1e-9)
+        assertEquals(true, lifted.tsfmAligned)
+    }
+
+    @Test
+    fun `given a developing sequence under the floor when the issue path is asked then it names the sequence and the refusal`() {
+        // The same one-of-three fixture the refusal scenario uses, read through the audit path:
+        // the row is still refused, but the sequence it refused and the composite that failed it
+        // are returned rather than discarded.
+        val candles = listOf(
+            bar(100.0, 101.6, 99.9, 101.5, 0L),
+            bar(101.4, 101.5, 100.0, 100.2, 900_000L)
+        )
+
+        val attempt = PatternLedgerEngine.attempt(
+            symbol = "VVVUSDT",
+            candles = candles,
+            horizon = PatternHorizon.M15,
+            nowMs = 5_341_000L
+        )
+
+        assertNull("a sub-floor composite is still not a row", attempt.entry)
+        assertEquals(
+            "the refusal must be the floor's, named as such",
+            PatternComposite.REFUSED_BELOW_FLOOR,
+            attempt.skip
+        )
+        assertEquals("the sequence the floor turned down must still be named", "1/3", attempt.stage?.slotLabel)
+        assertEquals("morning-star", attempt.stage?.patternId)
+        val composite = attempt.composite!!
+        assertEquals("the displayed composite is the rounded failure", 0.33, composite.confidence, 1e-9)
+        assertEquals("one realised candle of three contributes a third of the fit", composite.geometryFit / 3.0, composite.realizedTerm, 1e-9)
+    }
+
+    @Test
+    fun `given bars with no developing sequence when the issue path is asked then it reports no formation rather than a refusal`() {
+        // 1h targets double tops, wedges, triangles and head-and-shoulders — break-of-level
+        // structures with no slot template — so on that horizon a forming sequence cannot
+        // exist and the audit line must say "no formation", never "the floor refused this".
+        val candles = listOf(
+            bar(100.0, 101.0, 99.0, 100.5, 0L),
+            bar(100.5, 101.5, 99.5, 101.0, 3_600_000L)
+        )
+
+        val attempt = PatternLedgerEngine.attempt(
+            symbol = "VVVUSDT",
+            candles = candles,
+            horizon = PatternHorizon.H1,
+            nowMs = 7_241_000L
+        )
+
+        assertNull(attempt.entry)
+        assertEquals(PatternLedgerEngine.SKIP_NO_FORMATION, attempt.skip)
+        assertNull("no sequence stood anywhere, so there is nothing to name", attempt.stage)
+        assertNull("and no composite was ever computed", attempt.composite)
+        assertNull(PatternLedgerEngine.issue("VVVUSDT", candles, PatternHorizon.H1, 7_241_000L))
+    }
+
+    @Test
+    fun `given a thin series when the issue path is asked then it says there were too few bars`() {
+        val attempt = PatternLedgerEngine.attempt(
+            symbol = "VVVUSDT",
+            candles = listOf(bar(100.0, 101.0, 99.0, 100.5, 0L)),
+            horizon = PatternHorizon.M15,
+            nowMs = 5_341_000L
+        )
+
+        assertNull(attempt.entry)
+        assertEquals(PatternLedgerEngine.SKIP_TOO_SHORT, attempt.skip)
+    }
 }

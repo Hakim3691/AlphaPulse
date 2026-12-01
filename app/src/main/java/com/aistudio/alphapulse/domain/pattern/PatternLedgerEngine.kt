@@ -47,7 +47,26 @@ data class PatternLedgerEntry(
     /** True when the ensemble confirmed the formation, false when it contradicted it, null when undecidable. */
     val tsfmAligned: Boolean? = null,
     /** True when the prediction is within the confidence cone. */
-    val inCone: Boolean = false
+    val inCone: Boolean = false,
+    /**
+     * C-72: where the sequence stood when the row was issued, e.g. `2/3`; `1/1` means the
+     * formation was complete. Issue-time evidence only — the v9 table has no column for it, so
+     * a row re-read from Room reports null (unknown) instead of claiming a completed `1/1`.
+     */
+    val slotLabel: String? = null,
+    /**
+     * C-72: structural fit of the candles that had printed (the geometry part). Null when the
+     * row was re-read from Room: it is not persisted, and 0.00 would read as a measured fit.
+     */
+    val slotFit: Double? = null,
+    /** C-73: the models' probability for the remaining candles, null when none scored. */
+    val mlProbability: Double? = null,
+    /** C-73: one minus the gap between the two models' probabilities, null when one model. */
+    val mlAgreement: Double? = null,
+    /** C-73: age of the oldest contributing forecast, in millis. */
+    val mlStalenessMs: Long? = null,
+    /** C-73: contributing shares against the nominal mounted share. */
+    val weightHealth: Double? = null
 )
 
 /** Result of settling one entry. */
@@ -124,27 +143,114 @@ object PatternLedgerEngine {
         }
     }
 
+    /** Fewer than two bars: there is no sequence to align at all. */
+    const val SKIP_TOO_SHORT = "fewer than two bars"
+
     /**
-     * Issue a prediction for [horizon], or null when the geometry shows no formation.
+     * Two or more bars, but no taxonomy sequence is developing in them. The 1h structures
+     * (double top, wedges, triangles, head-and-shoulders) are break-of-level patterns with no
+     * slot template, so on that horizon this is the only outcome a forming row can have.
+     */
+    const val SKIP_NO_FORMATION = "no aligned formation"
+
+    /**
+     * One run of the issuing path.
      *
-     * Returning null is deliberate: the ledger must not invent a pattern to fill a row.
+     * [entry] is the row that was written, or null. When it is null, [skip] says why and —
+     * where a sequence existed — [stage] and [composite] carry what was considered. That is
+     * what makes "the floor refused this sequence" separable from "nothing was forming" in
+     * the audit log, instead of both looking like an absent row.
+     */
+    data class PatternIssueAttempt(
+        val entry: PatternLedgerEntry?,
+        val stage: PatternStage?,
+        val composite: PatternComposite.Result?,
+        val skip: String?
+    ) {
+        val issued: Boolean get() = entry != null
+    }
+
+    /**
+     * Issue a prediction for [horizon], or null when no row is claimed.
+     *
+     * Returning null is deliberate: the ledger must not invent a pattern to fill a row — and a
+     * forming sequence whose composite confidence cannot clear [PatternClassifier.MIN_CONFIDENCE]
+     * is refused for the same reason. [attempt] is the same decision with the evidence behind it.
      */
     fun issue(
         symbol: String,
         candles: List<PatternCandle>,
         horizon: PatternHorizon,
         nowMs: Long,
-        forecast: PatternForecastEvidence = PatternForecastEvidence.NONE
-    ): PatternLedgerEntry? {
+        forecast: PatternForecastEvidence = PatternForecastEvidence.NONE,
+        /** C-72: a sequence already aligned by the caller; recomputed when omitted. */
+        stage: PatternStage? = null
+    ): PatternLedgerEntry? = attempt(symbol, candles, horizon, nowMs, forecast, stage).entry
+
+    /**
+     * The issuing path with its evidence: the row that was written, or why there is none.
+     *
+     * The row is the same one [issue] returns; nothing here changes what is claimed. The
+     * difference is that a refusal keeps the sequence and the composite that failed it, so a
+     * caller can audit a decision the ledger correctly refused to persist.
+     */
+    fun attempt(
+        symbol: String,
+        candles: List<PatternCandle>,
+        horizon: PatternHorizon,
+        nowMs: Long,
+        forecast: PatternForecastEvidence = PatternForecastEvidence.NONE,
+        stage: PatternStage? = null
+    ): PatternIssueAttempt {
         val series = aggregate(candles, horizon)
-        if (series.size < 2) return null
-        val found = PatternClassifier.classify(series, horizon).firstOrNull() ?: return null
+        if (series.size < 2) {
+            return PatternIssueAttempt(null, null, null, SKIP_TOO_SHORT)
+        }
+
+        // C-72: a completed formation is the classifier's — identity and confidence alike —
+        // while a sequence that has not finished is read from its slots. Either way the row
+        // is a composite of what has printed and what the models expect for the rest.
+        val completed = PatternClassifier.classify(series, horizon).firstOrNull()
+        val chosen: Pair<PatternMatch, PatternStage> = if (completed != null) {
+            completed to PatternSequence.completedStage(completed.id, completed.confidence)
+        } else {
+            val active = stage ?: PatternSequence.align(series, horizon)
+                ?: return PatternIssueAttempt(null, null, null, SKIP_NO_FORMATION)
+            val definition = PatternTaxonomy.byId.getValue(active.patternId)
+            PatternMatch(
+                id = active.patternId,
+                name = definition.name,
+                category = definition.category,
+                confidence = active.fitScore
+            ) to active
+        }
+        val candidate = chosen.first
+        val sequence = chosen.second
         // The formation stays the classifier's; the models may only move the prior.
-        val aligned = alignment(found, series, forecast)
-        val match = applyForecast(found, aligned)
+        val aligned = alignment(candidate, series, forecast)
+        val composite = PatternComposite.evaluate(
+            fit = candidate.confidence,
+            completedSlots = sequence.completedSlots,
+            totalSlots = sequence.totalSlots,
+            aligned = aligned,
+            forecast = forecast,
+            barMs = horizon.durationMs
+        )
+        // A composite under the classifier's own floor is not a formation: no row is
+        // issued rather than clamping a weak claim up to the floor. The refusal keeps the
+        // sequence and the composite so the caller can log what was turned down.
+        if (!composite.issued) {
+            return PatternIssueAttempt(
+                entry = null,
+                stage = sequence,
+                composite = composite,
+                skip = composite.refusal ?: PatternComposite.REFUSED_BELOW_FLOOR
+            )
+        }
+        val match = candidate.copy(confidence = composite.confidence)
         val target = targetTimestamp(nowMs, horizon)
 
-        return PatternLedgerEntry(
+        val entry = PatternLedgerEntry(
             id = idOf(symbol, horizon, target),
             asset = symbol.removeSuffix("USDT"),
             horizon = horizon.id,
@@ -161,8 +267,17 @@ object PatternLedgerEngine {
             settled = false,
             tsfmProvider = if (forecast.available) forecast.provider else NO_MODEL,
             tsfmDriftPct = if (forecast.available) forecast.driftPct else 0.0,
-            tsfmAligned = aligned
+            tsfmAligned = aligned,
+            // C-72/C-73: the row records the decision it actually made, so the §73 audit
+            // line cannot report a different stage than the one that was issued.
+            slotLabel = sequence.slotLabel,
+            slotFit = composite.geometryFit,
+            mlProbability = composite.mlProbability,
+            mlAgreement = composite.agreement,
+            mlStalenessMs = composite.stalenessMs,
+            weightHealth = composite.weightHealth
         )
+        return PatternIssueAttempt(entry, sequence, composite, skip = null)
     }
 
     /**

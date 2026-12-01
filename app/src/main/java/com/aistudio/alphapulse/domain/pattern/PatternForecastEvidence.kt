@@ -20,6 +20,11 @@ package com.aistudio.alphapulse.domain.pattern
  * [CONTRADICTION_PENALTY]) and only when its drift clears [MIN_DRIFT_PCT]. No mounted model,
  * no forecast, or a flat forecast leaves the geometry untouched.
  *
+ * C-73 adds the other reading: [mlProbability] is the same models' probability that the
+ * candles still needed to finish a forming sequence will print as the formation requires,
+ * with [agreement], [stalenessMs] and [weightHealth] as the terms that are allowed to damp
+ * it. It is null for a completed formation, which has no candle left to predict.
+ *
  * Spec Ref: Directive §4 SGD Pipeline, §16 Model Strategy, C-25
  */
 data class PatternForecastEvidence(
@@ -28,7 +33,15 @@ data class PatternForecastEvidence(
     /** Weighted ensemble median move over the horizon, in percent of spot. */
     val driftPct: Double = 0.0,
     /** True when the models point the same way as the formation; null when undecidable. */
-    val aligned: Boolean? = null
+    val aligned: Boolean? = null,
+    /** Probability the remaining candles of a forming formation complete, or null. */
+    val mlProbability: Double? = null,
+    /** `1 - |pA - pB|` between the two answering models; null with fewer than two. */
+    val agreement: Double? = null,
+    /** Age of the oldest contributing forecast at issue time; null when none answered. */
+    val stalenessMs: Long? = null,
+    /** Contributing members' share against the nominal mounted share, in [0, 1]. */
+    val weightHealth: Double? = null
 ) {
 
     /** Whether a mounted model actually contributed to this row. */

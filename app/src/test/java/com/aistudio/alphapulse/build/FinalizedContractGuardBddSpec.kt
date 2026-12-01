@@ -53,9 +53,11 @@ class FinalizedContractGuardBddSpec {
         // (catalogue-to-ledger access), C-67 (one scroll container on Guardrails) and
         // C-68 (labelled emergency controls) close the 19.10 defects; C-69 (replay is a
         // measurement), C-70 (only the screened universe is tradable) and C-71 (the
-        // persisted session clock) close the replay/universe/session defects. No row may
-        // disappear.
-        val expected = (1..71).map { "C-%02d".format(it) }.toSet()
+        // persisted session clock) close the replay/universe/session defects; C-72 (a
+        // formation is a slot-aligned sequence with a composite confidence) and C-73 (the
+        // models score the candles that have not printed yet) extend the pattern ledger.
+        // No row may disappear.
+        val expected = (1..73).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +
