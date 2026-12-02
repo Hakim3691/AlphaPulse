@@ -44,6 +44,25 @@ class SimulationHarness {
     )
 
     /**
+     * C-80: the card names the coin the replay will use, so a scenario cannot be read as
+     * a generic demo detached from the selected market.
+     */
+    fun cardTitle(scenario: SimulationScenario, symbol: String?): String {
+        val coin = symbol?.trim()?.takeIf { it.isNotEmpty() } ?: "no coin selected"
+        return "${scenario.name} · $coin"
+    }
+
+    /**
+     * C-80: each scenario replays its own deterministic history, so two cards cannot
+     * produce the same result from the same candles.
+     */
+    fun seedFor(scenarioId: String): Long {
+        var seed = com.aistudio.alphapulse.engine.ReplayEngine.DEFAULT_SEED
+        scenarioId.forEach { char -> seed = seed * 31 + char.code }
+        return seed
+    }
+
+    /**
      * §37: the harness defines scenarios structurally only. Metrics are never emitted
      * from literals — [com.aistudio.alphapulse.ui.MainViewModel.runSimulationScenario] replays the
      * scenario over persisted candle history via ReplayEngine, and degrades honestly

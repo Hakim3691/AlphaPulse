@@ -271,6 +271,8 @@ fun ProactiveWorkspaceScreen(
                         metrics = state.backtestMetrics,
                         selectedScenario = state.selectedScenario,
                         onRunScenario = actions.onRunScenario,
+                        // C-82: the cards name the coin the replay will use.
+                        selectedSymbol = state.selectedAsset?.symbol,
                         lastReplay = state.lastReplay,
                         isReplayRunning = state.isReplayRunning,
                         onRunReplay = actions.onRunReplay,

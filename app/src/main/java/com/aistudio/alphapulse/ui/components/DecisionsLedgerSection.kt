@@ -53,7 +53,12 @@ fun DecisionsLedgerSection(
     onFilterChange: (String) -> Unit = {},
     onExportClick: () -> Unit = {},
     /** Settled verdicts are hidden by default; the toggle reveals them. */
-    initiallyShowSettled: Boolean = false
+    initiallyShowSettled: Boolean = false,
+    /**
+     * C-80: the instant the ledger judges verdict expiry against. A clock seam so the
+     * scenarios can pin it instead of depending on when the suite runs.
+     */
+    nowMs: Long = System.currentTimeMillis()
 ) {
     var showSettled by remember { mutableStateOf(initiallyShowSettled) }
 
@@ -71,6 +76,8 @@ fun DecisionsLedgerSection(
     // The one verdict per horizon that is still the live call; every other row is the
     // history of a call that was replaced or already graded.
     val inForceIds = VerdictInForce.ids(filteredRows)
+    // C-80: a verdict that outlived its horizon stops claiming to be live.
+    val expiredIds = VerdictInForce.expiredIds(filteredRows, nowMs)
 
     val summary = if (graded == 0) "Graded: -- (0/0)" else
         "Graded: ${String.format(Locale.US, "%.1f", hits * 100.0 / graded)}% ($hits/$graded)"
@@ -148,6 +155,7 @@ fun DecisionsLedgerSection(
         val tableRows = visible.map { row ->
             val record = row.record
             val inForce = record.id in inForceIds
+            val expired = record.id in expiredIds
             LedgerPinnedRow(
                 pinned = {
                     Text(
@@ -216,11 +224,16 @@ fun DecisionsLedgerSection(
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = DecisionLogText.resultLabel(row, inForce),
-                                color = when (row.hit) {
-                                    true -> BrandBullish
-                                    false -> BrandBearish
-                                    null -> BrandAmber
+                                text = if (expired) {
+                                    VerdictInForce.LABEL_EXPIRED
+                                } else {
+                                    DecisionLogText.resultLabel(row, inForce)
+                                },
+                                color = when {
+                                    expired -> TextTertiary
+                                    row.hit == true -> BrandBullish
+                                    row.hit == false -> BrandBearish
+                                    else -> BrandAmber
                                 },
                                 fontSize = 9.sp,
                                 fontFamily = FontFamily.Monospace,
@@ -236,8 +249,8 @@ fun DecisionsLedgerSection(
                         modifier = Modifier.width(90.dp)
                     )
                     Text(
-                        text = DecisionLogText.timeLabel(record.issuedTimestamp, inForce),
-                        color = if (inForce) BrandAmber else TextTertiary,
+                        text = DecisionLogText.timeLabel(record.issuedTimestamp, inForce && !expired),
+                        color = if (inForce && !expired) BrandAmber else TextTertiary,
                         fontSize = 9.sp,
                         fontFamily = FontFamily.Monospace,
                         textAlign = TextAlign.End,

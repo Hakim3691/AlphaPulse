@@ -114,13 +114,29 @@ fun QuantStrategyBoardSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "QUANT STRATEGY BOARD",
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
+            // C-81: name the bar the rules read, so a 10-second cycle updating an
+            // hourly board does not read as a stalled engine.
+            val barOpen = System.currentTimeMillis() /
+                com.aistudio.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS *
+                com.aistudio.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS
+            val freshness = com.aistudio.alphapulse.engine.QuantBoardFreshness.of(
+                lastBarOpenMs = barOpen,
+                nowMs = System.currentTimeMillis()
             )
+            Column {
+                Text(
+                    text = "QUANT STRATEGY BOARD",
+                    color = Color.White,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp
+                )
+                Text(
+                    text = "${freshness.asOfLabel} · ${freshness.nextRefreshLabel}",
+                    color = BrandAmber,
+                    fontSize = 8.sp
+                )
+            }
             val active = strategySignals.count { it.isActive }
             Row(
                 verticalAlignment = Alignment.CenterVertically,

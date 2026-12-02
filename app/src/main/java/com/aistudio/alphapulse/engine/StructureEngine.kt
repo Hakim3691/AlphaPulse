@@ -2,6 +2,7 @@ package com.aistudio.alphapulse.engine
 
 import com.aistudio.alphapulse.data.model.CryptoAsset
 import com.aistudio.alphapulse.data.model.LevelMap
+import com.aistudio.alphapulse.data.model.LevelSource
 import com.aistudio.alphapulse.data.model.LevelZone
 import com.aistudio.alphapulse.data.model.ZoneType
 import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
@@ -87,7 +88,10 @@ class StructureEngine {
      * uses the candle-driven overload below.
      */
     fun buildLevelMap(asset: CryptoAsset): LevelMap {
-        val zones = synthesizedZones(asset)
+        // C-79: these zones are an ATR synthesis, not observed structure. They are still
+        // drawn (a blank map hid the reason), but every zone carries the provenance so the
+        // canvas can label the fallback instead of presenting fabricated shelves as read.
+        val zones = synthesizedZones(asset).map { it.copy(source = LevelSource.ATR_SYNTHESISED) }
         val damageScore = if (asset.priceChange24h < -3.0) 72 else 28
 
         return LevelMap(
@@ -96,7 +100,8 @@ class StructureEngine {
             dominantPivot = asset.lastPrice - (asset.atr5m * 0.2),
             damageScore = damageScore,
             confidenceSummary = 88,
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            provenance = LevelSource.ATR_SYNTHESISED
         )
     }
 

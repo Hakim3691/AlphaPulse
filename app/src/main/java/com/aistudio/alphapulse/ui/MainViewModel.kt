@@ -38,6 +38,8 @@ import com.aistudio.alphapulse.engine.LiveOrderCoordinator
 import com.aistudio.alphapulse.engine.LiveOrderDesk
 import com.aistudio.alphapulse.engine.OrderStager
 import com.aistudio.alphapulse.engine.TradingAdmission
+import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
+import com.aistudio.alphapulse.engine.UniverseStatus
 import com.aistudio.alphapulse.engine.ExecutionEngine
 import com.aistudio.alphapulse.engine.ExecutionGuardrails
 import com.aistudio.alphapulse.engine.FeatureEngine
@@ -142,6 +144,8 @@ data class MainUiState(
     val hasLiveDiagnostics: Boolean = false,
     /** True when the current universe came from live exchange discovery (vs offline seed). */
     val isLiveUniverse: Boolean = false,
+    /** C-78: where the on-screen universe came from, in words (never an admission gate). */
+    val universeStatus: UniverseStatus = UniverseProvenancePolicy.assess(0, 0, false),
     /** §36: user tapped a live mode while no API session is unlocked — show the gate dialog. */
     val isLiveModeBlocked: Boolean = false,
     /**
@@ -471,9 +475,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // C-71: one boot row per session, not one per recreated view model.
             if (sessionStore.claimBoot(System.currentTimeMillis())) {
                 repository.logAction(
-                    asset = defaultAsset.symbol,
+                    // C-76: a boot is a session event, not a campaign on a hard-coded coin.
+                    asset = "PORTFOLIO",
                     campaignId = "SYS_BOOT",
-                    action = AuditLogAction.CAMPAIGN_STAGED,
+                    action = AuditLogAction.SYSTEM_BOOT,
                     reasonCode = "SYSTEM_INITIALIZED",
                     message = "Proactive Market Structure Engine initialized in " +
                         "${_uiState.value.executionMode.displayName} mode"
@@ -542,6 +547,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             liveEvidence = evidence,
             calibration = calibration,
             isLiveUniverse = isLive,
+            universeStatus = UniverseProvenancePolicy.assess(
+                screenedCount = universe.size,
+                provenCount = admitted.size,
+                universeIsLive = isLive
+            ),
             admittedSymbols = admitted,
             layeredEvidence = layeredEvidenceFor(chosen.symbol)
         )
@@ -595,7 +605,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.logAction(
                     asset = "PORTFOLIO",
                     campaignId = "SYS_DIAGNOSTICS",
-                    action = AuditLogAction.CAMPAIGN_STAGED,
+                    action = AuditLogAction.SYSTEM_DIAGNOSTICS,
                     reasonCode = if (sessionManager.venueHealth.value.isHealthy)
                         "PREFLIGHT_PASSED" else "PREFLIGHT_GUARDRAIL_TRIPPED",
                     message = "Pre-flight diagnostics: Binance ${sample.binancePingMs}ms, CoinGlass ${sample.coinglassPingMs}ms, " +
@@ -606,7 +616,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.logAction(
                     asset = "PORTFOLIO",
                     campaignId = "SYS_DIAGNOSTICS",
-                    action = AuditLogAction.CAMPAIGN_STAGED,
+                    action = AuditLogAction.SYSTEM_DIAGNOSTICS,
                     reasonCode = "PREFLIGHT_ERROR",
                     message = "Pre-flight diagnostics failed: ${e.message ?: e.javaClass.simpleName}"
                 )
@@ -1140,6 +1150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     runCatching { universeScreener.loadTimeframes(it.symbol).candles1h }.getOrDefault(emptyList())
                 }.orEmpty()
                 val hadHistory = asset != null && candles.size >= MIN_SCENARIO_CANDLES
+                val coin = asset?.symbol ?: "no coin selected"
                 val metrics = if (hadHistory && asset != null) {
                     val calibration = runCatching { universeScreener.loadCalibration(asset) }.getOrNull()
                     replayEngine.replay(
@@ -1147,7 +1158,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         candles = candles,
                         fundingRatePct = asset.fundingRatePct,
                         spreadPct = asset.orderBookSpreadPct,
-                        calibration = calibration
+                        calibration = calibration,
+                        // C-80: the card's scenario conditions the run, so two scenarios
+                        // over the same candles cannot report the same measurement.
+                        seed = simulationHarness.seedFor(scenario.id)
                     ).metrics
                 } else {
                     // §37 honest degradation: no persisted history → no invented numbers.
@@ -1174,7 +1188,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     action = AuditLogAction.CAMPAIGN_STAGED,
                     reasonCode = if (hadHistory) "SCENARIO_EXECUTED" else "SCENARIO_DEGRADED",
                     message = if (hadHistory) {
-                            "Scenario replayed over ${candles.size} persisted 1h candles: ${scenario.name}. " +
+                            "Scenario replayed over ${candles.size} persisted 1h candles for $coin: ${scenario.name}. " +
                                 "Captured move: ${metrics.capturedMoveBeforeConfirmationPct}%"
                         } else {
                             "Scenario ${scenario.name} had insufficient candle history " +

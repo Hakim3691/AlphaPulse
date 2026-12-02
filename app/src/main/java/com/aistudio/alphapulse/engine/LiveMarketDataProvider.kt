@@ -59,6 +59,29 @@ class LiveMarketDataProvider(
         private set
 
     /**
+     * C-74: real open-interest samples per coin, so the 1h delta is measured instead of
+     * drawn from a generator. In-process only: no REST endpoint, so C-31's budget is
+     * unchanged.
+     */
+    private val oiSamples = java.util.concurrent.ConcurrentHashMap<String, ArrayDeque<OiSample>>()
+
+    /** Records one measured open-interest reading for [symbol]. */
+    fun recordOi(symbol: String, openInterestUsd: Double, atMs: Long = System.currentTimeMillis()) {
+        if (symbol.isBlank() || openInterestUsd <= 0.0) return
+        val ring = oiSamples.getOrPut(symbol) { ArrayDeque() }
+        synchronized(ring) {
+            ring.addLast(OiSample(atMs, openInterestUsd))
+            // Keep a little over an hour so the baseline never falls out of the window.
+            val cutoff = atMs - LiveEvidence.OI_WINDOW_MS - LiveEvidence.OI_BASELINE_TOLERANCE_MS * 2
+            while (ring.isNotEmpty() && ring.first().timestampMs < cutoff) ring.removeFirst()
+        }
+    }
+
+    /** The samples the evidence assembler will read for [symbol]. */
+    fun oiSamplesFor(symbol: String): List<OiSample> =
+        oiSamples[symbol]?.let { ring -> synchronized(ring) { ring.toList() } }.orEmpty()
+
+    /**
      * Maps one AlphaPulse screen + forecast snapshot onto the engine's universe.
      * Returns an empty list when AlphaPulse has not screened anything yet, so the
      * caller can decide whether to show its labelled seed placeholder.
@@ -114,6 +137,7 @@ class LiveMarketDataProvider(
                     CoinGlassClient.fetchFundingRates()[asset.symbol]?.first?.let { lastFunding = it }
                 }
             }
+            recordOi(asset.symbol, lastOi)
             emit(current.copy(openInterestUsd = lastOi, fundingRatePct = lastFunding))
         }
     }
@@ -165,11 +189,16 @@ class LiveMarketDataProvider(
      * (normalized tick, corpus OI) belong to the removed discovery pass, so this
      * reports the neutral tick and takes derivatives context from the asset.
      */
-    fun buildEvidenceFrame(asset: CryptoAsset): EvidenceFrame =
-        FeatureEngine().buildEvidenceFrame(
+    fun buildEvidenceFrame(asset: CryptoAsset): EvidenceFrame {
+        // C-74: the live strip is measured. Seed the ring with the asset's current
+        // corpus reading the first time this coin is seen so the OI window can fill,
+        // then let [oiDelta1hPct] withhold the reading until an hour really exists.
+        if (oiSamplesFor(asset.symbol).isEmpty() && asset.openInterestUsd > 0.0) {
+            recordOi(asset.symbol, asset.openInterestUsd)
+        }
+        return LiveEvidence.assemble(
             asset = asset,
-            normalizedTick = com.aistudio.alphapulse.data.model.NormalizedTick.NO_DATA,
-            currentRegime = asset.regime,
-            oiFromCorpus = asset.openInterestUsd.takeIf { it > 0.0 }
+            samples = oiSamplesFor(asset.symbol)
         )
+    }
 }

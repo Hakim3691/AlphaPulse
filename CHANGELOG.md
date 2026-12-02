@@ -7,6 +7,50 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.13] — 2026-12-02
+
+v1.0.43 fixes the eight issues reported against v1.0.42: evidence that was fabricated, predictions
+that never settled, verdicts that never expired, a background engine that stopped with the screen,
+a seed chip that contradicted the workspace, an unlabelled level map, audit rows mislabelled as
+campaigns on a hard-coded coin, and scenario cards that were neither wired nor attributed.
+
+### Fixed
+
+- **Live evidence is measured, not generated (C-74).** `LiveEvidence` computes OI Δ 1H from real
+  in-process open-interest samples and withholds it (rendered `—`) until a full hour exists, when
+  the newest sample is stale, or when the move is implausible; taker share and basis are reported
+  unavailable instead of invented. The release printed `OI Δ 1H 63351016.51%` from a random
+  multiplier over an absolute USD corpus reading, and that number fed the invalidation engines.
+- **Pattern rows settle on the first bar that closes after their boundary (C-75).** The target clock
+  is unchanged (C-23); the old test demanded a bar time that a 5m/15m/30m/1h series cannot contain,
+  so those rows sat in `Evaluating` until the two-bar expiry swept them.
+- **Verdicts expire with their horizon (C-80).** A 15m call no longer reads `IN FORCE` forever when
+  no forecast covered it; the ledger prints `EXPIRED` (projection only, nothing rewritten).
+- **The evaluation cycle runs in the foreground service (C-77).** `BackgroundEvaluationEngine` owns a
+  single-flight cycle with a heartbeat; the service ticks it and the view model registers the body.
+  The 23-predictions-in-8h45m session was a `viewModelScope` cycle that stopped when the screen did.
+- **The universe chip states provenance (C-78).** `OFFLINE SEED 0/12` / `PARTIAL LIVE 3/12` /
+  `LIVE DATA 12/12`; the C-70 admission gate is unchanged and still decides what is tradable.
+- **The level map names its coin, its provenance and its prices (C-79).** ATR-synthesised zones are
+  labelled `SYNTHESISED FROM ATR — no candle history` instead of looking like measured structure.
+- **Audit housekeeping is labelled as such (C-76).** New `SYSTEM_BOOT` / `SYSTEM_DIAGNOSTICS` /
+  `UNIVERSE_REFRESHED` actions, a `PORTFOLIO` boot scope, and no hard-coded `BTCUSDT`/`SOLUSDT` in
+  the service or the boot path.
+- **Every scenario is available, conditioned and attributed (C-82).** The Replay tab renders
+  `SimulationHarness.availableScenarios` (one list), each card names the selected coin, and each
+  scenario feeds its own deterministic replay seed instead of being ignored.
+- **The quant board dates its bars (C-81).** `AS OF HH:mm UTC (1h bar) · NEXT CLOSE HH:mm UTC`, and
+  C-24's prose now says the 500-bar series is hourly, which is what the code fetches.
+- **Ledger headers no longer clip at 360dp.** The header counters keep their place and scroll
+  instead of running under the title.
+
+### Added
+
+- BDD specs: `LiveEvidenceBddSpec`, `PatternSettlementAlignmentBddSpec`, `VerdictExpiryBddSpec`,
+  `BackgroundEvaluationBddSpec`, `UniverseProvenanceBddSpec`, `LevelMapProvenanceBddSpec`,
+  `ScenarioWiringBddSpec`, `QuantBoardCadenceBddSpec`, `AuditProvenanceBddSpec`.
+- Contracts C-74 … C-82 in `FINALIZED_CONTRACTS.md`.
+
 ## [19.12] — 2026-12-01
 
 Single active pattern predictor per (asset, horizon), calibrated confidence, latency dampening, and test coverage.

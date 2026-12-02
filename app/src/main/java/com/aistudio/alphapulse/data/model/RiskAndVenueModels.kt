@@ -48,7 +48,20 @@ enum class AuditLogAction(val label: String) {
     DEFENSIVE_SCALED("Defensive Board Scaled"),
     EMERGENCY_KILL("Emergency Kill-Switch"),
     MANUAL_OVERRIDE("Manual Parameter Override"),
-    ORPHANED_ALERT("Orphaned Order OS Intercept")
+    ORPHANED_ALERT("Orphaned Order OS Intercept"),
+
+    /** C-76: the app started — a session event, not a campaign. */
+    SYSTEM_BOOT("System Boot"),
+
+    /** C-76: hardware/venue diagnostics ran — a session event, not a campaign. */
+    SYSTEM_DIAGNOSTICS("System Diagnostics"),
+
+    /** C-76: the screened universe changed — a session event, not a campaign. */
+    UNIVERSE_REFRESHED("Universe Refreshed");
+
+    /** True for rows that describe the app rather than a coin's campaign. */
+    val isSystemEvent: Boolean
+        get() = this == SYSTEM_BOOT || this == SYSTEM_DIAGNOSTICS || this == UNIVERSE_REFRESHED
 }
 
 data class AuditLogEntry(

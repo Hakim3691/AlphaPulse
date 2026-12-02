@@ -143,7 +143,12 @@ class DecisionsLedgerSectionBddSpec {
     @Test
     fun `given a coalesced neutral when the ledger renders then it reads as one verdict still in force`() {
         compose.setContent {
-            DecisionsLedgerSection(rows = listOf(row(id = "a", state = "NEUTRAL")), onClearClick = {})
+            DecisionsLedgerSection(
+                rows = listOf(row(id = "a", state = "NEUTRAL")),
+                onClearClick = {},
+                // C-80: inside the 15m horizon, so the call is still live.
+                nowMs = issued + 60_000
+            )
         }
 
         compose.onAllNodesWithText(DecisionLogText.IN_FORCE).assertCountEquals(1)
@@ -156,7 +161,14 @@ class DecisionsLedgerSectionBddSpec {
         val older = row(id = "a", state = "LONG", issued = issued - 600_000)
         val newest = row(id = "b", state = "NEUTRAL", issued = issued)
 
-        compose.setContent { DecisionsLedgerSection(rows = listOf(newest, older), onClearClick = {}) }
+        compose.setContent {
+            DecisionsLedgerSection(
+                rows = listOf(newest, older),
+                onClearClick = {},
+                // C-80: inside the 15m horizon, so the newest call is still live.
+                nowMs = issued + 60_000
+            )
+        }
 
         compose.onAllNodesWithText(DecisionLogText.IN_FORCE).assertCountEquals(1)
         compose.onAllNodesWithText("PENDING").assertCountEquals(1)

@@ -36,6 +36,13 @@ enum class ZoneType(val displayName: String, val isLongAffinity: Boolean) {
     STOP_POOL("Stop Pool Cluster", false)
 }
 
+/**
+ * C-79: where a level came from. A zone drawn from real swing structure is observed; a
+ * zone synthesised from ATR offsets because no candle history existed is not structure,
+ * and the UI says so instead of presenting it as a reading.
+ */
+enum class LevelSource { OBSERVED, ATR_SYNTHESISED }
+
 data class LevelZone(
     val id: String,
     val zoneType: ZoneType,
@@ -44,7 +51,8 @@ data class LevelZone(
     val timeframe: String, // "4h", "1d", "1h", "15m", "5m"
     val confidence: Int,   // 0-100
     val touches: Int,
-    val freshnessScore: Int // 0-100 (decays automatically over time)
+    val freshnessScore: Int, // 0-100 (decays automatically over time)
+    val source: LevelSource = LevelSource.OBSERVED
 ) {
     val center: Double get() = (priceLow + priceHigh) / 2.0
     val width: Double get() = priceHigh - priceLow
@@ -67,7 +75,9 @@ data class LevelMap(
     val dominantPivot: Double,
     val damageScore: Int, // 0-100
     val confidenceSummary: Int,
-    val timestamp: Long
+    val timestamp: Long,
+    /** C-79: whether these zones were observed from candles or synthesised from ATR. */
+    val provenance: LevelSource = LevelSource.OBSERVED
 )
 
 enum class PathDirection { BULLISH, BEARISH }

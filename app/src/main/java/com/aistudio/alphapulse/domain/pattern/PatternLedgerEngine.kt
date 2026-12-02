@@ -347,12 +347,28 @@ object PatternLedgerEngine {
         entry: PatternLedgerEntry,
         candles: List<PatternCandle>,
         horizon: PatternHorizon,
-        model: PatternSgdModel
+        model: PatternSgdModel,
+        nowMs: Long = Long.MAX_VALUE
     ): PatternSettlement {
         val series = aggregate(candles, horizon)
-        val targetOpen = entry.targetTime - horizon.durationMs
-        val closeIndex = series.indexOfLast { it.openTime <= targetOpen }
-        val boundaryClosed = closeIndex >= 1 && series[closeIndex].openTime == targetOpen
+        // C-75: grade on the first horizon bar that CLOSES at or after the boundary.
+        //
+        // The target clock is the price ledger's phase-locked formula (`floor(now/60s) +
+        // horizon_minutes`), so its boundary almost never coincides with a bar boundary: a
+        // 22:51 target sits inside the 22:45-23:00 bar. The old test demanded a bar whose
+        // openTime equalled `targetTime - duration`, which for 5m/15m/30m/1h attempted to
+        // match a minute that a real series cannot have, so every row past 1m stayed
+        // `Evaluating` until the two-bar expiry swept it away. The clock is untouched
+        // (C-23 parity); only the bar that grades it is chosen honestly.
+        val settleIndex = series.indexOfFirst {
+            it.openTime + horizon.durationMs >= entry.targetTime
+        }
+        val settleBarClose = if (settleIndex >= 0) {
+            series[settleIndex].openTime + horizon.durationMs
+        } else {
+            Long.MAX_VALUE
+        }
+        val boundaryClosed = settleIndex >= 1 && settleBarClose <= nowMs
 
         if (!boundaryClosed) {
             return PatternSettlement(
@@ -363,7 +379,7 @@ object PatternLedgerEngine {
             )
         }
 
-        val window = series.subList(0, closeIndex + 1)
+        val window = series.subList(0, settleIndex + 1)
         val realized = PatternClassifier.classify(window, horizon).firstOrNull()
         if (realized == null) {
             return PatternSettlement(

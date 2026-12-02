@@ -37,6 +37,7 @@ import com.aistudio.alphapulse.ui.WorkspaceSelection
 import com.aistudio.alphapulse.ui.WorkspaceSelectionStore
 import com.aistudio.alphapulse.ui.model.AppMode
 import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
+import com.aistudio.alphapulse.engine.BackgroundEvaluationEngine
 import com.aistudio.alphapulse.data.repository.DecisionLedgerJoin
 import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
 import com.aistudio.alphapulse.di.ServiceLocator
@@ -713,8 +714,22 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun startAssetCycle() {
         assetCycleJob?.cancel()
+        // C-77: the cycle body is registered with the process-wide engine, so the
+        // foreground service can keep evaluating while this view model is cleared. The
+        // loop below ticks that engine instead of calling the repository directly, which
+        // makes a background tick and a foreground tick the same single-flight cycle.
+        BackgroundEvaluationEngine.register { evaluateSelectedAsset() }
         assetCycleJob = viewModelScope.launch {
             while (isActive) {
+                BackgroundEvaluationEngine.tick()
+                delay(10_000) // 10-second institutional evaluation cycle
+            }
+        }
+    }
+
+    /** One evaluation for the currently selected coin (see [startAssetCycle]). */
+    private suspend fun evaluateSelectedAsset() {
+        run {
                 val symbol = _uiState.value.selectedSymbol
                 if (symbol.isNotBlank()) {
                     try {
@@ -758,8 +773,6 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                         e.printStackTrace()
                     }
                 }
-                delay(10000) // 10-second institutional evaluation cycle
-            }
         }
     }
 

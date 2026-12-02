@@ -26,7 +26,9 @@ import androidx.core.app.NotificationCompat
 import com.aistudio.alphapulse.MainActivity
 import com.aistudio.alphapulse.core.Formatters
 import com.aistudio.alphapulse.service.NotificationVeto
+import com.aistudio.alphapulse.data.network.CycleNetworkBudget
 import com.aistudio.alphapulse.data.remote.BinanceWebSocketClient
+import com.aistudio.alphapulse.engine.BackgroundEvaluationEngine
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
 data class ServiceTelemetryUpdate(
-    val symbol: String = "BTCUSDT",
+    val symbol: String = "",
     val spotPrice: Double = 0.0,
     val secondsToTarget: Int = 60,
     val regime: String = "Evaluating...",
@@ -50,6 +52,15 @@ class AlphaPulseService : Service() {
     companion object {
         const val CHANNEL_ID = "alphapulse_live_telemetry"
         const val NOTIFICATION_ID = 1001
+        /** The coin the operator selected; the service never hard-codes one (C-76). */
+        const val EXTRA_SYMBOL = "alpha_pulse_symbol"
+
+        /** Starts the service for the selected coin. */
+        fun start(context: Context, symbol: String) {
+            val intent = Intent(context, AlphaPulseService::class.java)
+                .putExtra(EXTRA_SYMBOL, symbol)
+            context.startForegroundService(intent)
+        }
         private const val WAKE_LOCK_TAG = "AlphaPulse::ServiceWakeLock"
         val _serviceTelemetry = MutableStateFlow(ServiceTelemetryUpdate())
         val serviceTelemetry: StateFlow<ServiceTelemetryUpdate> = _serviceTelemetry.asStateFlow()
@@ -85,6 +96,8 @@ class AlphaPulseService : Service() {
 
     private var notificationManager: NotificationManager? = null
     private var binanceWebSocketJob: Job? = null
+    private var evaluationJob: Job? = null
+    @Volatile private var streamSymbol: String = ""
 
     override fun onCreate() {
         super.onCreate()
@@ -107,16 +120,27 @@ class AlphaPulseService : Service() {
         startForegroundWithNotification()
         observeTelemetryUpdates()
 
-        // Start the market-data stream behind the foreground telemetry
-        initLiveTradingPipeline()
+        // C-77: the ten-second evaluation cycle runs here, not in a view model, so a
+        // backgrounded app keeps issuing and settling predictions. The view model
+        // registers the body; a tick with nothing registered reports so honestly.
+        evaluationJob = serviceScope.launch {
+            while (isActive) {
+                BackgroundEvaluationEngine.tick()
+                delay(CycleNetworkBudget.CYCLE_INTERVAL_MS)
+            }
+        }
     }
 
-    private fun initLiveTradingPipeline() {
-        // Real book-ticker stream for the symbol the notification reports.
+    private fun initLiveTradingPipeline(symbol: String) {
+        if (symbol.isBlank() || symbol == streamSymbol) return
+        streamSymbol = symbol
+        binanceWebSocketJob?.cancel()
+        // Real book-ticker stream for the coin the operator selected. No coin is
+        // compiled in: when nothing is selected the service stays quiet and says so.
         binanceWebSocketJob = serviceScope.launch {
-            BinanceWebSocketClient.streamBookTicker("BTCUSDT").collect { delta ->
+            BinanceWebSocketClient.streamBookTicker(symbol).collect { delta ->
                 updateTelemetry(
-                    symbol = "BTCUSDT",
+                    symbol = symbol,
                     spotPrice = delta.midPrice,
                     secondsToTarget = 60,
                     regime = "Live",
@@ -227,6 +251,16 @@ class AlphaPulseService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val symbol = intent?.getStringExtra(EXTRA_SYMBOL)?.trim().orEmpty()
+        if (symbol.isNotEmpty()) {
+            initLiveTradingPipeline(symbol)
+        } else if (streamSymbol.isEmpty()) {
+            _serviceTelemetry.value = ServiceTelemetryUpdate(
+                symbol = "",
+                regime = "Awaiting coin selection",
+                isRunning = true
+            )
+        }
         return START_STICKY
     }
 
@@ -246,6 +280,7 @@ class AlphaPulseService : Service() {
             Log.d("AlphaPulseService", "Error releasing wake lock: ${e.message}")
         }
         _serviceTelemetry.value = _serviceTelemetry.value.copy(isRunning = false)
+        evaluationJob?.cancel()
         binanceWebSocketJob?.cancel()
     }
 

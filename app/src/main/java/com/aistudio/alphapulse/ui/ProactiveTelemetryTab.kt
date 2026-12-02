@@ -95,7 +95,13 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 MetricRow(
-                    Metric("UNIVERSE", if (state.isLiveUniverse) "LIVE" else "SEED", if (state.isLiveUniverse) EmeraldBull else AmberWarning),
+                    // C-78: provenance, with the proven/screened count — not a bare
+                    // SEED/LIVE that contradicts three active strategies.
+                    Metric(
+                        "UNIVERSE",
+                        state.universeStatus.label,
+                        if (state.universeStatus.admitsTrading) EmeraldBull else AmberWarning
+                    ),
                     Metric("CAMPAIGNS", "${state.campaigns.size}", SlateTextPrimary),
                     Metric("AUDIT ROWS", "${state.auditLogs.size}", SlateTextPrimary)
                 )

@@ -56,8 +56,9 @@ class FinalizedContractGuardBddSpec {
         // persisted session clock) close the replay/universe/session defects; C-72 (a
         // formation is a slot-aligned sequence with a composite confidence) and C-73 (the
         // models score the candles that have not printed yet) extend the pattern ledger.
-        // No row may disappear.
-        val expected = (1..73).map { "C-%02d".format(it) }.toSet()
+        // C-74..C-82 close the 1.0.42 evidence/settlement/background/universe/board/
+        // scenario defects. No row may disappear.
+        val expected = (1..82).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +

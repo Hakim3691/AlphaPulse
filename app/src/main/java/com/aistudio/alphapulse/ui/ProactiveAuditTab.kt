@@ -425,4 +425,9 @@ private fun AuditLogEntry.tone(): Color = when (action) {
     AuditLogAction.CAMPAIGN_STAGED,
     AuditLogAction.SLICE_FILLED,
     AuditLogAction.BOARD_PROMOTED -> EmeraldBull
+
+    // C-76: housekeeping rows read as session events, not as campaigns.
+    AuditLogAction.SYSTEM_BOOT,
+    AuditLogAction.SYSTEM_DIAGNOSTICS,
+    AuditLogAction.UNIVERSE_REFRESHED -> AmberWarning
 }

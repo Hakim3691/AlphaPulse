@@ -122,8 +122,16 @@ data class EvidenceFrame(
     val rejectionQuality: Double,   // 0.0 to 1.0
     val trapProbabilityPct: Int,    // 0 to 100
     val liquidationContext: LiquidationContext = LiquidationContext.EMPTY,
-    val recentImpulseQuality: String
-)
+    val recentImpulseQuality: String,
+    /**
+     * C-74: fields this feed could not measure. Their numeric placeholders are neutral
+     * values, not readings, so the UI prints an em dash and the invalidation engines skip
+     * them instead of cancelling a board on a number nobody observed.
+     */
+    val unavailableFields: Set<String> = emptySet()
+) {
+    fun isAvailable(field: String): Boolean = field !in unavailableFields
+}
 
 data class Campaign(
     val id: String,

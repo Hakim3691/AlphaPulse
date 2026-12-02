@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.alphapulse.data.model.BacktestMetrics
+import com.aistudio.alphapulse.engine.SimulationHarness
 import com.aistudio.alphapulse.engine.SimulationScenario
 import com.aistudio.alphapulse.ui.theme.AmberWarning
 import com.aistudio.alphapulse.engine.ReplayEngine.ReplayResult
@@ -58,38 +59,13 @@ fun SimulationScreen(
     onRunReplay: (Boolean) -> Unit = {},
     /** C-69: why the last replay could not measure this coin, when it could not. */
     replayNotice: String? = null,
+    /** C-82: the coin every card will replay, named on the card itself. */
+    selectedSymbol: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val scenarios = listOf(
-        SimulationScenario(
-            id = "SCENARIO_SHORT_SQUEEZE",
-            name = "Negative Funding Liquidation Squeeze",
-            regime = com.aistudio.alphapulse.data.model.MarketRegime.BULLISH_CONTINUATION,
-            description = "Shorts crowded with negative funding (-0.025%). Price probes resistance and accelerates through stop pools.",
-            expectedBehavior = "Proactive Support & Breakout Longs capture pre-move pain path; Short boards aggressively suppressed."
-        ),
-        SimulationScenario(
-            id = "SCENARIO_BREAKOUT_TRAP",
-            name = "False Breakout Wick & Immediate Trap",
-            regime = com.aistudio.alphapulse.data.model.MarketRegime.BALANCE,
-            description = "Price pushes above range high on thin volume, then violently prints rejection wick and loses reclaim level.",
-            expectedBehavior = "Fast soft-invalidation (under 4.5s) cuts Breakout Long; Reclaim Fade Short automatically activated."
-        ),
-        SimulationScenario(
-            id = "SCENARIO_SPLIT_BIAS_PUMP",
-            name = "Tactical Pump into Strategic Supply",
-            regime = com.aistudio.alphapulse.data.model.MarketRegime.TRANSITION,
-            description = "15m tactical momentum pushes price into 4h heavy supply band. High tactical bias vs deeply negative strategic bias.",
-            expectedBehavior = "Tactical long monetizes quickly at pivot; Strategic Resistance Short armed with heavy size at supply band."
-        ),
-        SimulationScenario(
-            id = "SCENARIO_CASCADE_BREAKDOWN",
-            name = "Support Failure Liquidation Cascade",
-            regime = com.aistudio.alphapulse.data.model.MarketRegime.BEARISH_CONTINUATION,
-            description = "Price accepts below HTF support shelf with OI surging, triggering automated liquidations down to next floor.",
-            expectedBehavior = "Support Long cancels immediately on acceptance below shelf; Breakdown Short slices fill and achieve target."
-        )
-    )
+    // C-82: the harness is the one scenario list. A second copy in this screen is how
+    // the cards and the replay drifted apart.
+    val scenarios = SimulationHarness().availableScenarios
 
     LazyColumn(
         modifier = modifier
@@ -362,7 +338,7 @@ fun SimulationScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = scenario.name,
+                        text = SimulationHarness().cardTitle(scenario, selectedSymbol),
                         style = MaterialTheme.typography.titleSmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = SlateTextPrimary

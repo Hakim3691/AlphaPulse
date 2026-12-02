@@ -1710,7 +1710,8 @@ class AlphaPulseRepository(
                     continue
                 }
 
-                val settlement = PatternLedgerEngine.settle(row.toEntry(), series, horizon, model)
+                // C-75: pass the clock so a bar that has not closed cannot grade the row.
+                val settlement = PatternLedgerEngine.settle(row.toEntry(), series, horizon, model, nowMs = now)
                 dao.update(PatternLedgerEntity.from(settlement.entry))
                 if (settlement.step != null) learned = true
             }

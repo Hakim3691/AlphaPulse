@@ -81,6 +81,34 @@ fun LevelMapCanvas(
             )
         }
 
+        // C-79: name the coin and the provenance, and print each shelf's price, so an
+        // ATR-synthesised frame cannot be mistaken for observed structure.
+        Text(
+            text = "${levelMap.asset} · " + when (levelMap.provenance) {
+                com.aistudio.alphapulse.data.model.LevelSource.OBSERVED -> "OBSERVED SWING STRUCTURE"
+                com.aistudio.alphapulse.data.model.LevelSource.ATR_SYNTHESISED ->
+                    "SYNTHESISED FROM ATR \u2014 no candle history"
+            },
+            color = if (levelMap.provenance == com.aistudio.alphapulse.data.model.LevelSource.ATR_SYNTHESISED) {
+                com.aistudio.alphapulse.ui.theme.AmberWarning
+            } else {
+                SlateTextMuted
+            },
+            fontSize = 9.sp,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        levelMap.zones.sortedByDescending { it.center }.take(4).forEach { zone ->
+            Text(
+                text = "${zone.timeframe} ${zone.zoneType.displayName}  " +
+                    "${com.aistudio.alphapulse.core.Formatters.formatPrice5Dec(zone.priceLow)} \u2013 " +
+                    com.aistudio.alphapulse.core.Formatters.formatPrice5Dec(zone.priceHigh),
+                color = SlateTextSecondary,
+                fontSize = 9.sp,
+                fontFamily = FontFamily.Monospace
+            )
+        }
+
         Spacer(modifier = Modifier.height(8.dp))
 
         Box(

@@ -67,6 +67,9 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace
         )
+        // C-74: a field this feed did not measure prints an em dash, never a number.
+        val takerAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_TAKER)
+        val oiAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,13 +78,25 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
         ) {
             EvidenceChip(
                 label = "TAKER BUY",
-                value = String.format(Locale.US, "%.0f%%", evidence.takerBuyRatio * 100.0),
-                tint = if (evidence.takerBuyRatio >= 0.5) EmeraldBull else CrimsonBear
+                value = if (takerAvailable) {
+                    String.format(Locale.US, "%.0f%%", evidence.takerBuyRatio * 100.0)
+                } else "\u2014",
+                tint = when {
+                    !takerAvailable -> SlateTextMuted
+                    evidence.takerBuyRatio >= 0.5 -> EmeraldBull
+                    else -> CrimsonBear
+                }
             )
             EvidenceChip(
                 label = "OI \u0394 1H",
-                value = String.format(Locale.US, "%.2f%%", evidence.oiDelta1hPct),
-                tint = if (evidence.oiDelta1hPct >= 0.0) EmeraldBull else CrimsonBear
+                value = if (oiAvailable) {
+                    String.format(Locale.US, "%.2f%%", evidence.oiDelta1hPct)
+                } else "\u2014",
+                tint = when {
+                    !oiAvailable -> SlateTextMuted
+                    evidence.oiDelta1hPct >= 0.0 -> EmeraldBull
+                    else -> CrimsonBear
+                }
             )
             EvidenceChip(
                 label = "FUNDING",
