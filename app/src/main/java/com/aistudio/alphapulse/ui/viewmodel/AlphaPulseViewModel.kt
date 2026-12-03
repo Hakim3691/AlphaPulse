@@ -38,6 +38,7 @@ import com.aistudio.alphapulse.ui.WorkspaceSelectionStore
 import com.aistudio.alphapulse.ui.model.AppMode
 import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
 import com.aistudio.alphapulse.engine.BackgroundEvaluationEngine
+import com.aistudio.alphapulse.engine.EvaluationContinuity
 import com.aistudio.alphapulse.data.repository.DecisionLedgerJoin
 import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
 import com.aistudio.alphapulse.di.ServiceLocator
@@ -124,9 +125,15 @@ data class AlphaPulseUiState(
      */
     val decisionLedger: List<DecisionLedgerRow> = emptyList(),
     val sessionElapsedSeconds: Long = 0L,
+    /** C-92: the evaluation heartbeat's last interruption, or null when continuous. */
+    val evaluationContinuity: String? = null,
     val isLTFReady: Boolean = false,
     val isMTFReady: Boolean = false,
     val isHTFReady: Boolean = false,
+    /** C-93: settled samples per readiness tier, for the badge's `n/10` progress. */
+    val ltfSettled: Int = 0,
+    val mtfSettled: Int = 0,
+    val htfSettled: Int = 0,
     val horizonFilter: String = "ALL",
     val predictions: List<PredictionEntity> = emptyList(),
 
@@ -261,6 +268,14 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         // C-62: restore the persisted selection before anything reads it.
         selectionStore.attach(application)
         ModelDownloadStore.init(application)
+        // C-92: the session clock measures uptime; this reports the evaluation loop's
+        // interruptions so the two cannot be read as the same thing.
+        viewModelScope.launch {
+            BackgroundEvaluationEngine.heartbeat.collect { heartbeat ->
+                val label = EvaluationContinuity.label(heartbeat, System.currentTimeMillis())
+                _uiState.update { it.copy(evaluationContinuity = label) }
+            }
+        }
         val mounted = EnsembleWeighting.mountedExtraIds(ModelDownloadStore.readyModelIds())
         _uiState.update { state ->
             state.copy(
@@ -468,7 +483,10 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                         htfHitRate = htfRate,
                         isLTFReady = isLTF,
                         isMTFReady = isMTF,
-                        isHTFReady = isHTF
+                        isHTFReady = isHTF,
+                        ltfSettled = ltfN,
+                        mtfSettled = mtfN,
+                        htfSettled = htfN
                     )
                     // A settlement in the price ledger is what settles the verdicts that
                     // rode on that forecast, so regrade whenever either list changes.

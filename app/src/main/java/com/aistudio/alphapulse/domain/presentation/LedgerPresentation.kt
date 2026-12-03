@@ -87,6 +87,16 @@ object TokenizedReason {
  *
  * Spec Ref: Phase 1 D2 Neutral Explanations
  */
+/**
+ * C-89: the words behind a flat verdict, in the order a reader needs them — what happened,
+ * why, and what would change it.
+ */
+data class NeutralExplanation(
+    val headline: String,
+    val why: String,
+    val nextStep: String
+)
+
 object NeutralAttribution {
 
     fun isFlat(decision: DecisionReport?): Boolean =
@@ -107,6 +117,41 @@ object NeutralAttribution {
                 String.format(Locale.US, "%.2f", TokenizedReason.GATE_THRESHOLD) + ")"
         }
         return "Quorum Failure: Minimum 2 Model Votes Required"
+    }
+
+    /**
+     * C-89: `Quorum Failure` read as an internal error. This expands it into what a trader
+     * needs: no direction was taken, which vote was missing, and what supplies it.
+     */
+    fun explain(decision: DecisionReport?, longCount: Int, shortCount: Int): NeutralExplanation? {
+        if (decision == null || !isFlat(decision)) return null
+
+        if (longCount > 0 && shortCount > 0) {
+            return NeutralExplanation(
+                headline = "NO DIRECTION \u2014 STRATEGIES DISAGREE",
+                why = "$longCount long setups are fighting $shortCount short setups, so both " +
+                    "camps are held until one loses its invalidation.",
+                nextStep = "Inspect the tagged boards below; the first camp to invalidate " +
+                    "releases the other."
+            )
+        }
+
+        if (decision.isCalibrated && decision.confidence < TokenizedReason.GATE_THRESHOLD) {
+            return NeutralExplanation(
+                headline = "NO DIRECTION \u2014 CONFIDENCE BELOW GATE",
+                why = "The router calibrated ${String.format(Locale.US, "%.2f", decision.confidence)} " +
+                    "against a ${String.format(Locale.US, "%.2f", TokenizedReason.GATE_THRESHOLD)} gate.",
+                nextStep = "A later evaluation that clears the gate will print a directional call."
+            )
+        }
+
+        return NeutralExplanation(
+            headline = "NO DIRECTION \u2014 QUORUM NOT REACHED",
+            why = "0 of 2 required independent model votes were counted. A vote only counts " +
+                "when its horizon ensemble is calibrated for this coin and clears the gate.",
+            nextStep = "Wait for the next evaluation after calibration, or mount a second TSFM " +
+                "so two independent votes exist."
+        )
     }
 }
 

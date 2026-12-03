@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,6 +114,11 @@ fun TopWorkspaceCards(
         DecisionCard(
             decision = decision,
             attribution = NeutralAttribution.of(
+                decision = decision,
+                longCount = strategySignals.count { it.direction == SignalDirection.BULLISH },
+                shortCount = strategySignals.count { it.direction == SignalDirection.BEARISH }
+            ),
+            explanation = NeutralAttribution.explain(
                 decision = decision,
                 longCount = strategySignals.count { it.direction == SignalDirection.BULLISH },
                 shortCount = strategySignals.count { it.direction == SignalDirection.BEARISH }
@@ -522,7 +529,8 @@ private fun EnsembleWeightChip(
             .clip(RoundedCornerShape(5.dp))
             .background(BrandCard)
             .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(5.dp))
-            .padding(horizontal = 5.dp, vertical = 4.dp),
+            .padding(horizontal = 5.dp, vertical = 4.dp)
+            .semantics { contentDescription = "$weightSymbol $modelLabel" },
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
         Text(
@@ -536,7 +544,8 @@ private fun EnsembleWeightChip(
             text = modelLabel,
             color = TextTertiary,
             fontSize = 8.sp,
-            maxLines = 1,
+            lineHeight = 9.sp,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         Text(

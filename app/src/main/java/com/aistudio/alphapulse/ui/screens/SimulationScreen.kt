@@ -32,9 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.alphapulse.data.model.BacktestMetrics
+import com.aistudio.alphapulse.engine.ReplayProvenance
+import com.aistudio.alphapulse.engine.ReplayProvenancePolicy
 import com.aistudio.alphapulse.engine.SimulationHarness
 import com.aistudio.alphapulse.engine.SimulationScenario
 import com.aistudio.alphapulse.ui.theme.AmberWarning
@@ -61,11 +64,16 @@ fun SimulationScreen(
     replayNotice: String? = null,
     /** C-82: the coin every card will replay, named on the card itself. */
     selectedSymbol: String? = null,
+    /** C-83: which coin the benchmark numbers were measured on. */
+    provenance: ReplayProvenance? = null,
     modifier: Modifier = Modifier
 ) {
     // C-82: the harness is the one scenario list. A second copy in this screen is how
     // the cards and the replay drifted apart.
-    val scenarios = SimulationHarness().availableScenarios
+    val harness = SimulationHarness()
+    val scenarios = harness.availableScenarios
+    // C-83: a benchmark belongs to the coin it ran on. Another coin's numbers are withheld.
+    val replayView = ReplayProvenancePolicy.view(provenance, selectedSymbol)
 
     LazyColumn(
         modifier = modifier
@@ -117,35 +125,66 @@ fun SimulationScreen(
                     )
                 )
 
+                Text(
+                    text = replayView.heading,
+                    color = if (replayView.showsValues) EmeraldBull else AmberWarning,
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier
+                        .padding(top = 2.dp)
+                        .testTag("replay_provenance")
+                )
+
+                replayView.warning?.let { warning ->
+                    Text(
+                        text = warning,
+                        color = AmberWarning,
+                        fontSize = 9.sp,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .testTag("replay_provenance_warning")
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
 
                 MetricItem(
                     title = "Captured Move Before Confirmation",
-                    value = ReplayPresentation.percent(metrics.capturedMoveBeforeConfirmationPct),
+                    value = if (replayView.showsValues) {
+                        ReplayPresentation.percent(metrics.capturedMoveBeforeConfirmationPct)
+                    } else "\u2014",
                     explanation = "Edge metric: validates proactive staging enters ahead of crowd",
                     valueColor = EmeraldBull
                 )
                 MetricItem(
                     title = "Avg Invalidation Speed",
-                    value = ReplayPresentation.seconds(metrics.averageInvalidationSpeedSec),
+                    value = if (replayView.showsValues) {
+                        ReplayPresentation.seconds(metrics.averageInvalidationSpeedSec)
+                    } else "\u2014",
                     explanation = "Speed cutting bad ideas before adverse momentum expands",
                     valueColor = CyanAccent
                 )
                 MetricItem(
                     title = "Order Miss Rate",
-                    value = ReplayPresentation.percent(metrics.orderMissRatePct),
+                    value = if (replayView.showsValues) {
+                        ReplayPresentation.percent(metrics.orderMissRatePct)
+                    } else "\u2014",
                     explanation = "Passive limit orders missed due to frontrunning or fast cancels",
                     valueColor = SlateTextPrimary
                 )
                 MetricItem(
                     title = "Max Adverse Excursion (MAE)",
-                    value = ReplayPresentation.percent(metrics.maxAdverseExcursionPct),
+                    value = if (replayView.showsValues) {
+                        ReplayPresentation.percent(metrics.maxAdverseExcursionPct)
+                    } else "\u2014",
                     explanation = "Max unrealized heat absorbed across active campaign slices",
                     valueColor = AmberWarning
                 )
                 MetricItem(
                     title = "False Positive Invalidation Rate",
-                    value = ReplayPresentation.percent(metrics.falsePositiveInvalidationPct),
+                    value = if (replayView.showsValues) {
+                        ReplayPresentation.percent(metrics.falsePositiveInvalidationPct)
+                    } else "\u2014",
                     explanation = "Premature cancellations before original target was reached",
                     valueColor = SlateTextMuted
                 )
@@ -173,7 +212,7 @@ fun SimulationScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { onRunReplay(false) },
-                        enabled = !isReplayRunning,
+                        enabled = !isReplayRunning && replayNotice == null,
                         modifier = Modifier.height(30.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isReplayRunning) Color(0xFF1E293B) else EmeraldBull,
@@ -188,7 +227,7 @@ fun SimulationScreen(
                     }
                     Button(
                         onClick = { onRunReplay(true) },
-                        enabled = !isReplayRunning,
+                        enabled = !isReplayRunning && replayNotice == null,
                         modifier = Modifier.height(30.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF1E293B),
@@ -259,7 +298,9 @@ fun SimulationScreen(
             }
         }
 
-        // PnL By Regime Bucket Breakdown
+        // C-83: a regime table is a replay output; without a measurement for this coin it
+        // is withheld rather than relabelled as the selected coin's history.
+        if (replayView.showsValues) {
         item {
             Column(
                 modifier = Modifier
@@ -304,6 +345,8 @@ fun SimulationScreen(
             }
         }
 
+        }
+
         // Stress-Test Scenarios Runner
         item {
             Text(
@@ -313,6 +356,15 @@ fun SimulationScreen(
                     color = CyanAccent,
                     fontSize = 10.sp
                 )
+            )
+            // C-84: four cards are the complete regime matrix, and the tab says so.
+            Text(
+                text = "SCENARIO COVERAGE \u2014 ${harness.coverageLabel()}",
+                style = MaterialTheme.typography.labelSmall.copy(
+                    color = SlateTextMuted,
+                    fontSize = 9.sp
+                ),
+                modifier = Modifier.testTag("scenario_coverage")
             )
         }
 
@@ -338,21 +390,31 @@ fun SimulationScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = SimulationHarness().cardTitle(scenario, selectedSymbol),
+                        text = harness.cardTitle(scenario, selectedSymbol),
                         style = MaterialTheme.typography.titleSmall.copy(
                             fontWeight = FontWeight.Bold,
                             color = SlateTextPrimary
-                        )
+                        ),
+                        // C-85: an unbounded title pushed the Replay action out of the row.
+                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Button(
                         onClick = { onRunScenario(scenario) },
-                        modifier = Modifier.height(30.dp),
+                        modifier = Modifier
+                            .height(30.dp)
+                            .testTag("scenario_replay_${scenario.id}"),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isSelected) CyanAccent else Color(0xFF1E293B),
                             contentColor = if (isSelected) Color.Black else CyanAccent
                         )
                     ) {
-                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Icon(
+                            Icons.Default.PlayArrow,
+                            contentDescription = "Replay ${scenario.name}",
+                            modifier = Modifier.size(14.dp)
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Replay", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }

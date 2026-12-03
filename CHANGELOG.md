@@ -7,6 +7,34 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.15] — 2026-12-03
+
+v1.0.45 fixes the issues reported against v1.0.43: replay numbers that belonged to another
+coin, a scenario list that looked truncated, a chart with no axis or tap, overlapping cards,
+an unexplained quorum failure, and a 45-hour session clock that implied continuous analysis.
+
+### Fixed
+
+- **Replay outputs name the coin they measured (C-83).** `ReplayProvenance` tags the benchmark
+  with its symbol and candle count; another coin's numbers are withheld with a warning instead
+  of being drawn as the selected coin's history.
+- **The scenario list states its coverage (C-84).** Four cards are the complete `MarketRegime`
+  matrix, and the tab prints `SCENARIO COVERAGE — 4 scenarios · one per regime (4/4)`.
+- **The Replay action survives a long title (C-85).** The title ellipsises inside `weight(1f)`
+  instead of pushing the button into a featureless sliver.
+- **The level map has a price axis (C-86)** and **a tap names the shelf under the finger (C-87)**,
+  including price range, distance from last, touches and provenance.
+- **The live-evidence strip is a grid (C-88).** Its chips no longer paint over `LIVE EVIDENCE`.
+- **`Quorum Failure` is explained (C-89)** in plain words with the reason and what would change it.
+- **The quant board groups correlated rules (C-90)** into trend / mean reversion / breakout / flow
+  clusters, keeps three rows by default and counts each cluster once.
+- **Ensemble chips wrap (C-91)** and publish their full model name to accessibility services.
+- **The header reports evaluation interruptions (C-92)**, so `SESSION 47:59:04` cannot imply the
+  loop was running through the nine-hour gap in the prediction ledger.
+- **Readiness badges print progress (C-93)**: `MTF 4/10` instead of a bare unearned tier.
+- **The ledger summary owns its row (C-94)**, so `Hit: 61.5% (8/19)` is no longer painted under
+  `SHOW PENDING / LEDGER / TRASH` at 360dp.
+
 ## [19.14] — 2026-12-02
 
 v1.0.44 closes three wiring gaps left by v1.0.43: the foreground service never learned

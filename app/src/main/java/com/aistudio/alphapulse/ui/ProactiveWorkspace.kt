@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aistudio.alphapulse.data.model.Campaign
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import com.aistudio.alphapulse.engine.SimulationScenario
+import com.aistudio.alphapulse.engine.ReadinessProgress
 import com.aistudio.alphapulse.engine.VenueHealthVerdict
 import com.aistudio.alphapulse.domain.campaign.LayeredEvidencePresentation
 import com.aistudio.alphapulse.domain.campaign.ThresholdField
@@ -129,6 +130,12 @@ data class AlphaPulseHeaderChrome(
     val isLTFReady: Boolean = false,
     val isMTFReady: Boolean = false,
     val isHTFReady: Boolean = false,
+    /** C-93: `n/10` progress for a tier that has not earned its badge yet. */
+    val ltfProgress: String? = null,
+    val mtfProgress: String? = null,
+    val htfProgress: String? = null,
+    /** C-92: the evaluation heartbeat's last interruption, when it had one. */
+    val evaluationContinuity: String? = null,
     val pipelineRunning: Boolean = false,
     val pipelineSecondsRemaining: Int = 0,
     val onRefreshClick: () -> Unit = {}
@@ -217,6 +224,10 @@ fun ProactiveWorkspaceScreen(
                 pipelineRunning = headerChrome.pipelineRunning,
                 pipelineSecondsRemaining = headerChrome.pipelineSecondsRemaining,
                 onRefreshClick = headerChrome.onRefreshClick,
+                ltfProgress = headerChrome.ltfProgress,
+                mtfProgress = headerChrome.mtfProgress,
+                htfProgress = headerChrome.htfProgress,
+                evaluationContinuity = headerChrome.evaluationContinuity,
                 vip = VipHeaderState(
                     executionMode = state.executionMode,
                     riskEnvelope = state.riskEnvelope,
@@ -276,7 +287,9 @@ fun ProactiveWorkspaceScreen(
                         lastReplay = state.lastReplay,
                         isReplayRunning = state.isReplayRunning,
                         onRunReplay = actions.onRunReplay,
-                        replayNotice = state.replayNotice
+                        replayNotice = state.replayNotice,
+                        // C-83: the benchmark is tagged with the coin it measured.
+                        provenance = state.replayProvenance
                     )
 
                     // C-70: the ledger only shows coin rows from the admitted universe.
@@ -418,7 +431,11 @@ fun ProactiveWorkspaceScreen(
             isHTFReady = alphaPulseState.isHTFReady,
             pipelineRunning = alphaPulseState.pipelineRunning,
             pipelineSecondsRemaining = alphaPulseState.pipelineSecondsRemaining,
-            onRefreshClick = { alphaPulseViewModel.showRefreshDialog(true) }
+            onRefreshClick = { alphaPulseViewModel.showRefreshDialog(true) },
+            ltfProgress = ReadinessProgress.badge("LTF", alphaPulseState.isLTFReady, alphaPulseState.ltfSettled),
+            mtfProgress = ReadinessProgress.badge("MTF", alphaPulseState.isMTFReady, alphaPulseState.mtfSettled),
+            htfProgress = ReadinessProgress.badge("HTF", alphaPulseState.isHTFReady, alphaPulseState.htfSettled),
+            evaluationContinuity = alphaPulseState.evaluationContinuity
         ),
         actions = ProactiveWorkspaceActions(
             onSelectTab = { tab -> workspace = workspace.selectTab(tab) },

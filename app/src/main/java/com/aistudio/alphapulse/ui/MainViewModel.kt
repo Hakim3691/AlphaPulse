@@ -37,6 +37,7 @@ import com.aistudio.alphapulse.engine.ClientOrderIds
 import com.aistudio.alphapulse.engine.LiveOrderCoordinator
 import com.aistudio.alphapulse.engine.LiveOrderDesk
 import com.aistudio.alphapulse.engine.OrderStager
+import com.aistudio.alphapulse.engine.ReplayProvenance
 import com.aistudio.alphapulse.engine.TradingAdmission
 import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
 import com.aistudio.alphapulse.engine.UniverseStatus
@@ -131,6 +132,8 @@ data class MainUiState(
     val isReplayRunning: Boolean = false,
     /** C-69: why the last replay could not measure the coin, when it could not. */
     val replayNotice: String? = null,
+    /** C-83: the coin and candle count the benchmark numbers were measured on. */
+    val replayProvenance: ReplayProvenance? = null,
     /** C-70: the symbols the screen admitted; null means an unfiltered preview / test ledger. */
     val admittedSymbols: Set<String>? = null,
     val selectedScenario: SimulationScenario? = null,
@@ -2100,7 +2103,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     lastReplay = result,
                     backtestMetrics = result.metrics,
                     isReplayRunning = false,
-                    replayNotice = null
+                    replayNotice = null,
+                    // C-83: the benchmark belongs to this coin and this candle window.
+                    replayProvenance = ReplayProvenance(
+                        symbol = asset.symbol,
+                        candleCount = candles.size,
+                        measuredAtMs = System.currentTimeMillis()
+                    )
                 )
                 repository.logAction(
                     asset = asset.symbol,

@@ -44,6 +44,7 @@ import com.aistudio.alphapulse.domain.catalogue.CatalogueLedger
 import com.aistudio.alphapulse.domain.catalogue.CatalogueLedgerInfo
 import com.aistudio.alphapulse.domain.catalogue.TradeIdea
 import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
+import com.aistudio.alphapulse.domain.presentation.StrategyClusters
 import com.aistudio.alphapulse.domain.presentation.StrategyConflicts
 import com.aistudio.alphapulse.domain.presentation.StrategyLevels
 import com.aistudio.alphapulse.domain.presentation.ZoneMetadata
@@ -57,6 +58,8 @@ import com.aistudio.alphapulse.ui.theme.BrandBorder
 import com.aistudio.alphapulse.ui.theme.BrandBullish
 import com.aistudio.alphapulse.ui.theme.BrandSurface
 import java.util.Locale
+
+private const val COLLAPSED_ROWS = 3
 
 private fun directionColor(direction: SignalDirection): Color = when (direction) {
     SignalDirection.BULLISH -> BrandBullish
@@ -85,11 +88,16 @@ fun QuantStrategyBoardSection(
     var showAll by remember { mutableStateOf(initiallyShowAll) }
     var catalogueOpen by remember { mutableStateOf(false) }
     val catalogue = catalogueIdeas.ifEmpty { TradeIdeasCatalog.all }
+    // C-90: several rows are the same observation (SMA, MA alignment, MACD and Supertrend
+    // are all trend reads). The collapsed board keeps three rows; SHOW ALL keeps the stack.
+    val activeRows = strategySignals.filter { it.direction != SignalDirection.NEUTRAL }
     val visibleStrategies = if (showAll) {
         strategySignals
     } else {
-        strategySignals.filter { it.direction != SignalDirection.NEUTRAL }
+        StrategyClusters.primaryRows(activeRows, limit = COLLAPSED_ROWS)
     }
+    val clusterSummary = StrategyClusters.counts(activeRows).entries
+        .joinToString("  ") { (cluster, count) -> "${cluster.label} $count" }
 
     if (catalogueOpen) {
         CatalogueInfoDialog(
@@ -136,6 +144,14 @@ fun QuantStrategyBoardSection(
                     color = BrandAmber,
                     fontSize = 8.sp
                 )
+                if (clusterSummary.isNotBlank()) {
+                    Text(
+                        text = "CORRELATION: $clusterSummary",
+                        color = BrandAccent,
+                        fontSize = 7.sp,
+                        modifier = Modifier.testTag("quant_cluster_summary")
+                    )
+                }
             }
             val active = strategySignals.count { it.isActive }
             Row(
@@ -257,6 +273,12 @@ private fun StrategyRow(strategy: StrategySignal, dominant: SignalDirection?) {
                     color = Color.White,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = StrategyClusters.of(strategy.name).label,
+                    color = BrandAccent,
+                    fontSize = 7.sp,
+                    fontWeight = FontWeight.Bold
                 )
                 conflictTag?.let { tag ->
                     val isConflict = tag.contains("CONFLICT")

@@ -117,6 +117,12 @@ fun AlphaPulseHeader(
     pipelineRunning: Boolean,
     pipelineSecondsRemaining: Int,
     onRefreshClick: () -> Unit,
+    /** C-93: `MTF 4/10` while the tier is unearned; null keeps the plain label. */
+    ltfProgress: String? = null,
+    mtfProgress: String? = null,
+    htfProgress: String? = null,
+    /** C-92: the evaluation heartbeat's last interruption, when it had one. */
+    evaluationContinuity: String? = null,
     vip: VipHeaderState? = null
 ) {
     val hrs = sessionElapsedSeconds / 3600
@@ -218,9 +224,9 @@ fun AlphaPulseHeader(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ReadinessBadge(label = "LTF Ready", isReady = isLTFReady)
-                ReadinessBadge(label = "MTF Ready", isReady = isMTFReady)
-                ReadinessBadge(label = "HTF Ready", isReady = isHTFReady)
+                ReadinessBadge(label = "LTF Ready", isReady = isLTFReady, progress = ltfProgress)
+                ReadinessBadge(label = "MTF Ready", isReady = isMTFReady, progress = mtfProgress)
+                ReadinessBadge(label = "HTF Ready", isReady = isHTFReady, progress = htfProgress)
             }
 
             IconButton(
@@ -239,6 +245,19 @@ fun AlphaPulseHeader(
                     modifier = Modifier.size(15.dp)
                 )
             }
+        }
+
+        // C-92: uptime is not continuity. When the cycle loop was interrupted, the header
+        // says how long for instead of letting the session timer imply continuous work.
+        evaluationContinuity?.let { continuity ->
+            Text(
+                text = continuity,
+                color = AmberWarning,
+                fontSize = 8.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("evaluation_continuity")
+            )
         }
 
         if (vip != null) {
@@ -511,7 +530,7 @@ private fun HeaderStatusPill(pipelineRunning: Boolean, pipelineSecondsRemaining:
 }
 
 @Composable
-fun ReadinessBadge(label: String, isReady: Boolean) {
+fun ReadinessBadge(label: String, isReady: Boolean, progress: String? = null) {
     val bg = if (isReady) BrandBullish.copy(alpha = 0.2f) else BrandCard
     val border = if (isReady) BrandBullish.copy(alpha = 0.5f) else BrandBorder
     val text = if (isReady) BrandBullish else TextTertiary
@@ -524,7 +543,8 @@ fun ReadinessBadge(label: String, isReady: Boolean) {
             .padding(horizontal = 5.dp, vertical = 2.dp)
     ) {
         Text(
-            text = label,
+            // C-93: an unearned tier prints the settlements it still needs.
+            text = if (!isReady && progress != null) progress else label,
             color = text,
             fontSize = 8.sp,
             fontFamily = FontFamily.Monospace,

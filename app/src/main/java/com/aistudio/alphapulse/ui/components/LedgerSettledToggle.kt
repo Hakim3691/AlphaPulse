@@ -203,23 +203,30 @@ fun LedgerHeader(
             }
         }
 
+        // C-94: the summary used to share this line with three actions and was painted
+        // underneath them at phone width. It now owns its own row, and the actions sit
+        // below it, right-aligned.
+        Text(
+            text = summary,
+            color = summaryColor,
+            fontSize = 10.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 2,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 3.dp)
+                .testTag("ledger_summary")
+        )
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 3.dp, bottom = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(top = 3.dp, bottom = 2.dp)
+                .testTag("ledger_actions"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = summary,
-                color = summaryColor,
-                fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-
             LedgerSettledToggle(showSettled = showSettled, onToggle = onToggleSettled)
             LedgerActionButton("LEDGER", Icons.Default.Share, BrandAccent, onExportClick)
             LedgerActionButton("TRASH", Icons.Default.Delete, BrandBearish, onClearClick)

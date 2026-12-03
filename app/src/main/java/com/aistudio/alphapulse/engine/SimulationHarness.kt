@@ -44,6 +44,19 @@ class SimulationHarness {
     )
 
     /**
+     * C-84: the list is the complete regime matrix, one scenario per [MarketRegime]. The
+     * Replay tab states that coverage so four cards cannot read as a truncated harness.
+     */
+    val regimeCoverage: Map<MarketRegime, SimulationScenario>
+        get() = availableScenarios.associateBy { it.regime }
+
+    fun coverageLabel(): String {
+        val covered = regimeCoverage.size
+        val total = MarketRegime.entries.size
+        return "$covered scenarios · one per regime ($covered/$total)"
+    }
+
+    /**
      * C-80: the card names the coin the replay will use, so a scenario cannot be read as
      * a generic demo detached from the selected market.
      */

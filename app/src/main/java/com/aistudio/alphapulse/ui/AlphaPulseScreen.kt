@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
 import com.aistudio.alphapulse.domain.decision.Needle3Engine
+import com.aistudio.alphapulse.engine.ReadinessProgress
 import com.aistudio.alphapulse.ui.components.*
 import com.aistudio.alphapulse.ui.theme.BrandDark
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseUiState
@@ -72,7 +73,11 @@ fun AlphaPulseScreen(
                 isHTFReady = uiState.isHTFReady,
                 pipelineRunning = uiState.pipelineRunning,
                 pipelineSecondsRemaining = uiState.pipelineSecondsRemaining,
-                onRefreshClick = { viewModel.showRefreshDialog(true) }
+                onRefreshClick = { viewModel.showRefreshDialog(true) },
+                ltfProgress = ReadinessProgress.badge("LTF", uiState.isLTFReady, uiState.ltfSettled),
+                mtfProgress = ReadinessProgress.badge("MTF", uiState.isMTFReady, uiState.mtfSettled),
+                htfProgress = ReadinessProgress.badge("HTF", uiState.isHTFReady, uiState.htfSettled),
+                evaluationContinuity = uiState.evaluationContinuity
             )
 
             AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState)

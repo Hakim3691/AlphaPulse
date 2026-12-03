@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.alphapulse.domain.decision.DecisionReport
 import com.aistudio.alphapulse.domain.decision.DecisionState
+import com.aistudio.alphapulse.domain.presentation.NeutralExplanation
 import com.aistudio.alphapulse.ui.theme.BrandAccent
 import com.aistudio.alphapulse.ui.theme.BrandAmber
 import com.aistudio.alphapulse.ui.theme.BrandBearish
@@ -63,6 +64,8 @@ fun DecisionCard(
     decision: DecisionReport?,
     /** D2: why the engine is flat, when it is. Null while directional. */
     attribution: String? = null,
+    /** C-89: the plain-language expansion of the attribution. */
+    explanation: NeutralExplanation? = null,
     modifier: Modifier = Modifier
 ) {
     val tint = DecisionCardText.tintOf(decision)
@@ -121,13 +124,35 @@ fun DecisionCard(
 
             // D2: a NEUTRAL badge is not self-explanatory. The root cause is
             // rendered beneath it so "flat" can never be mistaken for "no data".
-            attribution?.let { explanation ->
+            attribution?.let { reason ->
                 Text(
-                    text = "Attribution: $explanation",
+                    text = "Attribution: $reason",
                     color = BrandAmber,
                     fontSize = 8.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // C-89: `Quorum Failure` alone reads as an internal error. The explanation says
+            // what did not happen and what would produce a directional call.
+            explanation?.let { expanded ->
+                Text(
+                    text = "WHAT THIS MEANS: ${expanded.why}",
+                    color = TextSecondary,
+                    fontSize = 8.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("neutral_explanation")
+                )
+                Text(
+                    text = "NEXT: ${expanded.nextStep}",
+                    color = TextTertiary,
+                    fontSize = 8.sp,
+                    fontFamily = FontFamily.Monospace,
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )

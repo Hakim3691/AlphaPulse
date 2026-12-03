@@ -32,7 +32,10 @@ object BackgroundEvaluationEngine {
         val lastCycleAtMs: Long = 0,
         val lastError: String? = null,
         val hasWorker: Boolean = false,
-        val inFlight: Boolean = false
+        val inFlight: Boolean = false,
+        /** C-92: the last interruption longer than [EvaluationContinuity.GAP_THRESHOLD_MS]. */
+        val lastGapMs: Long = 0,
+        val lastGapEndedAtMs: Long = 0
     ) {
         val hasRun: Boolean get() = cycleCount > 0
     }
@@ -77,6 +80,14 @@ object BackgroundEvaluationEngine {
             return false
         }
 
+        val previous = _heartbeat.value
+        val gapMs = if (previous.lastCycleAtMs > 0L && nowMs > previous.lastCycleAtMs) {
+            nowMs - previous.lastCycleAtMs
+        } else {
+            0L
+        }
+        val interrupted = gapMs >= EvaluationContinuity.GAP_THRESHOLD_MS
+
         _heartbeat.value = _heartbeat.value.copy(inFlight = true, hasWorker = true)
         return try {
             work()
@@ -85,7 +96,9 @@ object BackgroundEvaluationEngine {
                 lastCycleAtMs = nowMs,
                 lastError = null,
                 hasWorker = true,
-                inFlight = false
+                inFlight = false,
+                lastGapMs = if (interrupted) gapMs else previous.lastGapMs,
+                lastGapEndedAtMs = if (interrupted) nowMs else previous.lastGapEndedAtMs
             )
             true
         } catch (cancellation: CancellationException) {

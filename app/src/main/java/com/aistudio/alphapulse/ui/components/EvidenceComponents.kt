@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -65,53 +66,71 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
             color = SlateTextSecondary,
             fontSize = 9.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.testTag("evidence_title")
         )
         // C-74: a field this feed did not measure prints an em dash, never a number.
         val takerAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_TAKER)
         val oiAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
-        Row(
+        // C-88: four SpaceBetween chips printed over the title at phone width. The strip is
+        // a two-row grid with measured spacing, so every reading stays legible.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .padding(top = 6.dp)
+                .testTag("evidence_chips"),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            EvidenceChip(
-                label = "TAKER BUY",
-                value = if (takerAvailable) {
-                    String.format(Locale.US, "%.0f%%", evidence.takerBuyRatio * 100.0)
-                } else "\u2014",
-                tint = when {
-                    !takerAvailable -> SlateTextMuted
-                    evidence.takerBuyRatio >= 0.5 -> EmeraldBull
-                    else -> CrimsonBear
-                }
-            )
-            EvidenceChip(
-                label = "OI \u0394 1H",
-                value = if (oiAvailable) {
-                    String.format(Locale.US, "%.2f%%", evidence.oiDelta1hPct)
-                } else "\u2014",
-                tint = when {
-                    !oiAvailable -> SlateTextMuted
-                    evidence.oiDelta1hPct >= 0.0 -> EmeraldBull
-                    else -> CrimsonBear
-                }
-            )
-            EvidenceChip(
-                label = "FUNDING",
-                value = String.format(Locale.US, "%.4f%%", evidence.fundingRateChangePct),
-                tint = CyanAccent
-            )
-            EvidenceChip(
-                label = "TRAP",
-                value = "${evidence.trapProbabilityPct}%",
-                tint = when {
-                    evidence.trapProbabilityPct >= 60 -> CrimsonBear
-                    evidence.trapProbabilityPct >= 40 -> AmberWarning
-                    else -> EmeraldBull
-                }
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "TAKER BUY",
+                    value = if (takerAvailable) {
+                        String.format(Locale.US, "%.0f%%", evidence.takerBuyRatio * 100.0)
+                    } else "\u2014",
+                    tint = when {
+                        !takerAvailable -> SlateTextMuted
+                        evidence.takerBuyRatio >= 0.5 -> EmeraldBull
+                        else -> CrimsonBear
+                    }
+                )
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "OI \u0394 1H",
+                    value = if (oiAvailable) {
+                        String.format(Locale.US, "%.2f%%", evidence.oiDelta1hPct)
+                    } else "\u2014",
+                    tint = when {
+                        !oiAvailable -> SlateTextMuted
+                        evidence.oiDelta1hPct >= 0.0 -> EmeraldBull
+                        else -> CrimsonBear
+                    }
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "FUNDING",
+                    value = String.format(Locale.US, "%.4f%%", evidence.fundingRateChangePct),
+                    tint = CyanAccent
+                )
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "TRAP",
+                    value = "${evidence.trapProbabilityPct}%",
+                    tint = when {
+                        evidence.trapProbabilityPct >= 60 -> CrimsonBear
+                        evidence.trapProbabilityPct >= 40 -> AmberWarning
+                        else -> EmeraldBull
+                    }
+                )
+            }
         }
         Text(
             text = evidence.recentImpulseQuality,
@@ -124,8 +143,13 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EvidenceChip(label: String, value: String, tint: Color) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+private fun EvidenceChip(
+    label: String,
+    value: String,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(text = label, color = SlateTextMuted, fontSize = 8.sp, fontFamily = FontFamily.Monospace)
         Text(text = value, color = tint, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
     }
