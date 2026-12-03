@@ -11,7 +11,6 @@ package com.aistudio.alphapulse
  */
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.view.FrameMetrics
@@ -24,6 +23,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +37,7 @@ import com.aistudio.alphapulse.ui.AlphaPulseScreen
 import com.aistudio.alphapulse.ui.AppShell
 import com.aistudio.alphapulse.ui.MainViewModel
 import com.aistudio.alphapulse.ui.ProactiveWorkspaceScreen
+import com.aistudio.alphapulse.ui.WorkspaceSelectionStore
 import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
@@ -101,6 +102,17 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MyApplicationTheme {
+                // C-76: the service streams the coin the screen has selected. The selection
+                // is restored by the view model, so it is wired here instead of at boot;
+                // the persisted value only seeds the very first start.
+                val alphaPulseState by viewModel.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(alphaPulseState.selectedSymbol) {
+                    val symbol = alphaPulseState.selectedSymbol
+                    if (symbol.isNotBlank()) {
+                        AlphaPulseService.start(applicationContext, symbol)
+                    }
+                }
+
                 val installState by traderManager.installState.collectAsStateWithLifecycle()
                 val downloadProgress by traderManager.downloadProgress.collectAsStateWithLifecycle()
 
@@ -153,8 +165,12 @@ class MainActivity : ComponentActivity() {
 
     private fun startAlphaPulseService() {
         try {
-            val serviceIntent = Intent(this, AlphaPulseService::class.java)
-            ContextCompat.startForegroundService(this, serviceIntent)
+            // The composition attaches the selected coin once it is known; this boot
+            // call only brings the foreground service up with the last persisted choice.
+            AlphaPulseService.start(
+                applicationContext,
+                WorkspaceSelectionStore.shared.selectedSymbol.value.orEmpty()
+            )
         } catch (e: Exception) {
             e.printStackTrace()
         }

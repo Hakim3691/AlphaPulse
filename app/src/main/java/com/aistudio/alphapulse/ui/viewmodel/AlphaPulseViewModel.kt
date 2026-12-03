@@ -715,9 +715,9 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     private fun startAssetCycle() {
         assetCycleJob?.cancel()
         // C-77: the cycle body is registered with the process-wide engine, so the
-        // foreground service can keep evaluating while this view model is cleared. The
-        // loop below ticks that engine instead of calling the repository directly, which
-        // makes a background tick and a foreground tick the same single-flight cycle.
+        // foreground service's tick and this loop drive the same single-flight cycle.
+        // The body closes over this view model, so `onCleared` hands it back rather
+        // than leaving the engine to tick a destroyed screen's state.
         BackgroundEvaluationEngine.register { evaluateSelectedAsset() }
         assetCycleJob = viewModelScope.launch {
             while (isActive) {
@@ -955,6 +955,9 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     override fun onCleared() {
         super.onCleared()
+        // C-77: the worker is this view model's body; a cleared screen must not leave
+        // the service ticking it.
+        BackgroundEvaluationEngine.unregister()
         repository.wsManager.stopStreaming()
     }
     /**

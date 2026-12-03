@@ -7,6 +7,24 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.14] — 2026-12-02
+
+v1.0.44 closes three wiring gaps left by v1.0.43: the foreground service never learned
+which coin was selected, a cleared view model left its evaluation worker registered, and the
+header chip still printed the admission gate's bare seed label.
+
+### Fixed
+
+- **The service streams the selected coin (C-76).** `MainActivity` starts
+  `AlphaPulseService` with the view model's `selectedSymbol`, so the foreground telemetry and
+  the background evaluation cycle follow the coin on screen instead of a boot-time blank.
+- **A cleared view model releases its worker (C-77).** `onCleared` unregisters the
+  `BackgroundEvaluationEngine` body, so the service never ticks a corpus owned by a destroyed
+  screen; the heartbeat reports `hasWorker = false` until a live screen registers again.
+- **The header chip states provenance (C-78).** The data-source chip renders
+  `OFFLINE SEED 0/12` / `PARTIAL LIVE 3/12` / `LIVE DATA 12/12` from `UniverseStatus.label`, so
+  it matches the telemetry tab instead of contradicting the workspace with a bare `OFFLINE SEED`.
+
 ## [19.13] — 2026-12-02
 
 v1.0.43 fixes the eight issues reported against v1.0.42: evidence that was fabricated, predictions

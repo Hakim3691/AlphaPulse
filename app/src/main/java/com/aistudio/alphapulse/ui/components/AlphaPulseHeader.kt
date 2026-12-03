@@ -84,6 +84,8 @@ import com.aistudio.alphapulse.data.model.ModelDownloadState
 import com.aistudio.alphapulse.data.model.ModelLoadStatus
 import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
+import com.aistudio.alphapulse.engine.UniverseProvenance
+import com.aistudio.alphapulse.engine.UniverseStatus
 import com.aistudio.alphapulse.ui.theme.*
 import java.util.Locale
 
@@ -99,7 +101,8 @@ class VipHeaderState(
     val riskEnvelope: RiskEnvelope,
     val venueHealth: VenueHealth,
     val isSessionActive: Boolean,
-    val isLiveUniverse: Boolean,
+    /** C-78: where the on-screen universe came from (never the admission gate). */
+    val universeStatus: UniverseStatus,
     val onModeChange: (ExecutionMode) -> Unit,
     val onToggleKillSwitch: () -> Unit,
     val onOpenOrphanWarning: () -> Unit
@@ -169,7 +172,7 @@ fun AlphaPulseHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                vip?.let { DataSourceChip(isLiveUniverse = it.isLiveUniverse) }
+                vip?.let { DataSourceChip(status = it.universeStatus) }
                 HeaderStatusPill(pipelineRunning, pipelineSecondsRemaining)
             }
         }
@@ -319,10 +322,14 @@ private val MaterialThemeLabel = androidx.compose.ui.text.TextStyle(
     fontFamily = FontFamily.Monospace
 )
 
-/** The §4 honesty chip: live exchange data, or the clearly labelled offline seed. */
+/** The §4 honesty chip: where the universe came from, with its proven count (C-78). */
 @Composable
-private fun DataSourceChip(isLiveUniverse: Boolean) {
-    val tone = if (isLiveUniverse) EmeraldBull else AmberWarning
+private fun DataSourceChip(status: UniverseStatus) {
+    val tone = when (status.provenance) {
+        UniverseProvenance.LIVE -> EmeraldBull
+        UniverseProvenance.PARTIAL -> CyanAccent
+        UniverseProvenance.SEED, UniverseProvenance.EMPTY -> AmberWarning
+    }
     Box(
         modifier = Modifier
             .testTag("data_source_chip")
@@ -332,11 +339,12 @@ private fun DataSourceChip(isLiveUniverse: Boolean) {
             .padding(horizontal = 7.dp, vertical = 3.dp)
     ) {
         Text(
-            text = if (isLiveUniverse) "LIVE DATA" else "OFFLINE SEED",
+            text = status.label,
             style = MaterialThemeLabel,
             color = tone,
             fontWeight = FontWeight.Bold,
-            fontSize = 9.sp
+            fontSize = 9.sp,
+            maxLines = 1
         )
     }
 }

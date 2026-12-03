@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
+import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
 import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
 import com.aistudio.alphapulse.ui.components.VipHeaderState
 import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
@@ -54,7 +55,11 @@ class EmergencyControlsBddSpec {
                         riskEnvelope = RiskEnvelope(isKillSwitchEngaged = engaged),
                         venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
                         isSessionActive = true,
-                        isLiveUniverse = true,
+                        universeStatus = UniverseProvenancePolicy.assess(
+                            screenedCount = 12,
+                            provenCount = 12,
+                            universeIsLive = true
+                        ),
                         onModeChange = {},
                         onToggleKillSwitch = { killSwitchTaps++ },
                         onOpenOrphanWarning = { orphanTaps++ }

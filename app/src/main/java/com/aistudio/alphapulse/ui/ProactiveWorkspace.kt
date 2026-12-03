@@ -222,7 +222,7 @@ fun ProactiveWorkspaceScreen(
                     riskEnvelope = state.riskEnvelope,
                     venueHealth = state.venueHealth,
                     isSessionActive = state.isSessionActive,
-                    isLiveUniverse = state.isLiveUniverse,
+                    universeStatus = state.universeStatus,
                     onModeChange = actions.onModeChange,
                     onToggleKillSwitch = { killSwitchConfirm = true },
                     onOpenOrphanWarning = actions.onOpenOrphanWarning

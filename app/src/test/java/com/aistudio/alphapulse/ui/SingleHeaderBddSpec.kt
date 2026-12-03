@@ -9,6 +9,7 @@ import com.alphapulse.contract.ModuleInstallState
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
+import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
 import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
 import com.aistudio.alphapulse.ui.components.VipHeaderState
 import java.io.File
@@ -128,7 +129,11 @@ class SingleHeaderBddSpec {
                 riskEnvelope = RiskEnvelope(worstCaseStopOutR = 0.8),
                 venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
                 isSessionActive = true,
-                isLiveUniverse = true,
+                universeStatus = UniverseProvenancePolicy.assess(
+                    screenedCount = 12,
+                    provenCount = 12,
+                    universeIsLive = true
+                ),
                 onModeChange = {},
                 onToggleKillSwitch = {},
                 onOpenOrphanWarning = {}
@@ -144,6 +149,50 @@ class SingleHeaderBddSpec {
         compose.onNodeWithText("Ping: 42ms").assertExists()
         compose.onNodeWithText("RAM: 2048MB").assertExists()
         compose.onNodeWithText("LIVE SESSION").assertExists()
+    }
+
+    @Test
+    fun `given a screen that admitted three of twelve coins when the header renders then the chip states provenance not a bare seed`() {
+        header(
+            vip = VipHeaderState(
+                executionMode = ExecutionMode.PAPER,
+                riskEnvelope = RiskEnvelope(worstCaseStopOutR = 0.8),
+                venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
+                isSessionActive = true,
+                universeStatus = UniverseProvenancePolicy.assess(
+                    screenedCount = 12,
+                    provenCount = 3,
+                    universeIsLive = true
+                ),
+                onModeChange = {},
+                onToggleKillSwitch = {},
+                onOpenOrphanWarning = {}
+            )
+        )
+
+        compose.onNodeWithTag("data_source_chip").assertExists()
+        compose.onNodeWithText("PARTIAL LIVE 3/12").assertExists()
+        assertEquals(
+            "The chip must not fall back to the admission gate's bare seed wording",
+            0,
+            compose.onAllNodesWithText("OFFLINE SEED").fetchSemanticsNodes().size
+        )
+    }
+
+    @Test
+    fun `given the header source when read then the chip prints the provenance label rather than the gate`() {
+        val headerFile = repoFile(
+            "app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt"
+        ).readText()
+
+        assertTrue(
+            "The data-source chip must render the UniverseStatus label (C-78)",
+            headerFile.contains("text = status.label")
+        )
+        assertFalse(
+            "The chip must not print a bare OFFLINE SEED from the admission gate",
+            headerFile.contains("\"OFFLINE SEED\"")
+        )
     }
 
     @Test

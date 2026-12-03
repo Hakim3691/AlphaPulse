@@ -1,5 +1,6 @@
 package com.aistudio.alphapulse.engine
 
+import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -100,5 +101,35 @@ class BackgroundEvaluationBddSpec {
 
         assertFalse(BackgroundEvaluationEngine.tick(nowMs = 2_000L))
         assertEquals(1L, BackgroundEvaluationEngine.heartbeat.value.cycleCount)
+    }
+
+    @Test
+    fun `given the view model is cleared when its worker is released then the engine holds no dead body`() {
+        // The registered lambda closes over the view model. A cleared view model must
+        // hand the worker back, or the service keeps ticking a body whose scope, state
+        // and repository belong to a destroyed screen.
+        val source = repoFile(
+            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+        ).readText()
+        val onCleared = source.substringAfter("override fun onCleared()")
+            .substringBefore("\n    }")
+
+        assertTrue(
+            "onCleared must release the registered worker: $onCleared",
+            onCleared.contains("BackgroundEvaluationEngine.unregister()")
+        )
+    }
+
+    private fun repoFile(relativePath: String): File {
+        var directory: File? = File("").absoluteFile
+        while (directory != null) {
+            if (File(directory, "settings.gradle.kts").isFile) {
+                val file = File(directory, relativePath)
+                if (!file.exists()) throw AssertionError("Missing repository file: $relativePath")
+                return file
+            }
+            directory = directory.parentFile
+        }
+        throw AssertionError("Could not locate the repository root")
     }
 }
