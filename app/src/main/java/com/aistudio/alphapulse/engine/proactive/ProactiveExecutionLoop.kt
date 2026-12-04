@@ -14,6 +14,7 @@ import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
 import com.aistudio.alphapulse.domain.campaign.StagingPrecondition
 import com.aistudio.alphapulse.domain.campaign.StagingPreconditionVerdict
+import com.aistudio.alphapulse.engine.CampaignBudget
 import com.aistudio.alphapulse.engine.CampaignEngine
 import com.aistudio.alphapulse.engine.ExecutionEngine
 import com.aistudio.alphapulse.engine.RiskEngine
@@ -176,7 +177,13 @@ class ProactiveExecutionLoop(
             frame.allowNewStaging &&
             MonitoringAction.EVALUATE_BOARD_PROMOTION in actions
         ) {
-            val planned = campaignEngine.planCampaigns(frame.asset, frame.levelMap, frame.paths)
+            val planned = campaignEngine.planCampaigns(
+                frame.asset,
+                frame.levelMap,
+                frame.paths,
+                // C-95: the loop sizes from the same wallet the staging gate reads.
+                envelopeUsd = CampaignBudget.envelopeFor(frame.envelope)
+            )
             val gated = executionEngine.gateStaging(
                 planned,
                 frame.mode,

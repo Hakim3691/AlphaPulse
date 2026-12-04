@@ -32,6 +32,9 @@ private val MIRROR_FAMILIES: Map<CampaignFamily, CampaignFamily> = mapOf(
  * Generates all 6 symmetric campaign plans and assigns asymmetric board roles.
  * When [calibration] is supplied (§10), target depth is stretched along the side the
  * coin historically moves fastest.
+ *
+ * C-95: sizing is driven by the wallet's gross exposure envelope and normalised to fit
+ * it; there is no default budget to inherit.
  */
 class CampaignEngine {
 
@@ -39,7 +42,12 @@ class CampaignEngine {
     asset: CryptoAsset,
     levelMap: LevelMap,
     paths: List<CandidatePath>,
-    totalRiskBudgetUsd: Double = 1000.0,
+    /**
+     * C-95: the gross exposure this book may occupy, taken from the operator's own
+     * wallet. Required on purpose — the old `1000.0` default sized every board from a
+     * literal the configured cap never saw.
+     */
+    envelopeUsd: Double,
     calibration: CoinCalibration? = null,
     /** AlphaPulse's per-horizon price predictions for this asset (empty when none). */
     forecasts: List<ForecastTarget> = emptyList()
@@ -63,13 +71,15 @@ class CampaignEngine {
     val supportZone = htfSupport ?: pivotZone
     if (supportZone != null) {
         val role = roles[CampaignFamily.SUPPORT_LONG] ?: BoardRole.SECONDARY
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildEntryLadder(
             isLong = true,
             zoneLow = supportZone.priceLow,
             zoneHigh = supportZone.priceHigh,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0, // 5x leverage basis
+            // C-95: the ladder stages the budget itself, which is the number the risk
+            // engine compares with the gross cap. The old 5x basis understated exposure.
+            totalNotionalUsd = sizeBudget,
             orderType = OrderType.PASSIVE_LIMIT
         )
         campaigns.add(
@@ -103,13 +113,13 @@ class CampaignEngine {
     // 2. Proactive Resistance Short
     if (htfResist != null) {
         val role = roles[CampaignFamily.RESISTANCE_SHORT] ?: BoardRole.SECONDARY
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildEntryLadder(
             isLong = false,
             zoneLow = htfResist.priceLow,
             zoneHigh = htfResist.priceHigh,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0,
+            totalNotionalUsd = sizeBudget,
             orderType = OrderType.PASSIVE_LIMIT
         )
         campaigns.add(
@@ -143,13 +153,13 @@ class CampaignEngine {
     // 3. Proactive Reclaim Long
     if (reclaimZone != null) {
         val role = roles[CampaignFamily.RECLAIM_LONG] ?: BoardRole.SECONDARY
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildEntryLadder(
             isLong = true,
             zoneLow = reclaimZone.priceLow,
             zoneHigh = reclaimZone.priceHigh,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0,
+            totalNotionalUsd = sizeBudget,
             orderType = OrderType.PASSIVE_LIMIT
         )
         campaigns.add(
@@ -183,13 +193,13 @@ class CampaignEngine {
     val fadeZone = reclaimZone ?: htfResist
     if (fadeZone != null) {
         val role = roles[CampaignFamily.RECLAIM_FADE_SHORT] ?: BoardRole.DEFENSIVE
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildEntryLadder(
             isLong = false,
             zoneLow = fadeZone.priceLow,
             zoneHigh = fadeZone.priceHigh,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0,
+            totalNotionalUsd = sizeBudget,
             orderType = OrderType.PASSIVE_LIMIT
         )
         campaigns.add(
@@ -222,12 +232,12 @@ class CampaignEngine {
     // 5. Proactive Breakout Long
     if (htfResist != null) {
         val role = roles[CampaignFamily.BREAKOUT_LONG] ?: BoardRole.DEFENSIVE
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildStopLadder(
             isLong = true,
             thresholdPrice = htfResist.priceHigh,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0
+            totalNotionalUsd = sizeBudget
         )
         campaigns.add(
             Campaign(
@@ -262,12 +272,12 @@ class CampaignEngine {
         // §11: the level the breakdown stages through is the one that prices it.
         val breakZoneConfidence = (breakdownZone ?: supportZone)!!.confidence
         val role = roles[CampaignFamily.BREAKDOWN_SHORT] ?: BoardRole.DEFENSIVE
-        val sizeBudget = calculateSizeBudget(role, totalRiskBudgetUsd)
+        val sizeBudget = calculateSizeBudget(role, envelopeUsd)
         val ladder = buildStopLadder(
             isLong = false,
             thresholdPrice = breakThreshold,
             atr = asset.atr5m,
-            totalNotionalUsd = sizeBudget * 5.0
+            totalNotionalUsd = sizeBudget
         )
         campaigns.add(
             Campaign(
@@ -345,10 +355,25 @@ class CampaignEngine {
         )
     }
 
+    // C-95: role shares and the §15 bias overlay can demand more than the wallet holds —
+    // two primaries alone are 100% of it. The finished book is normalised to the envelope
+    // here, and each ladder is rescaled to the budget it now carries, so the printed
+    // budget and the staged notional are the exposure the risk engine will admit.
+    val fittedBudgets = CampaignBudget.fit(biasAdjusted.map { it.sizeBudgetUsd }, envelopeUsd)
+    val sized = biasAdjusted.mapIndexed { index, c ->
+        val ladderTotal = c.entryLadder.sumOf { it.notionalUsd }
+        val budget = fittedBudgets[index]
+        val factor = if (ladderTotal > 0.0) budget / ladderTotal else 1.0
+        c.copy(
+            sizeBudgetUsd = budget,
+            entryLadder = scaleLadderNotional(c.entryLadder, factor)
+        )
+    }
+
     // §12 mirror rules: link every board to its structural mirror so §28 mirror
     // invalidation and mirror-activation can route deterministically.
-    val idByFamily = biasAdjusted.associate { it.family to it.id }
-    val withMirrors = biasAdjusted.map { c ->
+    val idByFamily = sized.associate { it.family to it.id }
+    val withMirrors = sized.map { c ->
         val mirrorId = MIRROR_FAMILIES[c.family]?.let { idByFamily[it] }
         if (mirrorId != null && mirrorId != c.id) c.copy(mirrorCampaignId = mirrorId) else c
     }
@@ -463,6 +488,16 @@ private fun calculatePriority(
         cleanliness = path?.cleanlinessScore ?: CampaignPriority.FALLBACK_PATH_SCORE,
         levelConfidence = levelConfidence
     )
+}
+
+/** C-95: keep a ladder's notional equal to the budget the board ended up with. */
+private fun scaleLadderNotional(ladder: List<LadderSlice>, factor: Double): List<LadderSlice> {
+    if (!factor.isFinite() || factor < 0.0 || factor == 1.0) return ladder
+    return ladder.map { slice ->
+        val notional = CampaignBudget.cents(slice.notionalUsd * factor)
+        val qty = if (slice.price > 0.0) Math.round(notional / slice.price * 100.0) / 100.0 else 0.0
+        slice.copy(notionalUsd = notional, qty = qty)
+    }
 }
 
 private fun buildEntryLadder(

@@ -59,7 +59,9 @@ class FinalizedContractGuardBddSpec {
         // C-74..C-82 close the 1.0.42 evidence/settlement/background/universe/board/
         // scenario defects; C-83..C-94 close the replay-provenance, chart, layout,
         // explanation and continuity defects reported against 1.0.43. No row may disappear.
-        val expected = (1..94).map { "C-%02d".format(it) }.toSet()
+        // C-95..C-98 close the 1.0.45 wallet-sizing, fabricated-attribution, replay-coverage
+        // and campaign-card header defects. No row may disappear.
+        val expected = (1..98).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +

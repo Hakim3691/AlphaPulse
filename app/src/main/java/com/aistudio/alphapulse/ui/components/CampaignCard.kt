@@ -28,11 +28,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.alphapulse.data.model.BoardRole
 import com.aistudio.alphapulse.data.model.Campaign
 import com.aistudio.alphapulse.data.model.CampaignState
+import com.aistudio.alphapulse.engine.CampaignBudget
 import com.aistudio.alphapulse.ui.CampaignLiveView
 import com.aistudio.alphapulse.ui.LiveOrderStatus
 import com.aistudio.alphapulse.ui.LiveOrderView
@@ -99,7 +101,12 @@ fun CampaignCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                // C-98: the title may only take the space the badges leave, so a long
+                // family name cannot push them out of the card at phone width.
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
                         .size(8.dp)
@@ -109,10 +116,13 @@ fun CampaignCard(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = campaign.family.displayName,
+                    modifier = Modifier.testTag("campaign_title_${campaign.id}"),
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.Bold,
                         color = SlateTextPrimary
-                    )
+                    ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -124,6 +134,7 @@ fun CampaignCard(
                         .background(roleColor.copy(alpha = 0.15f))
                         .border(1.dp, roleColor.copy(alpha = 0.6f), RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .testTag("campaign_role_${campaign.id}")
                 ) {
                     Text(
                         text = campaign.role.label.uppercase(),
@@ -143,6 +154,7 @@ fun CampaignCard(
                         .clip(RoundedCornerShape(4.dp))
                         .background(statusColor.copy(alpha = 0.15f))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .testTag("campaign_status_${campaign.id}")
                 ) {
                     Text(
                         text = campaign.status.label.uppercase(),
@@ -217,7 +229,9 @@ fun CampaignCard(
                     style = MaterialTheme.typography.labelSmall.copy(color = SlateTextMuted, fontSize = 9.sp)
                 )
                 Text(
-                    text = "$${campaign.sizeBudgetUsd.toInt()}",
+                    // C-95: a $1 wallet printed `$0` here; below $10 the budget now
+                    // prints to the cent.
+                    text = CampaignBudget.label(campaign.sizeBudgetUsd),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,

@@ -31,6 +31,7 @@ import com.aistudio.alphapulse.data.model.VenueHealth
 import com.aistudio.alphapulse.data.remote.BinanceSignedClient
 import com.aistudio.alphapulse.data.remote.BinanceUserDataClient
 import com.aistudio.alphapulse.data.remote.CoinGlassClient
+import com.aistudio.alphapulse.engine.CampaignBudget
 import com.aistudio.alphapulse.engine.CampaignEngine
 import com.aistudio.alphapulse.engine.BinanceSignedOrderPort
 import com.aistudio.alphapulse.engine.ClientOrderIds
@@ -522,6 +523,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             chosen,
             map,
             candidatePaths,
+            // C-95: the operator's wallet sizes the book, not an engine literal.
+            envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope),
             calibration = calibration,
             forecasts = forecastsBySymbol[chosen.symbol].orEmpty()
         )
@@ -635,6 +638,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             asset,
             map,
             candidatePaths,
+            // C-95: the operator's wallet sizes the book, not an engine literal.
+            envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope),
             forecasts = forecastsBySymbol[asset.symbol].orEmpty()
         )
         val evidence = liveProvider.buildEvidenceFrame(asset)
@@ -1164,7 +1169,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         calibration = calibration,
                         // C-80: the card's scenario conditions the run, so two scenarios
                         // over the same candles cannot report the same measurement.
-                        seed = simulationHarness.seedFor(scenario.id)
+                        seed = simulationHarness.seedFor(scenario.id),
+                        envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope)
                     ).metrics
                 } else {
                     // §37 honest degradation: no persisted history → no invented numbers.
@@ -2079,7 +2085,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     fundingRatePct = asset.fundingRatePct,
                     spreadPct = asset.orderBookSpreadPct,
                     calibration = calibration,
-                    baselineMode = baseline
+                    baselineMode = baseline,
+                    envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope)
                 )
                 // §37: quantify the proactive edge against the symmetric-only baseline.
                 if (!baseline) {
@@ -2089,7 +2096,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         fundingRatePct = asset.fundingRatePct,
                         spreadPct = asset.orderBookSpreadPct,
                         calibration = calibration,
-                        baselineMode = true
+                        baselineMode = true,
+                        envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope)
                     )
                     val base = symmetric.metrics.totalPnlUsd
                     val edge = if (Math.abs(base) > 0.01) {
@@ -2184,10 +2192,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 asset = "PORTFOLIO",
                 campaignId = "PAPER_WALLET",
                 action = AuditLogAction.CAMPAIGN_STAGED,
-                reasonCode = "PAPER_WALLET_UPDATED",
-                message = "Paper wallet set: equity $${equityUsd.toInt()}, risk $risk%/campaign, maxGross $${maxGrossExposureUsd.toInt()}, daily stop ${lossLimit}R"
-            )
+                                    reasonCode = "PAPER_WALLET_UPDATED",
+                    message = "Paper wallet set: equity $${equityUsd.toInt()}, risk $risk%/campaign, maxGross $${maxGrossExposureUsd.toInt()}, daily stop ${lossLimit}R"
+                )
+            // C-95: the boards on screen were sized from the previous wallet, so they are
+            // re-planned now rather than waiting for the next universe refresh.
+            replanBookForWallet()
         }
+    }
+
+    /** C-95: re-size the visible book after the operator changes the paper wallet. */
+    private suspend fun replanBookForWallet() {
+        val state = _uiState.value
+        val asset = state.selectedAsset ?: return
+        val map = state.levelMap ?: return
+        val replanned = campaignEngine.planCampaigns(
+            asset,
+            map,
+            state.paths,
+            envelopeUsd = CampaignBudget.envelopeFor(state.riskEnvelope),
+            calibration = state.calibration,
+            forecasts = forecastsBySymbol[asset.symbol].orEmpty()
+        )
+        val gated = gateAndLog(
+            TradingAdmission.admitting(
+                items = mergeFillState(replanned, state.campaigns),
+                symbolOf = { it.asset },
+                universe = state.assets,
+                universeIsLive = state.isLiveUniverse
+            )
+        )
+        _uiState.value = _uiState.value.copy(
+            campaigns = gated,
+            selectedCampaign = gated.firstOrNull { it.id == state.selectedCampaign?.id }
+                ?: gated.firstOrNull()
+        )
     }
 
     /** §36 live mode: poll the real Binance futures wallet while the session is unlocked. */

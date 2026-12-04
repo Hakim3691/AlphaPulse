@@ -357,7 +357,8 @@ fun SimulationScreen(
                     fontSize = 10.sp
                 )
             )
-            // C-84: four cards are the complete regime matrix, and the tab says so.
+            // C-84/C-97: every regime has a continuation and an exhaustion scenario, and
+            // coverage is counted by regime rather than by card.
             Text(
                 text = "SCENARIO COVERAGE \u2014 ${harness.coverageLabel()}",
                 style = MaterialTheme.typography.labelSmall.copy(

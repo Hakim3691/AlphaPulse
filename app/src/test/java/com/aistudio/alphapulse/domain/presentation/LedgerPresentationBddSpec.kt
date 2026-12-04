@@ -70,11 +70,15 @@ class LedgerPresentationBddSpec {
     }
 
     @Test
-    fun `given no calibrated score when the verdict is flat then the attribution blames the quorum`() {
-        val flat = DecisionReport(DecisionState.NEUTRAL, 0.0, "fallback")
+    fun `given no calibrated score when the verdict is flat then the attribution quotes the router`() {
+        val flat = DecisionReport(
+            DecisionState.NEUTRAL,
+            0.0,
+            "Needle 3 withheld its route (decide_strong_long), so the decision stays deterministic."
+        )
 
         assertEquals(
-            "Quorum Failure: Minimum 2 Model Votes Required",
+            "Deterministic Fallback: Needle 3 withheld its route (decide_strong_long)",
             NeutralAttribution.of(flat, longCount = 0, shortCount = 0)
         )
     }

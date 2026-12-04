@@ -2,33 +2,88 @@ package com.aistudio.alphapulse.domain.presentation
 
 import com.aistudio.alphapulse.domain.decision.DecisionReport
 import com.aistudio.alphapulse.domain.decision.DecisionState
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * C-89 — "Quorum Failure" says what it means and what would change it.
+ * C-89 / C-96 — a flat verdict says what happened, and it quotes the router.
  *
- * The released decision card printed `Attribution: Quorum Failure: Minimum 2 Model Votes
- * Required` and nothing else, which reads as an internal error rather than "no direction
- * was taken, and here is why".
+ * The released card printed `Attribution: Quorum Failure: Minimum 2 Model Votes
+ * Required` and `0 of 2 required independent model votes` beside a report whose own
+ * reason was `Needle 3 withheld its route (decide_strong_long)` — with five models
+ * mounted. Nothing in the engine counts votes, so the card now quotes the router's
+ * sentence instead of inventing a quorum it never measured.
  *
- * Spec Ref: §29 Decision Router, Phase 1 D2, C-89
+ * Spec Ref: §29 Decision Router, Phase 1 D2, C-89, C-96
  */
 class NeutralExplanationBddSpec {
 
-    private val flat = DecisionReport(DecisionState.NEUTRAL, 0.0, "fallback")
+    private val withheld = DecisionReport(
+        DecisionState.NEUTRAL,
+        0.0,
+        "Needle 3 withheld its route (decide_strong_long), so the decision stays deterministic."
+    )
 
     @Test
-    fun `given a flat verdict without a calibrated score when explained then the quorum is named in plain words`() {
-        val explanation = NeutralAttribution.explain(flat, longCount = 0, shortCount = 0)
+    fun `given a flat verdict carrying a router reason when attributed then the card quotes that reason`() {
+        val attribution = NeutralAttribution.of(withheld, longCount = 0, shortCount = 0)
+
+        assertNotNull(attribution)
+        assertTrue(
+            "The attribution must quote the router: $attribution",
+            attribution!!.contains("withheld its route (decide_strong_long)")
+        )
+        assertFalse(
+            "No vote count may be claimed: $attribution",
+            attribution.contains("Quorum", ignoreCase = true)
+        )
+        assertFalse(
+            "The router's fallback clause is not the cause: $attribution",
+            attribution.contains("so the decision stays deterministic")
+        )
+    }
+
+    @Test
+    fun `given a flat verdict carrying a router reason when explained then the reason and a next step are printed`() {
+        val explanation = NeutralAttribution.explain(withheld, longCount = 0, shortCount = 0)
 
         assertNotNull(explanation)
         assertTrue(explanation!!.headline.contains("NO DIRECTION"))
-        assertTrue(explanation.why.contains("2"))
-        assertTrue(explanation.why.contains("vote", ignoreCase = true))
+        assertTrue(
+            "The explanation must name the withheld route: ${explanation.why}",
+            explanation.why.contains("withheld its route")
+        )
         assertTrue("an explanation must say what changes it", explanation.nextStep.isNotBlank())
+        assertTrue(
+            "The next step must name the gate it has to clear: ${explanation.nextStep}",
+            explanation.nextStep.contains("0.70")
+        )
+    }
+
+    @Test
+    fun `given a flat verdict with no reason when explained then it says no route was offered instead of inventing votes`() {
+        val explanation = NeutralAttribution.explain(
+            DecisionReport(DecisionState.NEUTRAL, 0.0, "  "),
+            longCount = 0,
+            shortCount = 0
+        )
+
+        assertNotNull(explanation)
+        assertTrue(
+            "The explanation must state no route was offered: ${explanation!!.why}",
+            explanation.why.contains("model route was offered")
+        )
+        assertFalse(explanation.why.contains("vote", ignoreCase = true))
+        assertTrue(
+            "The attribution must stay honest: ${NeutralAttribution.of(
+                DecisionReport(DecisionState.NEUTRAL, 0.0, "  "), 0, 0
+            )}",
+            NeutralAttribution.of(DecisionReport(DecisionState.NEUTRAL, 0.0, "  "), 0, 0)!!
+                .contains("Deterministic Fallback")
+        )
     }
 
     @Test
@@ -40,7 +95,7 @@ class NeutralExplanationBddSpec {
 
     @Test
     fun `given opposing strategy camps when explained then the conflict is the reason`() {
-        val explanation = NeutralAttribution.explain(flat, longCount = 3, shortCount = 2)
+        val explanation = NeutralAttribution.explain(withheld, longCount = 3, shortCount = 2)
 
         assertNotNull(explanation)
         assertTrue(explanation!!.why.contains("3"))

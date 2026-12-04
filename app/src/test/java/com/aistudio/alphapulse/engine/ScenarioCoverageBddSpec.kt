@@ -6,35 +6,39 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * C-84 — the Replay tab says what its scenario list covers.
+ * C-84 / C-97 — the Replay tab says what its scenario list covers.
  *
- * Four cards read as an incomplete harness. They are the complete regime matrix: one
- * scenario per [MarketRegime]. The board now states that coverage instead of leaving the
- * operator to wonder what is missing.
+ * Eight cards cover every [MarketRegime] twice: a continuation reading and an exhaustion
+ * reading for each regime. The board states that coverage by regime, so the list can be
+ * read neither as truncated nor as padded.
  *
- * Spec Ref: §37 Historical Replay, C-82, C-84
+ * Spec Ref: §37 Historical Replay, C-82, C-84, C-97
  */
 class ScenarioCoverageBddSpec {
 
     private val harness = SimulationHarness()
 
     @Test
-    fun `given the harness when its coverage is read then every market regime is covered exactly once`() {
+    fun `given the harness when its coverage is read then every market regime is covered`() {
         val coverage = harness.regimeCoverage
 
         assertEquals(MarketRegime.entries.toSet(), coverage.keys)
+        assertTrue(
+            "every regime needs at least two scenarios: ${coverage.mapValues { it.value.size }}",
+            coverage.values.all { it.size >= 2 }
+        )
         assertEquals(
             harness.availableScenarios.size,
-            coverage.values.map { it.id }.distinct().size
+            coverage.values.flatten().map { it.id }.distinct().size
         )
     }
 
     @Test
-    fun `given the harness when its coverage label is read then it states the count and the matrix`() {
+    fun `given the harness when its coverage label is read then it counts scenarios and regimes`() {
         val label = harness.coverageLabel()
 
-        assertTrue(label.contains("4"))
+        assertTrue("the label must count the scenarios: $label", label.contains("8"))
         assertTrue(label.contains("regime"))
-        assertTrue("the label must show the matrix is complete: $label", label.contains("4/4"))
+        assertTrue("the label must show the whole matrix is covered: $label", label.contains("4/4"))
     }
 }

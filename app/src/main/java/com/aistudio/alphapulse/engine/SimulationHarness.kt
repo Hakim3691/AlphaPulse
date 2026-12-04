@@ -12,6 +12,11 @@ data class SimulationScenario(
 
 class SimulationHarness {
 
+    /**
+     * C-97: eight scenarios, two per [MarketRegime]. The matrix is covered by regime, so
+     * each regime has a continuation and an exhaustion reading instead of one sample the
+     * operator had to generalise from.
+     */
     val availableScenarios = listOf(
         SimulationScenario(
             id = "SCENARIO_SHORT_SQUEEZE",
@@ -40,20 +45,49 @@ class SimulationHarness {
             regime = MarketRegime.BEARISH_CONTINUATION,
             description = "Price accepts below HTF support shelf with OI surging, triggering automated liquidations down to next floor.",
             expectedBehavior = "Support Long cancels immediately on acceptance below shelf; Breakdown Short slices fill and achieve target."
+        ),
+        SimulationScenario(
+            id = "SCENARIO_VACUUM_GRIND",
+            name = "Thin-Volume Grind Into Overhead Supply",
+            regime = MarketRegime.BULLISH_CONTINUATION,
+            description = "Trend continues on falling volume; price grinds to the resistance shelf without a stop run or a volume expansion.",
+            expectedBehavior = "Support Long keeps its ladder; Breakout Long is refused for missing confirmation while supply holds."
+        ),
+        SimulationScenario(
+            id = "SCENARIO_RANGE_SQUEEZE",
+            name = "Volatility Squeeze at Range Midpoint",
+            regime = MarketRegime.BALANCE,
+            description = "Range compresses to a third of its average width with price parked away from both edges and OI building.",
+            expectedBehavior = "Both edge boards stay planned and unfilled; the squeeze is reported instead of a forced entry."
+        ),
+        SimulationScenario(
+            id = "SCENARIO_DISTRIBUTION_FADE",
+            name = "Strategic Distribution Into Strength",
+            regime = MarketRegime.TRANSITION,
+            description = "Higher-timeframe bias turns negative while short-term momentum still prints higher highs into the supply band.",
+            expectedBehavior = "Reclaim Fade Short activates at the band; the tactical long is cut at its pivot rather than chased."
+        ),
+        SimulationScenario(
+            id = "SCENARIO_OI_FLUSH",
+            name = "Open-Interest Long Flush",
+            regime = MarketRegime.BEARISH_CONTINUATION,
+            description = "Open interest built on longs unwinds in one candle; price slices through the demand shelf without a reclaim attempt.",
+            expectedBehavior = "Breakdown Short fills its stop ladder; Support Long is suppressed before its resting slices can be touched."
         )
     )
 
     /**
-     * C-84: the list is the complete regime matrix, one scenario per [MarketRegime]. The
-     * Replay tab states that coverage so four cards cannot read as a truncated harness.
+     * C-84/C-97: coverage is counted by regime, not by card. Eight scenarios cover four
+     * regimes twice each; the tab states that instead of leaving the list to be read as
+     * either truncated or padded.
      */
-    val regimeCoverage: Map<MarketRegime, SimulationScenario>
-        get() = availableScenarios.associateBy { it.regime }
+    val regimeCoverage: Map<MarketRegime, List<SimulationScenario>>
+        get() = availableScenarios.groupBy { it.regime }
 
     fun coverageLabel(): String {
-        val covered = regimeCoverage.size
+        val covered = regimeCoverage.count { it.value.isNotEmpty() }
         val total = MarketRegime.entries.size
-        return "$covered scenarios · one per regime ($covered/$total)"
+        return "${availableScenarios.size} scenarios · $covered/$total regimes covered"
     }
 
     /**

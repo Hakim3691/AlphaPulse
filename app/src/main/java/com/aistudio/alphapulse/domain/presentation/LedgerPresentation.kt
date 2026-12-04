@@ -116,7 +116,24 @@ object NeutralAttribution {
                 " (Req \u2265 " +
                 String.format(Locale.US, "%.2f", TokenizedReason.GATE_THRESHOLD) + ")"
         }
-        return "Quorum Failure: Minimum 2 Model Votes Required"
+        // C-96: no vote is counted anywhere in this engine, so the card must not claim
+        // one. The router's own sentence is the attribution.
+        return "Deterministic Fallback: ${routerReason(decision)}"
+    }
+
+    /**
+     * C-96: the router's reason without the trailing "so the decision stays
+     * deterministic" clause, which is the router's explanation of its own fallback
+     * rather than the cause. A blank reason degrades to a statement, never a fake count.
+     */
+    private fun routerReason(decision: DecisionReport): String {
+        val raw = decision.reason.trim()
+        if (raw.isEmpty()) return "no model route was offered"
+        return raw
+            .removeSuffix(", so the decision stays deterministic.")
+            .removeSuffix(" so the decision stays deterministic.")
+            .trim()
+            .trimEnd('.')
     }
 
     /**
@@ -145,12 +162,17 @@ object NeutralAttribution {
             )
         }
 
+        // C-96: the released card printed "0 of 2 required independent model votes" while
+        // five models were mounted and Needle 3 had withheld a route. Nothing in this
+        // engine counts votes, so the explanation quotes what actually happened.
+        val reason = routerReason(decision)
         return NeutralExplanation(
-            headline = "NO DIRECTION \u2014 QUORUM NOT REACHED",
-            why = "0 of 2 required independent model votes were counted. A vote only counts " +
-                "when its horizon ensemble is calibrated for this coin and clears the gate.",
-            nextStep = "Wait for the next evaluation after calibration, or mount a second TSFM " +
-                "so two independent votes exist."
+            headline = "NO DIRECTION \u2014 NO MODEL ROUTE",
+            why = reason.replaceFirstChar { it.uppercase(Locale.US) } +
+                ". The deterministic rules ran instead of guessing a direction.",
+            nextStep = "The next evaluation re-runs Needle 3; a route that clears the " +
+                String.format(Locale.US, "%.2f", TokenizedReason.GATE_THRESHOLD) +
+                " gate prints a directional call."
         )
     }
 }

@@ -20,7 +20,7 @@ class ScenarioWiringBddSpec {
 
     @Test
     fun `given the harness when the cards are listed then every scenario is available`() {
-        assertEquals(4, harness.availableScenarios.size)
+        assertEquals(8, harness.availableScenarios.size)
         assertEquals(
             harness.availableScenarios.size,
             harness.availableScenarios.map { it.id }.distinct().size

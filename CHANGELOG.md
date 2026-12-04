@@ -7,6 +7,30 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.16] — 2026-12-04
+
+v1.0.46 fixes what the v1.0.45 screenshots showed: proactive budgets that ignored the
+configured wallet, a flat verdict blamed on a quorum that was never counted, a replay list
+with one sample per regime, and a campaign-card header that could paint its own badges out
+of the card.
+
+### Fixed
+
+- **Budgets come from the wallet, and fit it (C-95).** The engine no longer sizes every book
+  from an internal `$1,000`; `CampaignBudget.envelopeFor` reads `max gross − live gross`, the
+  finished book is normalised to that envelope, and each ladder is rescaled to the budget it
+  carries (the hidden `×5` notional is gone). A $1 wallet now plans `$0.36 / $0.20 / …` — printed
+  to the cent — instead of `$500 / $280 / $0` that the risk engine then refused. Saving the paper
+  wallet re-plans the visible book.
+- **A flat verdict quotes the router (C-96).** `Quorum Failure: Minimum 2 Model Votes Required`
+  and `0 of 2 required independent model votes` were never measured; the card now prints the
+  router's real reason, e.g. `Deterministic Fallback: Needle 3 withheld its route
+  (decide_strong_long)`, and the next step to change it.
+- **Every regime has two replays (C-97).** Eight scenarios, two per `MarketRegime`, unique ids
+  and seeds; coverage is counted by regime (`8 scenarios · 4/4 regimes covered`).
+- **The campaign-card header cannot overlap (C-98).** The title takes only the width the role and
+  status badges leave, proven by rendered bounds at 360dp and 320dp.
+
 ## [19.15] — 2026-12-03
 
 v1.0.45 fixes the issues reported against v1.0.43: replay numbers that belonged to another

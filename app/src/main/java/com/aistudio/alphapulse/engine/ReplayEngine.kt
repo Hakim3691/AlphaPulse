@@ -150,7 +150,12 @@ class ReplayEngine(
         calibration: CoinCalibration? = null,
         baselineMode: Boolean = false,
         secondsPerTick: Double = SECONDS_PER_TICK,
-        seed: Long = DEFAULT_SEED
+        seed: Long = DEFAULT_SEED,
+        /**
+         * C-95: boards still carry a sized budget. A replay measures a strategy in its
+         * own sandbox envelope; the operator's wallet never reaches this path.
+         */
+        envelopeUsd: Double = CampaignBudget.REPLAY_SANDBOX_USD
     ): ReplayResult {
         if (candles.size < MIN_HISTORY_CANDLES) {
             // §37 honest degradation: no history means no measurement. Returning the
@@ -178,7 +183,7 @@ class ReplayEngine(
             candles.takeLast(120)
         )
         val paths = PathEngine(featureEngineFactory(seed)).rankCandidatePaths(candidate, map)
-        val planned = campaignEngineFor(candidate, map, paths, calibration, baselineMode)
+        val planned = campaignEngineFor(candidate, map, paths, calibration, baselineMode, envelopeUsd)
         val tracked = planned.map { Tracked(it) }
 
         // Rebase candle prices onto the asset's live price scale for coherent sizing.
@@ -549,9 +554,16 @@ class ReplayEngine(
         map: LevelMap,
         paths: List<CandidatePath>,
         calibration: CoinCalibration?,
-        baselineMode: Boolean
+        baselineMode: Boolean,
+        envelopeUsd: Double
     ): List<Campaign> {
-        val base = CampaignEngine().planCampaigns(candidate, map, paths, calibration = calibration)
+        val base = CampaignEngine().planCampaigns(
+            candidate,
+            map,
+            paths,
+            envelopeUsd = envelopeUsd,
+            calibration = calibration
+        )
         if (!baselineMode) return base
         // §37 symmetric baseline: equal-size boards, no asymmetry overlay.
         val equal = base.size.toDouble()

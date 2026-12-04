@@ -124,6 +124,8 @@ class ScreenedUniverseBridgeBddSpec {
             asset,
             levelMap,
             emptyList(),
+            // C-95: sizing is a required input now; this scenario does not test it.
+            envelopeUsd = 1_000.0,
             forecasts = forecastTargets
         )
 
