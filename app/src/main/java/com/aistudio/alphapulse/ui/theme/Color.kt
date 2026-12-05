@@ -29,6 +29,30 @@ val BrandBearish = Color(0xFFE06B65) // Red
 val BrandAmber = Color(0xFFDFB04B)   // Amber
 val BrandActiveNav = Color(0xFF68C4A8) // Active bottom-nav tone (muted aqua)
 
+// ---------------------------------------------------------------------------
+// Material 3 tonal ladder and chrome tokens (v1.0.50)
+//
+// The reference chrome is a floating card over a surface ladder rather than one flat
+// background: container tones separate the header, the ticker and the nav pill, and the
+// specular hairline is the single top-edge highlight the reference uses. The pinned
+// brand constants above are unchanged.
+// ---------------------------------------------------------------------------
+val SurfaceDim = Color(0xFF0A120F)
+val SurfaceContainerLowest = Color(0xFF0E1814)
+val SurfaceContainerLow = Color(0xFF121F1A)
+val SurfaceContainerTone = Color(0xFF16251F)
+val SurfaceContainerHigh = Color(0xFF1D3028)
+val SurfaceContainerHighest = Color(0xFF253C32)
+
+val OutlineVariant = Color(0xFF294238)
+val OutlineStrong = Color(0xFF476B5C)
+val SpecularHighlight = Color(0x12D7F8E8)
+
+val PrimaryContainerTone = Color(0xFF174D35)
+val OnPrimaryContainerTone = Color(0xFFB8F5D5)
+val SecondaryContainerTone = Color(0xFF213D32)
+val OnSecondaryContainerTone = Color(0xFFCBE8DA)
+
 val TextPrimary = Color(0xFFE6F2EC)
 val TextSecondary = Color(0xFF9CB8AA)
 val TextTertiary = Color(0xFF7B998A)

@@ -22,6 +22,11 @@ package com.aistudio.alphapulse.ui
  * Spec Ref: §39 User Interface, §40 Primary Dashboard, §72 / C-22
  */
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +56,10 @@ fun AlphaPulseScreen(
     // C-62/A4: the pipeline boots when this screen is actually shown.
     LaunchedEffect(Unit) { viewModel.ensureBooted() }
 
+    // The host's chrome state when mounted in AppShell; a local one for standalone use.
+    val localChrome = rememberChromeVisibility()
+    val chrome = LocalChromeVisibility.current ?: localChrome
+
     AlphaPulseMessages(viewModel, uiState.snackbarMessage, snackbarHostState)
 
     Scaffold(
@@ -66,22 +75,43 @@ fun AlphaPulseScreen(
                 .background(BrandDark)
         ) {
             // The one shared header. The base app passes no VIP block, so unlocking
-            // the feature still adds nothing to this screen (C-33).
-            AlphaPulseHeader(
-                sessionElapsedSeconds = uiState.sessionElapsedSeconds,
-                isLTFReady = uiState.isLTFReady,
-                isMTFReady = uiState.isMTFReady,
-                isHTFReady = uiState.isHTFReady,
-                pipelineRunning = uiState.pipelineRunning,
-                pipelineSecondsRemaining = uiState.pipelineSecondsRemaining,
-                onRefreshClick = { viewModel.showRefreshDialog(true) },
-                ltfProgress = ReadinessProgress.badge("LTF", uiState.isLTFReady, uiState.ltfSettled),
-                mtfProgress = ReadinessProgress.badge("MTF", uiState.isMTFReady, uiState.mtfSettled),
-                htfProgress = ReadinessProgress.badge("HTF", uiState.isHTFReady, uiState.htfSettled),
-                evaluationContinuity = uiState.evaluationContinuity
-            )
+            // the feature still adds nothing to this screen (C-33). It hides with the
+            // rest of the chrome after the idle window and slides back on an edge touch.
+            AnimatedVisibility(
+                visible = chrome.visible,
+                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            ) {
+                AlphaPulseHeader(
+                    sessionElapsedSeconds = uiState.sessionElapsedSeconds,
+                    isLTFReady = uiState.isLTFReady,
+                    isMTFReady = uiState.isMTFReady,
+                    isHTFReady = uiState.isHTFReady,
+                    pipelineRunning = uiState.pipelineRunning,
+                    pipelineSecondsRemaining = uiState.pipelineSecondsRemaining,
+                    onRefreshClick = { viewModel.showRefreshDialog(true) },
+                    ltfProgress = ReadinessProgress.badge("LTF", uiState.isLTFReady, uiState.ltfSettled),
+                    mtfProgress = ReadinessProgress.badge("MTF", uiState.isMTFReady, uiState.mtfSettled),
+                    htfProgress = ReadinessProgress.badge("HTF", uiState.isHTFReady, uiState.htfSettled),
+                    evaluationContinuity = uiState.evaluationContinuity,
+                    onMenuOpenChange = { chrome.pin(it) }
+                )
+            }
 
-            AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState, scrollState = scrollState)
+            // Tablet cap: the reference workspace is centred on a 1120dp rail instead of
+            // stretching cards across the whole display.
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Box(modifier = Modifier.widthIn(max = 1120.dp).fillMaxSize()) {
+                    AlphaPulseAnalysis(
+                        viewModel = viewModel,
+                        uiState = uiState,
+                        scrollState = scrollState
+                    )
+                }
+            }
         }
 
         // Manual Refresh Confirmation Modal
@@ -115,7 +145,18 @@ fun AlphaPulseScreenContent(
     AlphaPulseMessages(viewModel, uiState.snackbarMessage, snackbarHostState)
 
     Box(modifier = Modifier.fillMaxSize().background(BrandDark)) {
-        AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState, scrollState = rememberScrollState())
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Box(modifier = Modifier.widthIn(max = 1120.dp).fillMaxSize()) {
+                AlphaPulseAnalysis(
+                    viewModel = viewModel,
+                    uiState = uiState,
+                    scrollState = rememberScrollState()
+                )
+            }
+        }
 
         // The host's Scaffold has no snackbar host of its own, so the screen keeps
         // showing its messages instead of silently dropping them.

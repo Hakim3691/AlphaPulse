@@ -1,13 +1,15 @@
 package com.aistudio.alphapulse.ui.components
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
 import com.aistudio.alphapulse.engine.UniverseProvenance
 import com.aistudio.alphapulse.engine.UniverseStatus
-import com.aistudio.alphapulse.ui.theme.*
+import com.aistudio.alphapulse.ui.LocalChromeMotionEnabled
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,20 +51,28 @@ class HeaderBddSpec {
         onOpenOrphanWarning = {}
     )
 
+    /** Motion off: the perpetual ticker must not keep the compose clock busy. */
+    private fun render(vip: VipHeaderState?, advisories: List<String> = emptyList()) {
+        compose.setContent {
+            CompositionLocalProvider(LocalChromeMotionEnabled provides false) {
+                AlphaPulseHeader(
+                    sessionElapsedSeconds = 0,
+                    isLTFReady = true,
+                    isMTFReady = true,
+                    isHTFReady = true,
+                    pipelineRunning = false,
+                    pipelineSecondsRemaining = 0,
+                    onRefreshClick = {},
+                    advisories = advisories,
+                    vip = vip
+                )
+            }
+        }
+    }
+
     @Test
     fun `given no VIP token when the header renders then line 3 still shows mode, kill switch and orphan guard`() {
-        compose.setContent {
-            AlphaPulseHeader(
-                sessionElapsedSeconds = 3661,
-                isLTFReady = true,
-                isMTFReady = true,
-                isHTFReady = true,
-                pipelineRunning = false,
-                pipelineSecondsRemaining = 0,
-                onRefreshClick = {},
-                vip = null
-            )
-        }
+        render(vip = null)
 
         // Line 1 — brand group present
         compose.onNodeWithTag("alpha_pulse_header", useUnmergedTree = true).assertExists()
@@ -82,18 +92,7 @@ class HeaderBddSpec {
 
     @Test
     fun `given a VIP token when the header renders then the mode pill shows the live execution mode`() {
-        compose.setContent {
-            AlphaPulseHeader(
-                sessionElapsedSeconds = 0,
-                isLTFReady = true,
-                isMTFReady = true,
-                isHTFReady = true,
-                pipelineRunning = false,
-                pipelineSecondsRemaining = 0,
-                onRefreshClick = {},
-                vip = defaultVip
-            )
-        }
+        render(vip = defaultVip)
 
         compose.onNodeWithTag("mode_selector_pill", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("kill_switch_button", useUnmergedTree = true).assertExists()
@@ -102,18 +101,7 @@ class HeaderBddSpec {
 
     @Test
     fun `given the header chrome when rendered then all four lines appear in order`() {
-        compose.setContent {
-            AlphaPulseHeader(
-                sessionElapsedSeconds = 0,
-                isLTFReady = true,
-                isMTFReady = true,
-                isHTFReady = true,
-                pipelineRunning = false,
-                pipelineSecondsRemaining = 0,
-                onRefreshClick = {},
-                vip = null
-            )
-        }
+        render(vip = null)
 
         compose.onNodeWithTag("alpha_pulse_header", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("manual_refresh_button", useUnmergedTree = true).assertExists()
@@ -123,20 +111,27 @@ class HeaderBddSpec {
 
     @Test
     fun `given no VIP token when line 3 renders then kill switch is disabled-styled (STANDBY)`() {
-        compose.setContent {
-            AlphaPulseHeader(
-                sessionElapsedSeconds = 0,
-                isLTFReady = true,
-                isMTFReady = true,
-                isHTFReady = true,
-                pipelineRunning = false,
-                pipelineSecondsRemaining = 0,
-                onRefreshClick = {},
-                vip = null
-            )
-        }
+        render(vip = null)
 
         compose.onNodeWithTag("kill_switch_button", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("orphan_warning_button", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `given venue advisories when the header renders then the ticker prints each one`() {
+        render(
+            vip = defaultVip,
+            advisories = listOf(
+                "Binance latency spike (168ms) — planning continues, live routing would hold.",
+                "Optional CoinGlass feed is slow or unreachable (9999ms) — heatmap precondition may be unmet; staging is unaffected."
+            )
+        )
+
+        compose.onNodeWithText(
+            "ADVISORY · Binance latency spike (168ms) — planning continues, live routing would hold."
+        ).assertExists()
+        compose.onNodeWithText(
+            "ADVISORY · Optional CoinGlass feed is slow or unreachable (9999ms) — heatmap precondition may be unmet; staging is unaffected."
+        ).assertExists()
     }
 }

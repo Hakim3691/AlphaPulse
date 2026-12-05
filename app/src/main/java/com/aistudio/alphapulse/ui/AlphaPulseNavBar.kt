@@ -28,6 +28,10 @@ package com.aistudio.alphapulse.ui
  * bar is 48dp of content over the navigation-bar inset, with the same order, labels, icons
  * and test tags.
  *
+ * v1.0.50 makes it the reference's floating card: 8dp inset, 16dp radius, a tonal
+ * gradient, a hairline outline and the M3 pill behind the active glyph. It hides and
+ * returns with the rest of the chrome through [ChromeVisibilityState].
+ *
  * The tab bar itself is [AlphaPulseTabBar], which the ProactiveMS workspace also mounts,
  * so a label or an order can never differ between the two hosts.
  *
@@ -35,8 +39,10 @@ package com.aistudio.alphapulse.ui
  */
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,6 +59,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
@@ -67,17 +75,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.ui.theme.BrandActiveNav
-import com.aistudio.alphapulse.ui.theme.CardBackground
+import com.aistudio.alphapulse.ui.theme.BrandAccent
+import com.aistudio.alphapulse.ui.theme.OutlineVariant
+import com.aistudio.alphapulse.ui.theme.SecondaryContainerTone
 import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
+import com.aistudio.alphapulse.ui.theme.TextPrimary
 
 /** The six-tab bar, with no entitlement logic: both hosts render the same thing. */
 @Composable
@@ -90,8 +104,8 @@ fun AlphaPulseTabBar(
 ) {
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(),
-        exit = shrinkVertically(),
+        enter = fadeIn() + slideInVertically(initialOffsetY = { it }),
+        exit = fadeOut() + slideOutVertically(targetOffsetY = { it }),
         modifier = Modifier
     ) {
         CompactNavBar(modifier = modifier, tag = tag) {
@@ -132,8 +146,8 @@ fun AlphaPulseNavBar(
         // outside AnimatedVisibility made `visible` inert before entitlement.
         AnimatedVisibility(
             visible = visible,
-            enter = expandVertically(),
-            exit = shrinkVertically()
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it }),
+            exit = fadeOut() + slideOutVertically(targetOffsetY = { it })
         ) {
             CompactNavBar(modifier = modifier, tag = "app_bottom_nav") {
                 NavItem(
@@ -145,7 +159,7 @@ fun AlphaPulseNavBar(
                     },
                     icon = Icons.Default.Bolt,
                     tag = if (entitled) TraderNavigation.TRADER_TAB_TAG else TraderNavigation.VIP_TAB_TAG,
-                    tone = if (entitled) BrandActiveNav else SlateTextMuted,
+                    tone = if (entitled) BrandAccent else SlateTextMuted,
                     onClick = onUnlockVip
                 )
             }
@@ -174,17 +188,28 @@ private fun CompactNavBar(
     tag: String,
     content: @Composable RowScope.() -> Unit
 ) {
-    Column(
+    val shape = RoundedCornerShape(16.dp)
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(CardBackground)
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .testTag(tag)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.BottomCenter
     ) {
         Row(
             modifier = Modifier
+                .widthIn(max = 1120.dp)
                 .fillMaxWidth()
                 .height(48.dp)
+                .shadow(8.dp, shape)
+                .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xF217271F), Color(0xF7111D18))
+                    )
+                )
+                .border(1.dp, OutlineVariant, shape)
+                .testTag(tag)
                 .padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -193,7 +218,7 @@ private fun CompactNavBar(
     }
 }
 
-/** One slot: a 15dp glyph over its label, with a small selected chip behind the glyph. */
+/** One slot: the M3 pill behind an 18dp glyph, over its label. */
 @Composable
 private fun RowScope.NavItem(
     selected: Boolean,
@@ -201,30 +226,40 @@ private fun RowScope.NavItem(
     icon: ImageVector,
     tag: String,
     onClick: () -> Unit,
-    tone: Color = if (selected) BrandActiveNav else SlateTextMuted
+    tone: Color = if (selected) TextPrimary else SlateTextMuted
 ) {
+    val pillShape = RoundedCornerShape(50)
     Column(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
+            .semantics { this.selected = selected }
             .testTag(tag),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Box(
             modifier = Modifier
-                .size(20.dp)
-                .clip(RoundedCornerShape(5.dp))
-                .background(if (selected) Color(0xFF1E293B) else Color.Transparent),
+                .width(52.dp)
+                .height(26.dp)
+                .clip(pillShape)
+                .background(if (selected) SecondaryContainerTone else Color.Transparent)
+                .then(
+                    if (selected) {
+                        Modifier.border(1.dp, BrandAccent.copy(alpha = 0.36f), pillShape)
+                    } else {
+                        Modifier
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = "$label tab",
-                tint = tone,
-                modifier = Modifier.size(15.dp)
+                tint = if (selected) BrandAccent else SlateTextMuted,
+                modifier = Modifier.size(18.dp)
             )
         }
         Text(
@@ -232,7 +267,8 @@ private fun RowScope.NavItem(
             fontSize = 8.sp,
             maxLines = 1,
             textAlign = TextAlign.Center,
-            color = tone
+            color = tone,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
         )
     }
 }

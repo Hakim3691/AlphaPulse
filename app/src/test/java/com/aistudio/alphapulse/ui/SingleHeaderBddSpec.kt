@@ -41,16 +41,21 @@ class SingleHeaderBddSpec {
 
     private fun header(vip: VipHeaderState? = null) {
         compose.setContent {
-            AlphaPulseHeader(
-                sessionElapsedSeconds = 0,
-                isLTFReady = false,
-                isMTFReady = false,
-                isHTFReady = false,
-                pipelineRunning = false,
-                pipelineSecondsRemaining = 0,
-                onRefreshClick = {},
-                vip = vip
-            )
+            // The ticker's perpetual marquee must not keep the compose clock busy.
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalChromeMotionEnabled provides false
+            ) {
+                AlphaPulseHeader(
+                    sessionElapsedSeconds = 0,
+                    isLTFReady = false,
+                    isMTFReady = false,
+                    isHTFReady = false,
+                    pipelineRunning = false,
+                    pipelineSecondsRemaining = 0,
+                    onRefreshClick = {},
+                    vip = vip
+                )
+            }
         }
     }
 

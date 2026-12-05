@@ -22,6 +22,11 @@ package com.aistudio.alphapulse.ui.components
  * fit beside the brand on a 360dp phone (~379dp usable) and squeezing them made every
  * label truncate. Each row groups controls that are read together.
  *
+ * v1.0.50 restyles this as the reference chrome: a floating 16dp card inset 8dp from the
+ * edges, a tonal gradient with a specular top hairline, a continuous advisory marquee on
+ * line 4, and responsive guard labels so a 360dp phone keeps both emergency controls
+ * legible.
+ *
  * The Chronos-Bolt / TimesFM quick actions moved out of this header into the
  * `ML ENSEMBLE WEIGHTS` card, where the weights they produce are already shown.
  *
@@ -31,8 +36,10 @@ package com.aistudio.alphapulse.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,6 +50,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,10 +62,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -71,6 +78,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -79,13 +91,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadState
-import com.aistudio.alphapulse.data.model.ModelLoadStatus
 import com.aistudio.alphapulse.data.model.RiskEnvelope
 import com.aistudio.alphapulse.data.model.VenueHealth
 import com.aistudio.alphapulse.engine.UniverseProvenance
 import com.aistudio.alphapulse.engine.UniverseStatus
+import com.aistudio.alphapulse.ui.LocalChromeMotionEnabled
 import com.aistudio.alphapulse.ui.theme.*
 import java.util.Locale
 
@@ -123,6 +133,10 @@ fun AlphaPulseHeader(
     htfProgress: String? = null,
     /** C-92: the evaluation heartbeat's last interruption, when it had one. */
     evaluationContinuity: String? = null,
+    /** C-63: the venue advisories in force, printed on the line-4 ticker. */
+    advisories: List<String> = emptyList(),
+    /** Pins the chrome while the execution-mode menu is open. */
+    onMenuOpenChange: (Boolean) -> Unit = {},
     vip: VipHeaderState? = null
 ) {
     val hrs = sessionElapsedSeconds / 3600
@@ -130,236 +144,309 @@ fun AlphaPulseHeader(
     val secs = sessionElapsedSeconds % 60
     val timerStr = String.format(Locale.US, "%02d:%02d:%02d", hrs, mins, secs)
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(BrandSurface)
             .windowInsetsPadding(WindowInsets.statusBars)
-            .border(width = 1.dp, color = BrandBorder)
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-            .testTag("alpha_pulse_header"),
-        verticalArrangement = Arrangement.spacedBy(5.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.TopCenter
     ) {
-        // Row 1 — identity, honesty chip, pipeline state.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        val shape = RoundedCornerShape(16.dp)
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1120.dp)
+                .fillMaxWidth()
+                .shadow(10.dp, shape)
+                .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xF0192A23), Color(0xFA13211B))
+                    )
+                )
+                .border(1.dp, OutlineVariant, shape)
+                .drawWithContent {
+                    drawContent()
+                    // The reference's single top-edge specular hairline.
+                    drawLine(
+                        color = SpecularHighlight,
+                        start = Offset(0f, 1f),
+                        end = Offset(size.width, 1f),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .testTag("alpha_pulse_header"),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            // Line 1 — identity, honesty chip, pipeline state.
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(PrimaryContainerTone, Color(0xFF113B28))
+                                )
+                            )
+                            .border(
+                                1.dp,
+                                BrandAccent.copy(alpha = 0.38f),
+                                RoundedCornerShape(8.dp)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Shield,
+                            contentDescription = "AlphaPulse Logo",
+                            tint = OnPrimaryContainerTone,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                    Text(
+                        text = "AlphaPulse",
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        letterSpacing = (-0.3).sp
+                    )
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    vip?.let { DataSourceChip(status = it.universeStatus) }
+                    HeaderStatusPill(pipelineRunning, pipelineSecondsRemaining)
+                }
+            }
+
+            // Line 2 — session clock, per-horizon readiness, manual refresh.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(BrandAccent.copy(alpha = 0.15f))
-                        .border(1.dp, BrandAccent.copy(alpha = 0.3f), RoundedCornerShape(7.dp)),
-                    contentAlignment = Alignment.Center
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(SurfaceContainerHigh)
+                        .border(1.dp, OutlineVariant, RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Timer,
+                            contentDescription = "Session Timer",
+                            tint = BrandAccent,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "SESSION:",
+                            color = TextTertiary,
+                            fontSize = 9.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = timerStr,
+                            color = TextPrimary,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            // Tabular figures stop the clock from jittering every second.
+                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
+                        )
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ReadinessBadge(label = "LTF Ready", isReady = isLTFReady, progress = ltfProgress)
+                    ReadinessBadge(label = "MTF Ready", isReady = isMTFReady, progress = mtfProgress)
+                    ReadinessBadge(label = "HTF Ready", isReady = isHTFReady, progress = htfProgress)
+                }
+
+                IconButton(
+                    onClick = onRefreshClick,
+                    modifier = Modifier
+                        .testTag("manual_refresh_button")
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(SurfaceContainerHigh)
+                        .border(1.dp, OutlineVariant, RoundedCornerShape(8.dp))
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Shield,
-                        contentDescription = "AlphaPulse Logo",
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Manual Refresh",
                         tint = BrandAccent,
                         modifier = Modifier.size(15.dp)
                     )
                 }
+            }
+
+            // C-92: uptime is not continuity. When the cycle loop was interrupted, the header
+            // says how long for instead of letting the session timer imply continuous work.
+            evaluationContinuity?.let { continuity ->
                 Text(
-                    text = "AlphaPulse",
-                    color = TextPrimary,
+                    text = continuity,
+                    color = AmberWarning,
+                    fontSize = 8.sp,
+                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    letterSpacing = (-0.3).sp
+                    modifier = Modifier.testTag("evaluation_continuity")
                 )
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                vip?.let { DataSourceChip(status = it.universeStatus) }
-                HeaderStatusPill(pipelineRunning, pipelineSecondsRemaining)
-            }
-        }
-
-        // Row 2 — session clock, per-horizon readiness, manual refresh.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(BrandCard)
-                    .border(1.dp, BrandBorder, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 7.dp, vertical = 3.dp)
-            ) {
+            // Line 3 — mode selector + kill switch + orphan guard, always visible.
+            // When vip == null the mode pill shows Paper Mode and both guards render
+            // disabled-styled so line 3 never collapses (HTML contract).
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                // The reference swaps to short guard labels under 480dp so neither
+                // emergency control truncates on a phone.
+                val compact = maxWidth < 480.dp
                 Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Timer,
-                        contentDescription = "Session Timer",
-                        tint = BrandAccent,
-                        modifier = Modifier.size(12.dp)
+                    ModeSelectorPill(
+                        executionMode = vip?.executionMode ?: ExecutionMode.PAPER,
+                        onModeChange = vip?.onModeChange ?: { },
+                        onExpandedChange = onMenuOpenChange
                     )
-                    Text(
-                        text = "SESSION:",
-                        color = TextTertiary,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = timerStr,
-                        color = TextPrimary,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ReadinessBadge(label = "LTF Ready", isReady = isLTFReady, progress = ltfProgress)
-                ReadinessBadge(label = "MTF Ready", isReady = isMTFReady, progress = mtfProgress)
-                ReadinessBadge(label = "HTF Ready", isReady = isHTFReady, progress = htfProgress)
-            }
-
-            IconButton(
-                onClick = onRefreshClick,
-                modifier = Modifier
-                    .testTag("manual_refresh_button")
-                    .size(28.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(BrandCard)
-                    .border(1.dp, BrandBorder, RoundedCornerShape(6.dp))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = "Manual Refresh",
-                    tint = BrandAccent,
-                    modifier = Modifier.size(15.dp)
-                )
-            }
-        }
-
-        // C-92: uptime is not continuity. When the cycle loop was interrupted, the header
-        // says how long for instead of letting the session timer imply continuous work.
-        evaluationContinuity?.let { continuity ->
-            Text(
-                text = continuity,
-                color = AmberWarning,
-                fontSize = 8.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.testTag("evaluation_continuity")
-            )
-        }
-
-        // Line 3 — mode selector + kill switch + orphan guard, always visible.
-        // When vip == null the mode pill shows Paper Mode and both guards render
-        // disabled-styled so line 3 never collapses (HTML contract).
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ModeSelectorPill(
-                executionMode = vip?.executionMode ?: ExecutionMode.PAPER,
-                onModeChange = vip?.onModeChange ?: { }
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                KillSwitchButton(
-                    engaged = vip?.riskEnvelope?.isKillSwitchEngaged == true,
-                    onClick = vip?.onToggleKillSwitch ?: { },
-                    enabled = vip != null,
-                    modifier = Modifier.weight(1f)
-                )
-                OrphanWarningButton(
-                    onClick = vip?.onOpenOrphanWarning ?: { },
-                    enabled = vip != null,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-
-        // Line 4 — advisory ticker, single line, scrolling track.
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
-                .background(BrandCard.copy(alpha = 0.5f))
-                .border(1.dp, BrandBorder.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Psychology,
-                contentDescription = "Advisory ticker",
-                tint = BrandAccent,
-                modifier = Modifier.size(13.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            vip?.let { vipState ->
-                Row(
-                    modifier = Modifier.testTag("advisory_ticker"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Stop-out ${vipState.riskEnvelope.worstCaseStopOutR}R",
-                        color = TextSecondary,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = "Ping: ${vipState.venueHealth.binancePingMs}ms",
-                        color = TextSecondary,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = "RAM: ${vipState.venueHealth.availableRamMb}MB",
-                        color = TextSecondary,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                    if (vipState.isSessionActive) {
-                        Text(
-                            text = "LIVE SESSION",
-                            color = TextSecondary,
-                            fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        KillSwitchButton(
+                            engaged = vip?.riskEnvelope?.isKillSwitchEngaged == true,
+                            onClick = vip?.onToggleKillSwitch ?: { },
+                            enabled = vip != null,
+                            compactLabel = compact,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OrphanWarningButton(
+                            onClick = vip?.onOpenOrphanWarning ?: { },
+                            enabled = vip != null,
+                            compactLabel = compact,
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 }
-            } ?: Text(
+            }
+
+            // Line 4 — the advisory ticker: one scrolling track with edge fades.
+            AdvisoryTicker(vip = vip, advisories = advisories)
+        }
+    }
+}
+
+/**
+ * Line 4: the status strip plus every venue advisory in force.
+ *
+ * The reference loops a duplicated track behind a soft edge mask. `basicMarquee` gives the
+ * same continuous motion without a hand-rolled infinite animation, and the motion gate
+ * keeps the compose specs idle.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun AdvisoryTicker(vip: VipHeaderState?, advisories: List<String>) {
+    val motion = LocalChromeMotionEnabled.current
+    val track = if (motion) {
+        Modifier.basicMarquee(initialDelayMillis = 1_200, repeatDelayMillis = 1_600)
+    } else {
+        Modifier
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(26.dp)
+            .clip(RoundedCornerShape(9.dp))
+            .background(SurfaceContainerLow)
+            .border(1.dp, OutlineVariant, RoundedCornerShape(9.dp))
+            .padding(horizontal = 10.dp)
+            .then(if (motion) Modifier.tickerEdgeFade() else Modifier),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Psychology,
+            contentDescription = "Advisory ticker",
+            tint = BrandAccent,
+            modifier = Modifier.size(13.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        if (vip != null) {
+            Row(
+                modifier = Modifier.weight(1f).then(track).testTag("advisory_ticker"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                TickerText("Stop-out ${vip.riskEnvelope.worstCaseStopOutR}R")
+                TickerText("Ping: ${vip.venueHealth.binancePingMs}ms")
+                TickerText("RAM: ${vip.venueHealth.availableRamMb}MB")
+                if (vip.isSessionActive) TickerText("LIVE SESSION")
+                advisories.forEach { advisory ->
+                    Text(
+                        text = "ADVISORY · $advisory",
+                        color = AmberWarning,
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
+            }
+        } else {
+            Text(
                 text = "Paper Mode · no live session — kill switch and orphan guard are on standby",
                 color = TextSecondary,
                 fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
-                modifier = Modifier.testTag("advisory_ticker").weight(1f)
+                modifier = Modifier.weight(1f).testTag("advisory_ticker")
             )
         }
     }
+}
+
+@Composable
+private fun TickerText(text: String) {
+    Text(
+        text = text,
+        color = TextSecondary,
+        fontSize = 9.sp,
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Bold,
+        maxLines = 1
+    )
+}
+
+/** Soft transparent edges so the marquee's loop point is invisible. */
+private fun Modifier.tickerEdgeFade(): Modifier = drawWithContent {
+    drawContent()
+    drawRect(
+        brush = Brush.horizontalGradient(
+            0f to Color.Transparent,
+            0.04f to Color.Black,
+            0.96f to Color.Black,
+            1f to Color.Transparent
+        ),
+        blendMode = BlendMode.DstIn
+    )
 }
 
 private val MaterialThemeLabel = androidx.compose.ui.text.TextStyle(
@@ -397,27 +484,33 @@ private fun DataSourceChip(status: UniverseStatus) {
 @Composable
 private fun ModeSelectorPill(
     executionMode: ExecutionMode,
-    onModeChange: (ExecutionMode) -> Unit
+    onModeChange: (ExecutionMode) -> Unit,
+    onExpandedChange: (Boolean) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
     val tone = Color(executionMode.badgeColorHex)
+
+    fun setExpanded(value: Boolean) {
+        expanded = value
+        onExpandedChange(value)
+    }
 
     Box {
         Row(
             modifier = Modifier
                 .testTag("mode_selector_pill")
-                .clip(RoundedCornerShape(16.dp))
-                .background(tone.copy(alpha = 0.15f))
-                .border(1.dp, tone.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
-                .clickable { expanded = true }
-                .padding(horizontal = 9.dp, vertical = 4.dp),
+                .clip(RoundedCornerShape(9.dp))
+                .background(tone.copy(alpha = 0.14f))
+                .border(1.dp, tone.copy(alpha = 0.38f), RoundedCornerShape(9.dp))
+                .clickable { setExpanded(true) }
+                .padding(horizontal = 9.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(tone)
+            Icon(
+                imageVector = Icons.Default.Tune,
+                contentDescription = null,
+                tint = tone,
+                modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
@@ -435,7 +528,7 @@ private fun ModeSelectorPill(
             )
         }
 
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        DropdownMenu(expanded = expanded, onDismissRequest = { setExpanded(false) }) {
             ExecutionMode.values().forEach { mode ->
                 DropdownMenuItem(
                     text = {
@@ -447,7 +540,7 @@ private fun ModeSelectorPill(
                     },
                     onClick = {
                         onModeChange(mode)
-                        expanded = false
+                        setExpanded(false)
                     }
                 )
             }
@@ -460,22 +553,29 @@ private fun KillSwitchButton(
     engaged: Boolean,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    compactLabel: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    // C-68: the engaged state is always named, even when the label is shortened.
+    val label = when {
+        engaged -> "KILL-SWITCH · ENGAGED"
+        compactLabel -> "KILL-SWITCH"
+        else -> "KILL-SWITCH · ARMED"
+    }
     Row(
         modifier = modifier
             .testTag("kill_switch_button")
             .height(30.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(9.dp))
             .background(if (engaged) CrimsonBear else if (enabled) Color(0xFF2A1519) else SlateTextMuted.copy(alpha = 0.3f))
-            .border(1.dp, if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+            .border(1.dp, if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(9.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = Icons.Default.Dangerous,
+            imageVector = if (engaged) Icons.Default.Shield else Icons.Default.Dangerous,
             contentDescription = if (engaged) {
                 "Emergency kill switch engaged — tap to review reset"
             } else {
@@ -485,7 +585,7 @@ private fun KillSwitchButton(
             modifier = Modifier.size(14.dp)
         )
         Text(
-            text = if (engaged) "KILL-SWITCH · ENGAGED" else "KILL-SWITCH · ARMED",
+            text = label,
             color = if (engaged) Color.White else if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.5f),
             fontSize = 7.sp,
             fontFamily = FontFamily.Monospace,
@@ -499,15 +599,16 @@ private fun KillSwitchButton(
 private fun OrphanWarningButton(
     onClick: () -> Unit,
     enabled: Boolean = true,
+    compactLabel: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .testTag("orphan_warning_button")
             .height(30.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(9.dp))
             .background(if (enabled) Color(0xFF2D2512) else SlateTextMuted.copy(alpha = 0.3f))
-            .border(1.dp, if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+            .border(1.dp, if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(9.dp))
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -520,7 +621,7 @@ private fun OrphanWarningButton(
             modifier = Modifier.size(14.dp)
         )
         Text(
-            text = "ORPHAN ORDER GUARD",
+            text = if (compactLabel) "ORPHAN GUARD" else "ORPHAN ORDER GUARD",
             color = if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.5f),
             fontSize = 7.sp,
             fontFamily = FontFamily.Monospace,
@@ -544,12 +645,21 @@ private fun HeaderStatusPill(pipelineRunning: Boolean, pipelineSecondsRemaining:
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(tone)
-            )
+            // The reference's live-pulse ring: a solid dot inside a soft halo.
+            Box(modifier = Modifier.size(13.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .size(13.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, tone.copy(alpha = 0.2f), CircleShape)
+                )
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(tone)
+                )
+            }
             Text(
                 text = if (pipelineRunning) {
                     "Screening (${pipelineSecondsRemaining}s)"
@@ -566,16 +676,16 @@ private fun HeaderStatusPill(pipelineRunning: Boolean, pipelineSecondsRemaining:
 
 @Composable
 fun ReadinessBadge(label: String, isReady: Boolean, progress: String? = null) {
-    val bg = if (isReady) BrandBullish.copy(alpha = 0.2f) else BrandCard
-    val border = if (isReady) BrandBullish.copy(alpha = 0.5f) else BrandBorder
+    val bg = if (isReady) BrandBullish.copy(alpha = 0.2f) else SurfaceContainerHigh
+    val border = if (isReady) BrandBullish.copy(alpha = 0.5f) else OutlineVariant
     val text = if (isReady) BrandBullish else TextTertiary
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(bg)
-            .border(1.dp, border, RoundedCornerShape(4.dp))
-            .padding(horizontal = 5.dp, vertical = 2.dp)
+            .border(1.dp, border, RoundedCornerShape(8.dp))
+            .padding(horizontal = 6.dp, vertical = 3.dp)
     ) {
         Text(
             // C-93: an unearned tier prints the settlements it still needs.

@@ -12,6 +12,8 @@ import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
 import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
 import com.aistudio.alphapulse.ui.components.VipHeaderState
 import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.unit.dp
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,32 +41,44 @@ class EmergencyControlsBddSpec {
     private var killSwitchTaps = 0
     private var orphanTaps = 0
 
-    private fun header(engaged: Boolean) {
+    private fun header(engaged: Boolean, width: androidx.compose.ui.unit.Dp? = null) {
         compose.setContent {
             MyApplicationTheme {
-                AlphaPulseHeader(
-                    sessionElapsedSeconds = 0,
-                    isLTFReady = false,
-                    isMTFReady = false,
-                    isHTFReady = false,
-                    pipelineRunning = false,
-                    pipelineSecondsRemaining = 0,
-                    onRefreshClick = {},
-                    vip = VipHeaderState(
-                        executionMode = ExecutionMode.PAPER,
-                        riskEnvelope = RiskEnvelope(isKillSwitchEngaged = engaged),
-                        venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
-                        isSessionActive = true,
-                        universeStatus = UniverseProvenancePolicy.assess(
-                            screenedCount = 12,
-                            provenCount = 12,
-                            universeIsLive = true
-                        ),
-                        onModeChange = {},
-                        onToggleKillSwitch = { killSwitchTaps++ },
-                        onOpenOrphanWarning = { orphanTaps++ }
-                    )
-                )
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalChromeMotionEnabled provides false
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = if (width != null) {
+                            androidx.compose.ui.Modifier.requiredWidth(width)
+                        } else {
+                            androidx.compose.ui.Modifier
+                        }
+                    ) {
+                        AlphaPulseHeader(
+                            sessionElapsedSeconds = 0,
+                            isLTFReady = false,
+                            isMTFReady = false,
+                            isHTFReady = false,
+                            pipelineRunning = false,
+                            pipelineSecondsRemaining = 0,
+                            onRefreshClick = {},
+                            vip = VipHeaderState(
+                                executionMode = ExecutionMode.PAPER,
+                                riskEnvelope = RiskEnvelope(isKillSwitchEngaged = engaged),
+                                venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
+                                isSessionActive = true,
+                                universeStatus = UniverseProvenancePolicy.assess(
+                                    screenedCount = 12,
+                                    provenCount = 12,
+                                    universeIsLive = true
+                                ),
+                                onModeChange = {},
+                                onToggleKillSwitch = { killSwitchTaps++ },
+                                onOpenOrphanWarning = { orphanTaps++ }
+                            )
+                        )
+                    }
+                }
             }
         }
     }
@@ -73,10 +87,19 @@ class EmergencyControlsBddSpec {
     fun `given the header in standby when it renders then both controls are labelled and the kill switch reads ARMED`() {
         header(engaged = false)
 
-        compose.onNodeWithText("KILL-SWITCH · ARMED").assertIsDisplayed()
-        compose.onNodeWithText("ORPHAN ORDER GUARD").assertIsDisplayed()
+        // Below 480dp the reference swaps to the short guard labels so neither clips.
+        compose.onNodeWithText("KILL-SWITCH").assertIsDisplayed()
+        compose.onNodeWithText("ORPHAN GUARD").assertIsDisplayed()
         compose.onNodeWithTag("kill_switch_button").assertIsDisplayed()
         compose.onNodeWithTag("orphan_warning_button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given a wide header when it renders then the full guard labels are kept`() {
+        header(engaged = false, width = 600.dp)
+
+        compose.onNodeWithText("KILL-SWITCH · ARMED").assertIsDisplayed()
+        compose.onNodeWithText("ORPHAN ORDER GUARD").assertIsDisplayed()
     }
 
     @Test

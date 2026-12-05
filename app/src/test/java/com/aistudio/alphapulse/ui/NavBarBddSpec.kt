@@ -1,5 +1,6 @@
 package com.aistudio.alphapulse.ui
 
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import com.aistudio.alphapulse.ui.theme.BrandActiveNav
@@ -56,6 +57,18 @@ class NavBarBddSpec {
 
         // Nav bar node exists
         compose.onNodeWithTag("alpha_pulse_nav_bar").assertExists()
+    }
+
+    @Test
+    fun `given an active tab when rendered then it exposes the selected state to accessibility`() {
+        compose.setContent {
+            AlphaPulseTabBar(
+                activeTab = ProactiveMsTab.TELEMETRY,
+                onSelectTab = {}
+            )
+        }
+
+        compose.onNodeWithTag(ProactiveWorkspaceTags.tab(ProactiveMsTab.TELEMETRY)).assertIsSelected()
     }
 
     @Test

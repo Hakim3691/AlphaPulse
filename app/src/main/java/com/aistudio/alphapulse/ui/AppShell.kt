@@ -17,6 +17,7 @@ package com.aistudio.alphapulse.ui
  * Spec Ref: Phase 1 §7, D5, D6, Directive §3 Bottom Bar, C-57
  */
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,13 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.alphapulse.contract.ModuleInstallState
@@ -45,27 +40,20 @@ fun AppShell(
     onSelectTab: (ProactiveMsTab) -> Unit = { if (it != ProactiveMsTab.ALPHA_PULSE) onTraderTab() },
     modifier: Modifier = Modifier,
     scrollState: androidx.compose.foundation.ScrollState = rememberScrollState(),
+    chrome: ChromeVisibilityState = rememberChromeVisibility(),
     coreContent: @Composable (scrollState: androidx.compose.foundation.ScrollState) -> Unit
 ) {
-    // Auto-hide state for the bottom chrome. Starts visible; the shared scroll state
-    // flips `visible` false when the user scrolls down and true when scrolling up.
-    var navBarVisible by remember { mutableStateOf(true) }
-    val navBarVisibleUpdated = rememberUpdatedState<Boolean>(navBarVisible)
-
-    LaunchedEffect(scrollState) {
-        var lastOffset = 0
-        snapshotFlow { scrollState.value }.collect { offset ->
-            val delta = offset - lastOffset
-            if (delta > 2) {
-                navBarVisible = false
-            } else if (delta < -2) {
-                navBarVisible = true
-            }
-            lastOffset = offset
-        }
-    }
-
-    Scaffold(
+    // One auto-hide state machine for both pieces of chrome. Four seconds of no
+    // interaction hides the footer and the screen's header; touching either edge — or
+    // any interaction with the chrome itself — brings them back.
+    CompositionLocalProvider(LocalChromeVisibility provides chrome) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BrandDark)
+                .chromeEdgeProximityReveal(chrome)
+        ) {
+            Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = BrandDark,
         // The AlphaPulse screen applies the status-bar inset itself; the shell only
@@ -78,7 +66,7 @@ fun AppShell(
                 activeTab = ProactiveMsTab.ALPHA_PULSE,
                 onSelectTab = onSelectTab,
                 onUnlockVip = onUnlockTrader,
-                visible = navBarVisibleUpdated.value
+                visible = chrome.visible
             )
         }
     ) { innerPadding ->
@@ -94,6 +82,8 @@ fun AppShell(
                 .testTag(TraderNavigation.CORE_SURFACE_TAG)
         ) {
             coreContent(scrollState)
+        }
+            }
         }
     }
 }

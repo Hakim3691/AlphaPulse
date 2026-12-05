@@ -7,6 +7,42 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.20] — 2026-12-05
+
+v1.0.50 rebuilds the app chrome against the reference design: a floating four-line header
+and floating six-tab footer that hide after four seconds idle and return from a screen
+edge, a continuous advisory ticker, and the Material 3 tonal ladder behind them.
+
+### Added
+
+- **The chrome auto-hides as a pair.** `ChromeVisibilityState` owns one four-second idle
+  window for the header *and* the footer, is pinned while the mode menu is open, and
+  reveals when a press or pointer reaches the top or bottom 48dp. Both hosts mount it, so
+  the analysis screen and the ProactiveMS workspace behave identically.
+- **Floating header card.** 8dp inset, 16dp radius, tonal gradient, hairline outline,
+  specular top edge and elevation, capped at 1120dp on wide screens. Line 1 carries the
+  gradient logo and the live-pulse Ready ring; line 2 uses tabular figures; line 3 adds the
+  `tune` mode glyph and swaps to short guard labels below 480dp.
+- **Scrolling advisory ticker.** Line 4 loops the status strip plus every
+  `VenueHealthVerdict` advisory behind a soft edge-fade mask, and falls back to a static
+  row when motion is disabled.
+- **Floating bottom bar with the M3 pill.** 16dp card with an 8dp inset, a 52x26 pill behind
+  the active glyph (secondary container, primary border, filled icon), bold active label,
+  and `selected` semantics for accessibility.
+- **Tonal tokens.** `SurfaceDim`, the container ladder, `OutlineVariant`, `SpecularHighlight`
+  and the primary/secondary container tones are defined once in `Color.kt`; the pinned brand
+  constants are unchanged.
+
+### Changed
+
+- The bottom bar now follows the shared chrome state instead of a scroll-direction flag.
+- The pre-entitlement unlock bar hides with the same transition as the six-tab bar.
+
+### Fixed
+
+- The bottom nav's active chip no longer uses the leftover blue `0xFF1E293B`; it is the
+  reference's secondary container.
+
 ## [19.19] — 2026-12-05
 
 v1.0.49 makes the bottom nav auto-hide actually work, restores the advisory ticker to the

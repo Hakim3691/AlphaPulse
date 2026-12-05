@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
@@ -188,8 +193,15 @@ fun ProactiveWorkspaceScreen(
     // the control itself. Tapping it used to toggle silently in both directions.
     var killSwitchConfirm by remember { mutableStateOf(false) }
 
+    // One auto-hide state shared by this workspace's header and the tab bar.
+    val localChrome = rememberChromeVisibility()
+    val chrome = LocalChromeVisibility.current ?: localChrome
+
     Scaffold(
-        modifier = modifier.fillMaxSize().testTag(ProactiveWorkspaceTags.WORKSPACE),
+        modifier = modifier
+            .fillMaxSize()
+            .chromeEdgeProximityReveal(chrome)
+            .testTag(ProactiveWorkspaceTags.WORKSPACE),
         containerColor = BrandDark,
         // One inset set for the whole surface, and the chrome owns it: the shared
         // `AlphaPulseHeader` pads itself below the status bar, the single shared tab bar
@@ -202,7 +214,8 @@ fun ProactiveWorkspaceScreen(
             AlphaPulseTabBar(
                 activeTab = workspace.activeTab,
                 onSelectTab = actions.onSelectTab,
-                tag = ProactiveWorkspaceTags.BOTTOM_BAR
+                tag = ProactiveWorkspaceTags.BOTTOM_BAR,
+                visible = chrome.visible
             )
         }
     ) { innerPadding ->
@@ -216,29 +229,38 @@ fun ProactiveWorkspaceScreen(
             // `AlphaPulseHeader` the analysis screen mounts, with the workspace's VIP
             // controls added as its optional block. The AlphaPulse tab used to hide the
             // header and mount the full `AlphaPulseScreen`, which drew a second one.
-            AlphaPulseHeader(
-                sessionElapsedSeconds = headerChrome.sessionElapsedSeconds,
-                isLTFReady = headerChrome.isLTFReady,
-                isMTFReady = headerChrome.isMTFReady,
-                isHTFReady = headerChrome.isHTFReady,
-                pipelineRunning = headerChrome.pipelineRunning,
-                pipelineSecondsRemaining = headerChrome.pipelineSecondsRemaining,
-                onRefreshClick = headerChrome.onRefreshClick,
-                ltfProgress = headerChrome.ltfProgress,
-                mtfProgress = headerChrome.mtfProgress,
-                htfProgress = headerChrome.htfProgress,
-                evaluationContinuity = headerChrome.evaluationContinuity,
-                vip = VipHeaderState(
-                    executionMode = state.executionMode,
-                    riskEnvelope = state.riskEnvelope,
-                    venueHealth = state.venueHealth,
-                    isSessionActive = state.isSessionActive,
-                    universeStatus = state.universeStatus,
-                    onModeChange = actions.onModeChange,
-                    onToggleKillSwitch = { killSwitchConfirm = true },
-                    onOpenOrphanWarning = actions.onOpenOrphanWarning
+            AnimatedVisibility(
+                visible = chrome.visible,
+                enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut()
+            ) {
+                AlphaPulseHeader(
+                    sessionElapsedSeconds = headerChrome.sessionElapsedSeconds,
+                    isLTFReady = headerChrome.isLTFReady,
+                    isMTFReady = headerChrome.isMTFReady,
+                    isHTFReady = headerChrome.isHTFReady,
+                    pipelineRunning = headerChrome.pipelineRunning,
+                    pipelineSecondsRemaining = headerChrome.pipelineSecondsRemaining,
+                    onRefreshClick = headerChrome.onRefreshClick,
+                    ltfProgress = headerChrome.ltfProgress,
+                    mtfProgress = headerChrome.mtfProgress,
+                    htfProgress = headerChrome.htfProgress,
+                    evaluationContinuity = headerChrome.evaluationContinuity,
+                    advisories = VenueHealthVerdict
+                        .assess(state.venueHealth, state.executionMode).advisories,
+                    onMenuOpenChange = { chrome.pin(it) },
+                    vip = VipHeaderState(
+                        executionMode = state.executionMode,
+                        riskEnvelope = state.riskEnvelope,
+                        venueHealth = state.venueHealth,
+                        isSessionActive = state.isSessionActive,
+                        universeStatus = state.universeStatus,
+                        onModeChange = actions.onModeChange,
+                        onToggleKillSwitch = { killSwitchConfirm = true },
+                        onOpenOrphanWarning = actions.onOpenOrphanWarning
+                    )
                 )
-            )
+            }
 
             // C-63: every mode says what it does. Shadow and Paper used to look like
             // dead switches because nothing on screen changed when they were selected.

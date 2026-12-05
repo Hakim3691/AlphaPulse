@@ -61,12 +61,17 @@ class ProactiveTabsBddSpec {
         alphaPulseTab: @androidx.compose.runtime.Composable () -> Unit = {}
     ) {
         compose.setContent {
-            ProactiveWorkspaceScreen(
-                state = state,
-                workspace = workspace,
-                actions = actions,
-                alphaPulseTab = alphaPulseTab
-            )
+            // The header's perpetual ticker must not keep the compose clock busy.
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalChromeMotionEnabled provides false
+            ) {
+                ProactiveWorkspaceScreen(
+                    state = state,
+                    workspace = workspace,
+                    actions = actions,
+                    alphaPulseTab = alphaPulseTab
+                )
+            }
         }
     }
 
