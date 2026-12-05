@@ -1092,6 +1092,48 @@ jobs:
           printf "24333f8a63b6825ea9c5514f83c2829b004d1fee\nd975f78077227923285f433e6574f90f169b7f16\n" > "$ANDROID_HOME/licenses/android-sdk-license"
           yes | sdkmanager --licenses || true
 
+      - name: Restore the Robolectric Android runtime jars
+        # OnnxModelParityTest is a Robolectric test, and Robolectric downloads
+        # android-all-instrumented from Maven Central *while the tests run*. This job
+        # used to have no cache and no prefetch, so a 429 from that host failed the
+        # blocking release gate even though every Gradle dependency had resolved.
+        # Same key as the unit-test legs so both jobs share one cache entry.
+        id: robolectric-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-android-all-4.16.1-sdk33-36-v2
+
+      - name: Prefetch the Robolectric Android runtime jars when the cache is cold
+        if: steps.robolectric-cache.outputs.cache-hit != 'true'
+        run: |
+          set -uo pipefail
+          BASE="https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented"
+          fetch() {
+            artifact="$1"
+            dir="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$artifact"
+            name="android-all-instrumented-$artifact"
+            mkdir -p "$dir"
+            for ext in pom jar jar.sha512; do
+              file="$dir/$name.$ext"
+              if [ -s "$file" ]; then
+                continue
+              fi
+              if curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 \
+                  --connect-timeout 20 --max-time 300 \
+                  -o "$file.tmp" "$BASE/$artifact/$name.$ext"; then
+                mv "$file.tmp" "$file"
+              else
+                rm -f "$file.tmp"
+                echo "::warning title=Robolectric prefetch::$artifact.$ext could not be downloaded; Robolectric will fetch it during the test run."
+                return 0
+              fi
+            done
+            echo "Prefetched $artifact"
+          }
+          fetch 13-robolectric-9030017-i7
+          fetch 16-robolectric-13921718-i7
+
       - name: Verify pinned artifact sources
         run: |
           chmod +x gradlew
