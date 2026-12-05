@@ -7,6 +7,40 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.18] — 2026-12-05
+
+v1.0.48 restyles the app to an institutional green scheme, makes header line 3 always
+visible with a mode selector, kill switch and orphan guard, clears fixed chrome through
+content padding, and auto-hides the bottom nav bar.
+
+### Added
+
+- **Header line 3 is always visible.** `AlphaPulseHeader` renders `ExecutionMode.PAPER` in
+  the mode pill and disabled-styled kill-switch / orphan-guard buttons when `vip == null`,
+  so line 3 never collapses and no VIP furniture leaks into the unpaid surface (HTML
+  contract; C-57). In VIP mode the same line carries the live mode pill, engaged/armed
+  kill switch and orphan guard.
+- **Header line 4 — advisory ticker.** A `Psychology`-icon ticker row with `advisory_ticker`
+  tag. VIP mode prints mode, stop-out, ping, RAM and session lock; the base app prints
+  `"Paper Mode · no live session — kill switch and orphan guard are on standby"`.
+- **AppShell clears fixed chrome.** Content padding is `56.dp` top (clears the fixed
+  header) and `48.dp` bottom when the nav bar is visible, `0.dp` when hidden — content
+  expands into the released space when the bar auto-hides.
+- **Bottom nav auto-hide.** `AlphaPulseNavBar` and `AlphaPulseTabBar` take `autoHide` and
+  `visible` params; the tab bar wraps in `AnimatedVisibility` and `AppShell` owns
+  `navBarVisible` state threaded through `rememberUpdatedState`.
+- **Whole-app green palette.** `SHADOW.badgeColorHex` is `0xFF4EC287` (institutional green);
+  active nav is `#68C4A8` (`BrandActiveNav`). No blue remnants.
+
+### Changed
+
+- `RiskAndVenueModels.kt`: `SHADOW.badgeColorHex` `0xFF00E5FF` → `0xFF4EC287`.
+
+## [19.17] — 2026-12-04
+
+v1.0.47 restyles the app to an institutional green scheme (already committed at `cb070e2`);
+no user-facing behaviour change beyond colour.
+
 ## [19.16] — 2026-12-04
 
 v1.0.46 fixes what the v1.0.45 screenshots showed: proactive budgets that ignored the

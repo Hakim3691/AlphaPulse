@@ -23,8 +23,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.alphapulse.contract.ModuleInstallState
 import com.aistudio.alphapulse.ui.theme.BrandDark
 
@@ -38,6 +44,11 @@ fun AppShell(
     modifier: Modifier = Modifier,
     coreContent: @Composable () -> Unit
 ) {
+    // Auto-hide state for the bottom chrome. Starts visible; scroll-aware hosts
+    // flip `visible` false when the user scrolls down and true when scrolling up.
+    var navBarVisible by remember { mutableStateOf(true) }
+    val navBarVisibleUpdated = rememberUpdatedState<Boolean>(navBarVisible)
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = BrandDark,
@@ -50,14 +61,19 @@ fun AppShell(
                 downloadProgress = downloadProgress,
                 activeTab = ProactiveMsTab.ALPHA_PULSE,
                 onSelectTab = onSelectTab,
-                onUnlockVip = onUnlockTrader
+                onUnlockVip = onUnlockTrader,
+                visible = navBarVisibleUpdated.value
             )
         }
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // Top padding clears the fixed header chrome (4 lines) so content
+                // never sits underneath it. Bottom padding clears the nav bar when
+                // visible; when auto-hidden, content expands into the released space.
                 .padding(innerPadding)
+                .padding(top = 56.dp, bottom = if (navBarVisible) 48.dp else 0.dp)
                 .testTag(TraderNavigation.CORE_SURFACE_TAG)
         ) {
             coreContent()

@@ -1,10 +1,10 @@
 package com.aistudio.alphapulse.data.model
 
 enum class ExecutionMode(val displayName: String, val badgeColorHex: Long) {
-    SHADOW("Shadow Mode", 0xFF00E5FF),     // Generate campaigns and alerts only
-    PAPER("Paper Mode", 0xFF00E676),       // Simulated fills against live feed
-    CAPPED_LIVE("Capped Live", 0xFFFFD600), // Tiny notional, operator supervision
-    SCALED_LIVE("Scaled Live", 0xFFFF5252)  // Full production allocation
+    SHADOW("Shadow Mode", 0xFF4EC287),     // Generate campaigns and alerts only — institutional green
+    PAPER("Paper Mode", 0xFF00E676),       // Simulated fills against live feed — bright green
+    CAPPED_LIVE("Capped Live", 0xFFFFD600), // Tiny notional, operator supervision — amber
+    SCALED_LIVE("Scaled Live", 0xFFFF5252)  // Full production allocation — red
 }
 
 data class RiskEnvelope(

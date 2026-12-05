@@ -34,6 +34,9 @@ package com.aistudio.alphapulse.ui
  * Spec Ref: Phase 1 §7, Phase 2 §32/§72, C-22, C-33, C-57
  */
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -82,17 +85,26 @@ fun AlphaPulseTabBar(
     activeTab: ProactiveMsTab,
     onSelectTab: (ProactiveMsTab) -> Unit,
     modifier: Modifier = Modifier,
-    tag: String = "alpha_pulse_nav_bar"
+    tag: String = "alpha_pulse_nav_bar",
+    autoHide: Boolean = true,
+    visible: Boolean = true
 ) {
-    CompactNavBar(modifier = modifier, tag = tag) {
-        ProactiveMsWorkspaceState.TAB_ORDER.forEach { tab ->
-            NavItem(
-                selected = tab == activeTab,
-                label = tab.navLabel,
-                icon = tab.icon(),
-                tag = ProactiveWorkspaceTags.tab(tab),
-                onClick = { onSelectTab(tab) }
-            )
+    AnimatedVisibility(
+        visible = visible,
+        enter = expandVertically(),
+        exit = shrinkVertically(),
+        modifier = Modifier
+    ) {
+        CompactNavBar(modifier = modifier, tag = tag) {
+            ProactiveMsWorkspaceState.TAB_ORDER.forEach { tab ->
+                NavItem(
+                    selected = tab == activeTab,
+                    label = tab.navLabel,
+                    icon = tab.icon(),
+                    tag = ProactiveWorkspaceTags.tab(tab),
+                    onClick = { onSelectTab(tab) }
+                )
+            }
         }
     }
 }
@@ -110,7 +122,8 @@ fun AlphaPulseNavBar(
     activeTab: ProactiveMsTab,
     onSelectTab: (ProactiveMsTab) -> Unit,
     onUnlockVip: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    visible: Boolean = true
 ) {
     val action = TraderNavigation.action(installState)
 
@@ -137,7 +150,9 @@ fun AlphaPulseNavBar(
         activeTab = activeTab,
         onSelectTab = onSelectTab,
         modifier = modifier.testTag("app_bottom_nav"),
-        tag = "alpha_pulse_nav_bar"
+        tag = "alpha_pulse_nav_bar",
+        autoHide = true,
+        visible = visible
     )
 }
 

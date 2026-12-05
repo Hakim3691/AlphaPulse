@@ -260,78 +260,103 @@ fun AlphaPulseHeader(
             )
         }
 
-        if (vip != null) {
-            // Row 3 — execution mode and the published worst-case stop-out.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ModeSelectorPill(
-                    executionMode = vip.executionMode,
-                    onModeChange = vip.onModeChange
-                )
-                Text(
-                    text = "Stop-out ${vip.riskEnvelope.worstCaseStopOutR}R",
-                    style = MaterialThemeLabel,
-                    color = if (vip.riskEnvelope.worstCaseStopOutR > 1.2) CrimsonBear else CyanAccent,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            // Row 4 — venue health and session security.
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Ping: ${vip.venueHealth.binancePingMs}ms",
-                    color = if (vip.venueHealth.isLatencySpike) CrimsonBear else EmeraldBull,
-                    fontSize = 9.sp,
-                    fontFamily = FontFamily.Monospace
-                )
-                Text(
-                    text = "RAM: ${vip.venueHealth.availableRamMb}MB",
-                    color = if (vip.venueHealth.isRamConstrained) AmberWarning else SlateTextSecondary,
-                    fontSize = 9.sp,
-                    fontFamily = FontFamily.Monospace
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = if (vip.isSessionActive) "LIVE SESSION" else "NO SESSION",
-                        color = if (vip.isSessionActive) EmeraldBull else SlateTextMuted,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Icon(
-                        imageVector = if (vip.isSessionActive) Icons.Default.Lock else Icons.Default.Security,
-                        contentDescription = "API Session Security Status",
-                        tint = if (vip.isSessionActive) EmeraldBull else SlateTextMuted,
-                        modifier = Modifier.size(13.dp)
-                    )
-                }
-            }
-
-            // Row 5 — the two emergency controls, labelled so their function is legible at
-            // a glance. Unlabelled 28dp icon buttons were indistinguishable from decoration,
-            // and the kill switch had no visible state.
+        // Line 3 — mode selector + kill switch + orphan guard, always visible.
+        // When vip == null the mode pill shows Paper Mode and both guards render
+        // disabled-styled so line 3 never collapses (HTML contract).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ModeSelectorPill(
+                executionMode = vip?.executionMode ?: ExecutionMode.PAPER,
+                onModeChange = vip?.onModeChange ?: { }
+            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 KillSwitchButton(
-                    engaged = vip.riskEnvelope.isKillSwitchEngaged,
-                    onClick = vip.onToggleKillSwitch,
+                    engaged = vip?.riskEnvelope?.isKillSwitchEngaged == true,
+                    onClick = vip?.onToggleKillSwitch ?: { },
+                    enabled = vip != null,
                     modifier = Modifier.weight(1f)
                 )
                 OrphanWarningButton(
-                    onClick = vip.onOpenOrphanWarning,
+                    onClick = vip?.onOpenOrphanWarning ?: { },
+                    enabled = vip != null,
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+
+        // Line 4 — advisory ticker, single line, scrolling track.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(6.dp))
+                .background(BrandCard.copy(alpha = 0.5f))
+                .border(1.dp, BrandBorder.copy(alpha = 0.3f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Psychology,
+                contentDescription = "Advisory ticker",
+                tint = BrandAccent,
+                modifier = Modifier.size(13.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            vip?.let { vipState ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Stop-out ${vipState.riskEnvelope.worstCaseStopOutR}R",
+                        color = TextSecondary,
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "Ping: ${vipState.venueHealth.binancePingMs}ms",
+                        color = TextSecondary,
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = "RAM: ${vipState.venueHealth.availableRamMb}MB",
+                        color = TextSecondary,
+                        fontSize = 9.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    if (vipState.isSessionActive) {
+                        Text(
+                            text = "LIVE SESSION",
+                            color = TextSecondary,
+                            fontSize = 9.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            } ?: Text(
+                text = "Paper Mode · no live session — kill switch and orphan guard are on standby",
+                color = TextSecondary,
+                fontSize = 9.sp,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.testTag("advisory_ticker").weight(1f)
+            )
         }
     }
 }
@@ -430,15 +455,20 @@ private fun ModeSelectorPill(
 }
 
 @Composable
-private fun KillSwitchButton(engaged: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun KillSwitchButton(
+    engaged: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier
             .testTag("kill_switch_button")
             .height(30.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(if (engaged) CrimsonBear else Color(0xFF2A1519))
-            .border(1.dp, CrimsonBear, RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .background(if (engaged) CrimsonBear else if (enabled) Color(0xFF2A1519) else SlateTextMuted.copy(alpha = 0.3f))
+            .border(1.dp, if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -450,12 +480,12 @@ private fun KillSwitchButton(engaged: Boolean, onClick: () -> Unit, modifier: Mo
             } else {
                 "Emergency kill switch armed — tap to engage"
             },
-            tint = if (engaged) Color.White else CrimsonBear,
+            tint = if (engaged) Color.White else if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.5f),
             modifier = Modifier.size(14.dp)
         )
         Text(
             text = if (engaged) "KILL-SWITCH · ENGAGED" else "KILL-SWITCH · ARMED",
-            color = if (engaged) Color.White else CrimsonBear,
+            color = if (engaged) Color.White else if (enabled) CrimsonBear else SlateTextMuted.copy(alpha = 0.5f),
             fontSize = 7.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
@@ -465,15 +495,19 @@ private fun KillSwitchButton(engaged: Boolean, onClick: () -> Unit, modifier: Mo
 }
 
 @Composable
-private fun OrphanWarningButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun OrphanWarningButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier
             .testTag("orphan_warning_button")
             .height(30.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF2D2512))
-            .border(1.dp, AmberWarning, RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .background(if (enabled) Color(0xFF2D2512) else SlateTextMuted.copy(alpha = 0.3f))
+            .border(1.dp, if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -481,12 +515,12 @@ private fun OrphanWarningButton(onClick: () -> Unit, modifier: Modifier = Modifi
         Icon(
             imageVector = Icons.Default.Warning,
             contentDescription = "Orphaned order guard — open the intercept",
-            tint = AmberWarning,
+            tint = if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.5f),
             modifier = Modifier.size(14.dp)
         )
         Text(
             text = "ORPHAN ORDER GUARD",
-            color = AmberWarning,
+            color = if (enabled) AmberWarning else SlateTextMuted.copy(alpha = 0.5f),
             fontSize = 7.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
