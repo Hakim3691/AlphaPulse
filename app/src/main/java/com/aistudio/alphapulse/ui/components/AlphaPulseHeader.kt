@@ -310,6 +310,7 @@ fun AlphaPulseHeader(
             Spacer(modifier = Modifier.width(6.dp))
             vip?.let { vipState ->
                 Row(
+                    modifier = Modifier.testTag("advisory_ticker"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

@@ -145,8 +145,8 @@ class MainActivity : ComponentActivity() {
                         // before installation, where it is inert by design.
                         onTraderTab = {},
                         onSelectTab = { }
-                    ) {
-                        AlphaPulseScreen(viewModel = viewModel)
+                    ) { scrollState ->
+                        AlphaPulseScreen(viewModel = viewModel, scrollState = scrollState)
                     }
                 }
             }

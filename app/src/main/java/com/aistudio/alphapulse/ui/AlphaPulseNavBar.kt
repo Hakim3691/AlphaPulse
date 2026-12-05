@@ -86,7 +86,6 @@ fun AlphaPulseTabBar(
     onSelectTab: (ProactiveMsTab) -> Unit,
     modifier: Modifier = Modifier,
     tag: String = "alpha_pulse_nav_bar",
-    autoHide: Boolean = true,
     visible: Boolean = true
 ) {
     AnimatedVisibility(
@@ -151,7 +150,6 @@ fun AlphaPulseNavBar(
         onSelectTab = onSelectTab,
         modifier = modifier.testTag("app_bottom_nav"),
         tag = "alpha_pulse_nav_bar",
-        autoHide = true,
         visible = visible
     )
 }

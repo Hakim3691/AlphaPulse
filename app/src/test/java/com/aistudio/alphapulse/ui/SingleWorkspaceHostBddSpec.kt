@@ -34,7 +34,7 @@ class SingleWorkspaceHostBddSpec {
         )
         assertTrue(
             "The analysis screen stays in the same composition, with its own view model",
-            activity.contains("AlphaPulseScreen(viewModel = viewModel)") &&
+            activity.contains("AlphaPulseScreen(viewModel = viewModel,") &&
                 activity.contains("alphaPulseViewModel = viewModel")
         )
     }

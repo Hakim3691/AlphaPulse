@@ -78,7 +78,7 @@ class TraderTabInjectionBddSpec {
         assertTrue("The shared bar must render the VIP unlock", navBar.contains("VIP_TAB_TAG"))
         assertTrue(
             "The core surface must be a plain content slot",
-            shell.contains("coreContent()")
+            shell.contains("coreContent(scrollState)")
         )
     }
 

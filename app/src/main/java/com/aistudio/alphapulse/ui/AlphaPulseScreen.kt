@@ -42,7 +42,8 @@ import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 @Composable
 fun AlphaPulseScreen(
-    viewModel: AlphaPulseViewModel
+    viewModel: AlphaPulseViewModel,
+    scrollState: androidx.compose.foundation.ScrollState = rememberScrollState()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -80,7 +81,7 @@ fun AlphaPulseScreen(
                 evaluationContinuity = uiState.evaluationContinuity
             )
 
-            AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState)
+            AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState, scrollState = scrollState)
         }
 
         // Manual Refresh Confirmation Modal
@@ -114,7 +115,7 @@ fun AlphaPulseScreenContent(
     AlphaPulseMessages(viewModel, uiState.snackbarMessage, snackbarHostState)
 
     Box(modifier = Modifier.fillMaxSize().background(BrandDark)) {
-        AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState)
+        AlphaPulseAnalysis(viewModel = viewModel, uiState = uiState, scrollState = rememberScrollState())
 
         // The host's Scaffold has no snackbar host of its own, so the screen keeps
         // showing its messages instead of silently dropping them.
@@ -157,10 +158,9 @@ private fun AlphaPulseMessages(
 @Composable
 private fun AlphaPulseAnalysis(
     viewModel: AlphaPulseViewModel,
-    uiState: AlphaPulseUiState
+    uiState: AlphaPulseUiState,
+    scrollState: androidx.compose.foundation.ScrollState
 ) {
-    val scrollState = rememberScrollState()
-
     // Ask the vendored engine itself whether it can run the checkpoint the dock
     // mounted, so the screen can never claim a capability this build does not have.
     val needle3Status = remember(uiState.needle3WeightsPath) {

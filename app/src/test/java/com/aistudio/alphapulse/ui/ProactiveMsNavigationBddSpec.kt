@@ -151,7 +151,7 @@ class ProactiveMsNavigationBddSpec {
         )
         assertTrue(
             "The app root must mount the AlphaPulse screen with its own view model only",
-            activity.contains("AlphaPulseScreen(viewModel = viewModel)")
+            activity.contains("AlphaPulseScreen(viewModel = viewModel,")
         )
     }
 
