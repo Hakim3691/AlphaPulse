@@ -7,6 +7,30 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.19] — 2026-12-05
+
+v1.0.49 makes the bottom nav auto-hide actually work, restores the advisory ticker to the
+header contract, and removes the blank strip the shell reserved above the header.
+
+### Fixed
+
+- **The bottom nav hides while reading.** `AppShell` owned `navBarVisible` but no host ever
+  flipped it, so the bar was permanently pinned. The shell now watches the screen's real
+  `ScrollState` — threaded through `MainActivity` → `AlphaPulseScreen` → `AlphaPulseAnalysis`
+  — and hides on scroll-down, restoring on scroll-up. The single-slot unlock bar is wrapped
+  in the same `AnimatedVisibility` as the six-tab bar, so it hides before entitlement too.
+- **The advisory ticker is visible to its contract.** The VIP ticker row carried no
+  `advisory_ticker` tag (only the Paper-Mode fallback did), so `HeaderBddSpec` could not see
+  it. Both branches now carry the tag.
+- **No blank strip above the header and no double bottom padding.** The shell added
+  56dp/48dp on top of `innerPadding`. The header is drawn inside the content, so the 56dp
+  was empty space, and `innerPadding` already reserves the bar. The shell now relies on
+  `innerPadding` alone, which collapses when the animated bar hides.
+
+### Removed
+
+- The unused `autoHide` parameter on `AlphaPulseTabBar`; `visible` is the single control.
+
 ## [19.18] — 2026-12-05
 
 v1.0.48 restyles the app to an institutional green scheme, makes header line 3 always

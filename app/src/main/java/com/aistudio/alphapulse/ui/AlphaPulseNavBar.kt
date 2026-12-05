@@ -128,19 +128,27 @@ fun AlphaPulseNavBar(
 
     if (action != TraderTabAction.LAUNCH) {
         val entitled = TraderNavigation.isTraderTabVisible(installState)
-        CompactNavBar(modifier = modifier, tag = "app_bottom_nav") {
-            NavItem(
-                selected = false,
-                label = if (entitled) {
-                    TraderNavigation.label(installState, downloadProgress)
-                } else {
-                    "VIP Features"
-                },
-                icon = Icons.Default.Bolt,
-                tag = if (entitled) TraderNavigation.TRADER_TAB_TAG else TraderNavigation.VIP_TAB_TAG,
-                tone = if (entitled) BrandActiveNav else SlateTextMuted,
-                onClick = onUnlockVip
-            )
+        // The unlock bar obeys the same auto-hide as the six-tab bar: leaving it
+        // outside AnimatedVisibility made `visible` inert before entitlement.
+        AnimatedVisibility(
+            visible = visible,
+            enter = expandVertically(),
+            exit = shrinkVertically()
+        ) {
+            CompactNavBar(modifier = modifier, tag = "app_bottom_nav") {
+                NavItem(
+                    selected = false,
+                    label = if (entitled) {
+                        TraderNavigation.label(installState, downloadProgress)
+                    } else {
+                        "VIP Features"
+                    },
+                    icon = Icons.Default.Bolt,
+                    tag = if (entitled) TraderNavigation.TRADER_TAB_TAG else TraderNavigation.VIP_TAB_TAG,
+                    tone = if (entitled) BrandActiveNav else SlateTextMuted,
+                    onClick = onUnlockVip
+                )
+            }
         }
         return
     }
