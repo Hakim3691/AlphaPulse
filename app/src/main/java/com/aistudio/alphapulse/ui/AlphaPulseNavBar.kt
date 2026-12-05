@@ -71,8 +71,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alphapulse.contract.ModuleInstallState
+import com.aistudio.alphapulse.ui.theme.BrandActiveNav
 import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CyanAccent
 import com.aistudio.alphapulse.ui.theme.SlateTextMuted
 import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
 
@@ -126,7 +126,7 @@ fun AlphaPulseNavBar(
                 },
                 icon = Icons.Default.Bolt,
                 tag = if (entitled) TraderNavigation.TRADER_TAB_TAG else TraderNavigation.VIP_TAB_TAG,
-                tone = if (entitled) CyanAccent else SlateTextMuted,
+                tone = if (entitled) BrandActiveNav else SlateTextMuted,
                 onClick = onUnlockVip
             )
         }
@@ -180,7 +180,7 @@ private fun RowScope.NavItem(
     icon: ImageVector,
     tag: String,
     onClick: () -> Unit,
-    tone: Color = if (selected) CyanAccent else SlateTextMuted
+    tone: Color = if (selected) BrandActiveNav else SlateTextMuted
 ) {
     Column(
         modifier = Modifier

@@ -39,6 +39,7 @@ import com.aistudio.alphapulse.ui.CampaignLiveView
 import com.aistudio.alphapulse.ui.LiveOrderStatus
 import com.aistudio.alphapulse.ui.LiveOrderView
 import com.aistudio.alphapulse.ui.theme.AmberWarning
+import com.aistudio.alphapulse.ui.theme.BrandSurface
 import com.aistudio.alphapulse.ui.theme.CardBackground
 import com.aistudio.alphapulse.ui.theme.CardBorder
 import com.aistudio.alphapulse.ui.theme.CrimsonBear
@@ -71,12 +72,12 @@ fun CampaignCard(
     val statusColor = when (campaign.status) {
         CampaignState.STAGED -> CyanAccent
         CampaignState.ACTIVE -> EmeraldBull
-        CampaignState.PARTIALLY_FILLED -> Color(0xFF00E5FF)
+        CampaignState.PARTIALLY_FILLED -> AmberWarning
         CampaignState.REDUCED -> AmberWarning
         CampaignState.CANCELLED -> CrimsonBear
         CampaignState.COMPLETED -> EmeraldBull
         CampaignState.SUPPRESSED -> SlateTextMuted
-        CampaignState.PLANNED -> Color(0xFF90CAF9)
+        CampaignState.PLANNED -> AmberWarning
     }
 
     val dirColor = if (campaign.isLong) EmeraldBull else CrimsonBear
@@ -292,7 +293,7 @@ fun CampaignCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF0A1020), RoundedCornerShape(6.dp))
+                .background(BrandSurface, RoundedCornerShape(6.dp))
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -381,7 +382,7 @@ private fun LiveOrdersBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF0A1020), RoundedCornerShape(6.dp))
+            .background(BrandSurface, RoundedCornerShape(6.dp))
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .testTag("live_orders_${view.campaignId}"),
         verticalArrangement = Arrangement.spacedBy(4.dp)
