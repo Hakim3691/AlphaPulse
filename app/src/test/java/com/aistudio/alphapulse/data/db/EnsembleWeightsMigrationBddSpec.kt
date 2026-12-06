@@ -71,8 +71,8 @@ class EnsembleWeightsMigrationBddSpec {
         val raw = upgraded.openHelper.writableDatabase
 
         assertEquals(
-            "Room must record the upgraded version (13 adds the §74 grading columns)",
-            13,
+            "Room must record the upgraded version (14 adds the C-99 retention column)",
+            14,
             queryInt(raw, "PRAGMA user_version")
         )
         assertEquals(
