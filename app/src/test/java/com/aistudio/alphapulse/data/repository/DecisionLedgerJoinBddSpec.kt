@@ -20,6 +20,20 @@ import org.junit.Test
 class DecisionLedgerJoinBddSpec {
 
     @Test
+    fun `given an accepted threshold change when the ledger is joined then it is not listed as a trade decision`() {
+        val rows = DecisionLedgerJoin.settle(
+            records = listOf(
+                verdict(state = "CONFIG_UPDATE", at = 10_000L, horizon = "5m"),
+                verdict(state = "LONG", at = 10_000L, horizon = "5m")
+            ),
+            predictions = emptyList()
+        )
+
+        assertEquals("a config row is audited, not shown as a call", 1, rows.size)
+        assertEquals("LONG", rows.single().record.state)
+    }
+
+    @Test
     fun `given a long verdict and a settled forecast that rose when graded then it is a hit`() {
         val rows = DecisionLedgerJoin.settle(
             records = listOf(verdict(state = "LONG", at = 10_000L, horizon = "5m")),

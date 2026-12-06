@@ -84,6 +84,7 @@ fun TopWorkspaceCards(
                 screenedCoins = screenedCoins,
                 selectedSymbol = selectedSymbol,
                 under10Only = under10Only,
+                liveSpotPrice = spotPrice,
                 onSelectCoin = onSelectCoin,
                 onToggleUnder10 = onToggleUnder10,
                 onExportUniverseClick = onExportUniverseClick
@@ -133,11 +134,16 @@ fun ScreenedUniverseCard(
     screenedCoins: List<ScreenedCoin>,
     selectedSymbol: String,
     under10Only: Boolean,
+    /** C-99: used when the selected row has no usable price of its own. */
+    liveSpotPrice: Double = 0.0,
     onSelectCoin: (String) -> Unit,
     onToggleUnder10: (Boolean) -> Unit,
     onExportUniverseClick: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
+    // The cap only narrows the chooser; the selected coin is always offered so the
+    // filter can never make the coin the operator is inspecting inaccessible.
+    val visibleCoins = UniverseSelectionLabel.dropdown(screenedCoins, selectedSymbol, under10Only)
 
     Box(
         modifier = modifier
@@ -239,15 +245,11 @@ fun ScreenedUniverseCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val displayLabel = if (selectedSymbol.isNotBlank()) {
-                        val c = screenedCoins.find { it.symbol == selectedSymbol }
-                        val p = c?.lastPrice ?: 0.0
-                        "${selectedSymbol.replace("USDT", "")} (${formatPrice(p)})"
-                    } else if (screenedCoins.isEmpty()) {
-                        "Scanning Universe..."
-                    } else {
-                        "Select Coin..."
-                    }
+                    val displayLabel = UniverseSelectionLabel.of(
+                        selectedSymbol = selectedSymbol,
+                        coins = screenedCoins,
+                        liveSpotPrice = liveSpotPrice
+                    )
 
                     Text(
                         text = displayLabel,
@@ -270,7 +272,7 @@ fun ScreenedUniverseCard(
                         .background(BrandSurface)
                         .border(1.dp, BrandBorder)
                 ) {
-                    screenedCoins.forEachIndexed { idx, coin ->
+                    visibleCoins.forEachIndexed { idx, coin ->
                         DropdownMenuItem(
                             text = {
                                 Text(
@@ -559,3 +561,39 @@ private fun EnsembleWeightChip(
 }
 
 fun formatPrice(value: Double): String = Formatters.formatPrice5Dec(value)
+
+/**
+ * C-99/C-62 — what the universe selector says, and which rows it offers.
+ *
+ * The trigger used to print `$0.00000` whenever the selected coin's cached row had no
+ * price (a row admitted by persistence, a stale cache, or a coin the price cap hid) — a
+ * real-looking number the app had invented. It now falls back to the live spot and, when
+ * neither is known, prints the symbol alone. The chooser narrows under the cap but always
+ * keeps the selected coin, so the filter cannot make the inspected coin unreachable.
+ */
+object UniverseSelectionLabel {
+
+    const val SCANNING = "Scanning Universe..."
+    const val SELECT = "Select Coin..."
+
+    fun of(selectedSymbol: String, coins: List<ScreenedCoin>, liveSpotPrice: Double): String {
+        if (selectedSymbol.isBlank()) {
+            return if (coins.isEmpty()) SCANNING else SELECT
+        }
+        val symbol = selectedSymbol.replace("USDT", "")
+        val rowPrice = coins.firstOrNull { it.symbol == selectedSymbol }?.lastPrice ?: 0.0
+        val price = if (rowPrice > 0.0) rowPrice else liveSpotPrice
+        return if (price > 0.0) "$symbol (${formatPrice(price)})" else symbol
+    }
+
+    fun dropdown(
+        coins: List<ScreenedCoin>,
+        selectedSymbol: String,
+        under10Only: Boolean
+    ): List<ScreenedCoin> {
+        if (!under10Only) return coins
+        val under = coins.filter { it.lastPrice <= 10.0 }
+        return if (under.any { it.symbol == selectedSymbol }) under
+        else coins.filter { it.symbol == selectedSymbol } + under
+    }
+}

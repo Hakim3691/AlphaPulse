@@ -42,7 +42,12 @@ object DecisionLedgerJoin {
     fun settle(
         records: List<DecisionRecordEntity>,
         predictions: List<PredictionEntity>
-    ): List<DecisionLedgerRow> = records.map { record ->
+    ): List<DecisionLedgerRow> = records
+        // C-60: a threshold change is written as one CONFIG_UPDATE row so the gate's
+        // movement is auditable, but it is not a verdict and must not appear in the
+        // trade-decisions ledger the operator reads as calls.
+        .filterNot { it.state == ThresholdAudit.STATE }
+        .map { record ->
         val covering = predictions
             .filter { it.symbol == record.symbol && it.horizonId == record.referenceHorizon }
             .filter {

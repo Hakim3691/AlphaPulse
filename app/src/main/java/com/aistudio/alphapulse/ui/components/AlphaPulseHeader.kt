@@ -133,8 +133,6 @@ fun AlphaPulseHeader(
     htfProgress: String? = null,
     /** C-92: the evaluation heartbeat's last interruption, when it had one. */
     evaluationContinuity: String? = null,
-    /** C-63: the venue advisories in force, printed on the line-4 ticker. */
-    advisories: List<String> = emptyList(),
     /** Pins the chrome while the execution-mode menu is open. */
     onMenuOpenChange: (Boolean) -> Unit = {},
     vip: VipHeaderState? = null
@@ -347,8 +345,10 @@ fun AlphaPulseHeader(
                 }
             }
 
-            // Line 4 — the advisory ticker: one scrolling track with edge fades.
-            AdvisoryTicker(vip = vip, advisories = advisories)
+            // Line 4 — the status ticker: one scrolling track with edge fades. Venue
+            // advisories are printed once, on the workspace's mode banner (C-63), not
+            // duplicated here where the list clipped under the floating card.
+            StatusTicker(vip = vip)
         }
     }
 }
@@ -362,7 +362,7 @@ fun AlphaPulseHeader(
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun AdvisoryTicker(vip: VipHeaderState?, advisories: List<String>) {
+private fun StatusTicker(vip: VipHeaderState?) {
     val motion = LocalChromeMotionEnabled.current
     val track = if (motion) {
         Modifier.basicMarquee(initialDelayMillis = 1_200, repeatDelayMillis = 1_600)
@@ -397,17 +397,6 @@ private fun AdvisoryTicker(vip: VipHeaderState?, advisories: List<String>) {
                 TickerText("Ping: ${vip.venueHealth.binancePingMs}ms")
                 TickerText("RAM: ${vip.venueHealth.availableRamMb}MB")
                 if (vip.isSessionActive) TickerText("LIVE SESSION")
-                advisories.forEach { advisory ->
-                    Text(
-                        text = "ADVISORY · $advisory",
-                        color = AmberWarning,
-                        fontSize = 9.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                }
             }
         } else {
             Text(
@@ -457,6 +446,9 @@ private val MaterialThemeLabel = androidx.compose.ui.text.TextStyle(
 /** The §4 honesty chip: where the universe came from, with its proven count (C-78). */
 @Composable
 private fun DataSourceChip(status: UniverseStatus) {
+    // C-78: the empty state has nothing to report. Rendering "NO UNIVERSE" beside a
+    // coin the operator is inspecting read as a contradiction, so the chip is hidden.
+    if (status.provenance == UniverseProvenance.EMPTY) return
     val tone = when (status.provenance) {
         UniverseProvenance.LIVE -> EmeraldBull
         UniverseProvenance.PARTIAL -> CyanAccent

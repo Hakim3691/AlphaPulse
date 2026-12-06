@@ -76,6 +76,16 @@ class ScreenedUniverseCacheBddSpec {
     }
 
     @Test
+    fun `given the production 13 to 14 migration when read then it admits the first-admission column`() {
+        assertEquals(13, AppDatabase.MIGRATION_13_14.startVersion)
+        assertEquals(14, AppDatabase.MIGRATION_13_14.endVersion)
+        assertTrue(
+            "C-99 keeps a coin for ten days from its first admission, so the row records it",
+            ScreenedCoinEntity::class.java.declaredFields.any { it.name == "firstAdmittedAtMillis" }
+        )
+    }
+
+    @Test
     fun `given the state entity when reflected then it declares exactly the columns the migration creates`() {
         val fields = ScreenedUniverseStateEntity::class.java.declaredFields
             .filterNot { it.isSynthetic || it.name.startsWith("$") }
@@ -100,7 +110,7 @@ class ScreenedUniverseCacheBddSpec {
 
         assertEquals(
             "Room must record the upgraded version",
-            13,
+            14,
             queryInt(raw, "PRAGMA user_version")
         )
         assertEquals(
@@ -400,6 +410,31 @@ class ScreenedUniverseCacheBddSpec {
         rank = rank
     )
 
+    /** The columns a version-10 `screened_coins` row had, in declaration order. */
+    private val V10_COIN_COLUMNS = listOf(
+        "symbol", "lastPrice", "highPrice", "lowPrice", "openPrice", "volume",
+        "realTakerBuyRatio", "displacement", "exactOI", "volToOiRatio",
+        "priceChangePercent", "calmarRatio", "sharpeRatio", "annualizedVol",
+        "maxDrawdown", "daysPassedAll", "passedTodayAll", "passed10DRule",
+        "filter1Passed", "filter1Val", "filter2Passed", "filter2Val",
+        "filter3Passed", "filter3Val", "filter4Passed", "filter4Val", "rank"
+    )
+
+    private val V10_COIN_DDL = "CREATE TABLE IF NOT EXISTS `screened_coins` (" +
+        "`symbol` TEXT NOT NULL, `lastPrice` REAL NOT NULL, `highPrice` REAL NOT NULL, " +
+        "`lowPrice` REAL NOT NULL, `openPrice` REAL NOT NULL, `volume` REAL NOT NULL, " +
+        "`realTakerBuyRatio` REAL NOT NULL, `displacement` REAL NOT NULL, " +
+        "`exactOI` REAL NOT NULL, `volToOiRatio` REAL NOT NULL, " +
+        "`priceChangePercent` REAL NOT NULL, `calmarRatio` REAL NOT NULL, " +
+        "`sharpeRatio` REAL NOT NULL, `annualizedVol` REAL NOT NULL, " +
+        "`maxDrawdown` REAL NOT NULL, `daysPassedAll` INTEGER NOT NULL, " +
+        "`passedTodayAll` INTEGER NOT NULL, `passed10DRule` INTEGER NOT NULL, " +
+        "`filter1Passed` INTEGER NOT NULL, `filter1Val` TEXT NOT NULL, " +
+        "`filter2Passed` INTEGER NOT NULL, `filter2Val` TEXT NOT NULL, " +
+        "`filter3Passed` INTEGER NOT NULL, `filter3Val` TEXT NOT NULL, " +
+        "`filter4Passed` INTEGER NOT NULL, `filter4Val` TEXT NOT NULL, " +
+        "`rank` INTEGER NOT NULL, PRIMARY KEY(`symbol`))"
+
     /** A version-10 file: the current schema minus the table 11 adds. */
     private suspend fun writeVersion10Database() {
         val current = openAtCurrentVersion()
@@ -413,6 +448,16 @@ class ScreenedUniverseCacheBddSpec {
         // dropping it the fixture would start at 10 with the table already present and
         // the 11 -> 12 create or the 12 -> 13 ALTER would collide with it.
         raw.execSQL("DROP TABLE IF EXISTS `${StrategySignalSchema.TABLE}`")
+        // C-99: the fixture is created at the current schema, so the table is rebuilt
+        // without the retention column to reproduce a genuine version-10 file. (DROP
+        // COLUMN is not available in this SQLite build.)
+        raw.execSQL("ALTER TABLE `screened_coins` RENAME TO `screened_coins_v14`")
+        raw.execSQL(V10_COIN_DDL)
+        raw.execSQL(
+            "INSERT INTO `screened_coins` (${V10_COIN_COLUMNS.joinToString(", ")}) " +
+                "SELECT ${V10_COIN_COLUMNS.joinToString(", ")} FROM `screened_coins_v14`"
+        )
+        raw.execSQL("DROP TABLE `screened_coins_v14`")
         raw.execSQL("PRAGMA user_version = 10")
 
         assertEquals(10, queryInt(raw, "PRAGMA user_version"))
@@ -431,7 +476,8 @@ class ScreenedUniverseCacheBddSpec {
             .addMigrations(
                 AppDatabase.MIGRATION_10_11,
                 AppDatabase.MIGRATION_11_12,
-                AppDatabase.MIGRATION_12_13
+                AppDatabase.MIGRATION_12_13,
+                AppDatabase.MIGRATION_13_14
             )
             .build()
 

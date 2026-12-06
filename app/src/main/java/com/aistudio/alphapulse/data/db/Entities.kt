@@ -70,7 +70,13 @@ data class ScreenedCoinEntity(
     val filter3Val: String,
     val filter4Passed: Boolean,
     val filter4Val: String,
-    val rank: Int
+    val rank: Int,
+    /**
+     * C-99: when this coin was first admitted by a screen (0 for rows written before
+     * the retention rule). A coin keeps its place for ten days from this instant even
+     * if a later screen rejects it.
+     */
+    val firstAdmittedAtMillis: Long = 0L
 )
 
 @Entity(tableName = "trade_buffer")

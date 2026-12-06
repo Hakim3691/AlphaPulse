@@ -246,8 +246,6 @@ fun ProactiveWorkspaceScreen(
                     mtfProgress = headerChrome.mtfProgress,
                     htfProgress = headerChrome.htfProgress,
                     evaluationContinuity = headerChrome.evaluationContinuity,
-                    advisories = VenueHealthVerdict
-                        .assess(state.venueHealth, state.executionMode).advisories,
                     onMenuOpenChange = { chrome.pin(it) },
                     vip = VipHeaderState(
                         executionMode = state.executionMode,

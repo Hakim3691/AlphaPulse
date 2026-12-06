@@ -52,7 +52,7 @@ class HeaderBddSpec {
     )
 
     /** Motion off: the perpetual ticker must not keep the compose clock busy. */
-    private fun render(vip: VipHeaderState?, advisories: List<String> = emptyList()) {
+    private fun render(vip: VipHeaderState?) {
         compose.setContent {
             CompositionLocalProvider(LocalChromeMotionEnabled provides false) {
                 AlphaPulseHeader(
@@ -63,7 +63,6 @@ class HeaderBddSpec {
                     pipelineRunning = false,
                     pipelineSecondsRemaining = 0,
                     onRefreshClick = {},
-                    advisories = advisories,
                     vip = vip
                 )
             }
@@ -118,20 +117,14 @@ class HeaderBddSpec {
     }
 
     @Test
-    fun `given venue advisories when the header renders then the ticker prints each one`() {
-        render(
-            vip = defaultVip,
-            advisories = listOf(
-                "Binance latency spike (168ms) — planning continues, live routing would hold.",
-                "Optional CoinGlass feed is slow or unreachable (9999ms) — heatmap precondition may be unmet; staging is unaffected."
-            )
-        )
+    fun `given the ticker when rendered then it carries the status strip and no advisory copy`() {
+        render(vip = defaultVip)
 
-        compose.onNodeWithText(
-            "ADVISORY · Binance latency spike (168ms) — planning continues, live routing would hold."
-        ).assertExists()
+        compose.onNodeWithTag("advisory_ticker", useUnmergedTree = true).assertExists()
+        // C-63: advisories are printed once, by the workspace mode banner. The header used
+        // to repeat them and the second copy clipped under the floating card.
         compose.onNodeWithText(
             "ADVISORY · Optional CoinGlass feed is slow or unreachable (9999ms) — heatmap precondition may be unmet; staging is unaffected."
-        ).assertExists()
+        ).assertDoesNotExist()
     }
 }

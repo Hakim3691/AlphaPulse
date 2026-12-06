@@ -36,7 +36,9 @@ data class ScreenedCoin(
     val filter1: FilterBadgeData,
     val filter2: FilterBadgeData,
     val filter3: FilterBadgeData,
-    val filter4: FilterBadgeData
+    val filter4: FilterBadgeData,
+    /** C-99: first admission instant; 0 when unknown (a pre-retention cache row). */
+    val firstAdmittedAtMillis: Long = 0L
 )
 
 data class HorizonConfig(

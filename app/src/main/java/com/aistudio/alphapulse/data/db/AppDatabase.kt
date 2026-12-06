@@ -26,7 +26,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PatternLedgerEntity::class, PatternSgdWeightsEntity::class,
         TradeIdeaEntity::class, ScreenedUniverseStateEntity::class,
         StrategySignalLedgerEntity::class],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -187,6 +187,20 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
+         * C-99: the universe remembers when each coin was first admitted, so a later
+         * screen cannot drop it inside its ten-day hold. Additive with a zero default:
+         * a cache written before this rule reads as "unknown" and is not retained by it.
+         */
+        internal val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `screened_coins` ADD COLUMN `firstAdmittedAtMillis` " +
+                        "INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
+        /**
          * A fresh install creates the catalogue table empty, so the published rows
          * are inserted here. Both paths share [CatalogueSchema.seedStatements], so a
          * fresh install and an upgrade can never hold different catalogues.
@@ -206,7 +220,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ).addMigrations(
                     MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
                     MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
-                    MIGRATION_12_13
+                    MIGRATION_12_13, MIGRATION_13_14
                 )
                     .addCallback(CATALOGUE_SEED)
                     .fallbackToDestructiveMigration().build()

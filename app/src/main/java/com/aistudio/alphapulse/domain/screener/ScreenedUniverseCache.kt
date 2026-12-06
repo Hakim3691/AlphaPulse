@@ -47,6 +47,50 @@ data class ScreenedUniverseSnapshot(
     }
 }
 
+/**
+ * C-99 — a coin admitted today cannot be filtered out today.
+ *
+ * The §65 gate is a *today* verdict, and a snapshot swap used to act on it
+ * immediately: a coin admitted in the morning could be gone by the afternoon because a
+ * single pair-level leg failed on one run. The operator is told the screen holds a coin
+ * for at least ten days from its first admission, so the cache carries it for that long
+ * even when the run rejects it. Retention is membership only: the board still needs the
+ * coin's own proven price evidence (C-55) before anything can stage.
+ */
+object ScreenedUniverseRetention {
+
+    /** The published hold, in days. */
+    const val RETAIN_DAYS = 10
+
+    /** The same hold in milliseconds. */
+    const val RETAIN_MILLIS = RETAIN_DAYS * 24L * 60L * 60L * 1000L
+
+    /**
+     * The admission instant to persist for [symbol]: its first admission, or [nowMs]
+     * when this is the first time the coin is admitted.
+     */
+    fun admittedAt(previous: List<ScreenedCoin>, symbol: String, nowMs: Long): Long =
+        previous.firstOrNull { it.symbol == symbol && it.firstAdmittedAtMillis > 0L }
+            ?.firstAdmittedAtMillis ?: nowMs
+
+    /**
+     * The previously admitted coins [admitted] does not contain that are still inside
+     * their ten-day hold, in their previous order.
+     */
+    fun carried(
+        previous: List<ScreenedCoin>,
+        admitted: List<ScreenedCoin>,
+        nowMs: Long
+    ): List<ScreenedCoin> {
+        val admittedSymbols = admitted.mapTo(HashSet()) { it.symbol }
+        return previous.filter { coin ->
+            coin.symbol !in admittedSymbols &&
+                coin.firstAdmittedAtMillis > 0L &&
+                nowMs - coin.firstAdmittedAtMillis < RETAIN_MILLIS
+        }
+    }
+}
+
 /** What a refresh did to the cache. */
 enum class UniverseRefreshOutcome {
     /** The run produced a usable universe and replaced the cache. */

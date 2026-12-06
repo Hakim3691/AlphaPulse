@@ -48,6 +48,7 @@ import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRefresh
 import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRevalidation
 import com.aistudio.alphapulse.domain.screener.ScreenedUniverseSnapshot
 import com.aistudio.alphapulse.domain.screener.UniverseFunnel
+import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRetention
 import com.aistudio.alphapulse.domain.screener.UniverseRefreshOutcome
 import com.aistudio.alphapulse.domain.quant.PredictionStateMachine
 import com.aistudio.alphapulse.domain.quant.TapeMetrics
@@ -457,7 +458,8 @@ class AlphaPulseRepository(
         filter1 = FilterBadgeData(filter1Passed, filter1Val),
         filter2 = FilterBadgeData(filter2Passed, filter2Val),
         filter3 = FilterBadgeData(filter3Passed, filter3Val),
-        filter4 = FilterBadgeData(filter4Passed, filter4Val)
+        filter4 = FilterBadgeData(filter4Passed, filter4Val),
+        firstAdmittedAtMillis = firstAdmittedAtMillis
     )
 
     /**
@@ -755,7 +757,11 @@ class AlphaPulseRepository(
 
         onProgressUpdate("Institutional Screening Completed", "Universe ready with ${finalRankedCoins.size} verified assets", 1.0f)
 
-        // Cache in Room
+        // Cache in Room. C-99: the first-admission instant is carried forward from the
+        // previous cache, so re-admitting a coin never restarts its ten-day hold.
+        val nowMs = System.currentTimeMillis()
+        val previous = loadCachedScreenedUniverse()
+        val previousCoins = previous?.coins.orEmpty()
         val entities = finalRankedCoins.mapIndexed { rank, c ->
             ScreenedCoinEntity(
                 symbol = c.symbol,
@@ -784,21 +790,31 @@ class AlphaPulseRepository(
                 filter3Val = c.filter3.valueStr,
                 filter4Passed = c.filter4.passed,
                 filter4Val = c.filter4.valueStr,
-                rank = rank + 1
+                rank = rank + 1,
+                firstAdmittedAtMillis = ScreenedUniverseRetention.admittedAt(
+                    previousCoins, c.symbol, nowMs
+                )
             )
         }
         // C-37: the run describes itself, so a failed refresh can be recognised as one.
         val run = ScreenedUniverseSnapshot(
             coins = finalRankedCoins,
-            fetchedAtMillis = System.currentTimeMillis(),
+            fetchedAtMillis = nowMs,
             screenedPairs = activePairs.size,
             admittedPairs = finalRankedCoins.size
         )
-        val previous = loadCachedScreenedUniverse()
         val refresh = ScreenedUniverseRevalidation.decide(previous, run)
             .copy(funnel = funnel)
 
+        var carriedCoins: List<ScreenedCoin> = emptyList()
         if (refresh.outcome == UniverseRefreshOutcome.REFRESHED) {
+            // C-99: a coin inside its ten-day hold keeps its row even when this run
+            // rejected it, so one failed pair-level leg cannot delete a coin the
+            // operator saw minutes earlier.
+            carriedCoins = ScreenedUniverseRetention.carried(previousCoins, finalRankedCoins, nowMs)
+            val carriedEntities = database.screenedCoinDao().getAllScreenedCoins()
+                .filter { entity -> carriedCoins.any { it.symbol == entity.symbol } }
+                .mapIndexed { index, entity -> entity.copy(rank = entities.size + index + 1) }
             val state = ScreenedUniverseStateEntity(
                 fetchedAtMillis = run.fetchedAtMillis,
                 screenedPairs = run.screenedPairs,
@@ -807,7 +823,7 @@ class AlphaPulseRepository(
             // One transaction: the coin rows and the state that describes them can never
             // disagree about which run they belong to.
             database.withTransaction {
-                database.screenedCoinDao().replaceAll(entities)
+                database.screenedCoinDao().replaceAll(entities + carriedEntities)
                 database.screenedUniverseStateDao().upsert(state)
             }
         } else {
@@ -818,7 +834,13 @@ class AlphaPulseRepository(
             )
         }
 
-        refresh
+        if (carriedCoins.isEmpty()) {
+            refresh
+        } else {
+            // The served universe is the run's coins plus the ones held over, so the
+            // dropdown and the workspace show the same list the cache now holds.
+            refresh.copy(snapshot = run.copy(coins = finalRankedCoins + carriedCoins))
+        }
     }
 
     /**

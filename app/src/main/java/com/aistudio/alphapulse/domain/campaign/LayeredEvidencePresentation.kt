@@ -65,7 +65,10 @@ object LayeredEvidencePresentation {
         proven: List<String>
     ): String = when (layer) {
         EvidenceLayer.PRICE -> when {
-            verdict == null || verdict.price.isEmpty() -> "no price horizon has settled"
+            // The floor lowers the bar for a settled sample; it cannot create one, so the
+            // readout says which half is missing instead of implying the floor is the block.
+            verdict == null || verdict.price.isEmpty() ->
+                "no price horizon has settled · the floor applies only to a settled sample"
             proven.isNotEmpty() -> "proven: ${proven.joinToString(", ")}"
             else -> verdict.price.joinToString(" · ") { it.describe() }
         }

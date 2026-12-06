@@ -227,12 +227,13 @@ private fun AlphaPulseAnalysis(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val filteredCoins = viewModel.getFilteredCoins()
             val selectedCoin = uiState.screenedCoins.find { it.symbol == uiState.selectedSymbol }
 
             // Top Workspace: Asset Selector, Live Spot, ML Ensemble Weights (Always Visible)
             TopWorkspaceCards(
-                screenedCoins = filteredCoins,
+                // C-99/C-62: the card filters for display and always keeps the selected
+                // coin, so the chip and the selector cannot disagree about the universe.
+                screenedCoins = uiState.screenedCoins,
                 selectedSymbol = uiState.selectedSymbol,
                 under10Only = uiState.under10Only,
                 onSelectCoin = { viewModel.selectCoin(it) },

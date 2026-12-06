@@ -7,6 +7,37 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.21] — 2026-12-06
+
+v1.0.51 answers the five issues reported from the screenshots: a coin could vanish from the
+screened universe the day it appeared, the selector printed a fabricated `$0.00000`, the
+header repeated advisories and claimed `NO UNIVERSE` beside a coin, the evidence card did
+not explain why a lowered floor still blocked, and threshold changes filled the trade
+decisions ledger.
+
+### Fixed
+
+- **A coin admitted today stays for ten days (C-99).** The screened universe carries every
+  coin admitted within its ten-day hold even when a later run's gate rejects it, so one
+  failing pair-level leg cannot delete a coin the operator saw minutes earlier. The first
+  admission is persisted per coin (schema 14, additive 13 → 14 migration) and a
+  re-admission preserves it; retention is membership only, and trading still requires the
+  coin's own proven price evidence.
+- **The universe selector never invents a price.** A selected row with no price quotes the
+  live spot, or the symbol alone when neither is known, instead of `$0.00000`; the
+  `≤ $10 Only` cap narrows the chooser but always keeps the selected coin.
+- **The header stops saying `NO UNIVERSE` beside a coin.** The data-source chip renders
+  only SEED / PARTIAL / LIVE provenance and is hidden for the empty state.
+- **One advisory surface.** Venue advisories are printed once, on the workspace mode
+  banner; the header's line-4 ticker keeps the stop-out / ping / RAM / session strip, which
+  also removes the copy that clipped under the floating card.
+- **The evidence card says what the floor cannot do.** PRICE with no settled horizon now
+  reads `no price horizon has settled · the floor applies only to a settled sample`, so a
+  lowered floor is not implied to be the only blocker.
+- **Threshold changes leave the trade decisions ledger.** `CONFIG_UPDATE` rows are still
+  written for audit, but the ledger lists verdicts only, because a threshold change is not
+  a call about price.
+
 ## [19.20] — 2026-12-05
 
 v1.0.50 rebuilds the app chrome against the reference design: a floating four-line header
