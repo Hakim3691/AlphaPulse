@@ -193,10 +193,22 @@ abstract class AppDatabase : RoomDatabase() {
          */
         internal val MIGRATION_13_14 = object : Migration(13, 14) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE `screened_coins` ADD COLUMN `firstAdmittedAtMillis` " +
-                        "INTEGER NOT NULL DEFAULT 0"
-                )
+                // Idempotent: a table that already carries the column (a partially
+                // migrated device, or a fixture built at the current schema and then
+                // stepped back) must upgrade rather than fail with "duplicate column".
+                var present = false
+                db.query("PRAGMA table_info(`screened_coins`)").use { cursor ->
+                    val name = cursor.getColumnIndexOrThrow("name")
+                    while (cursor.moveToNext()) {
+                        if (cursor.getString(name) == "firstAdmittedAtMillis") present = true
+                    }
+                }
+                if (!present) {
+                    db.execSQL(
+                        "ALTER TABLE `screened_coins` ADD COLUMN `firstAdmittedAtMillis` " +
+                            "INTEGER NOT NULL DEFAULT 0"
+                    )
+                }
             }
         }
 
