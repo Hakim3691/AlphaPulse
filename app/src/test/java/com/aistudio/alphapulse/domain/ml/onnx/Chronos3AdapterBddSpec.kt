@@ -15,7 +15,7 @@ import kotlin.math.sqrt
  *
  * The earlier Chronos-3 contract (normalize with loc/scale yourself, send a
  * mask, unscale the reply) is gone: Chronos-3 normalizes inside the exported
- * graph, so the adapter forwards the raw window as `context` [1,1,512] and reads
+ * graph, so the adapter forwards the raw window as `context` [1,512] and reads
  * price-space `quantiles` [1,9,64] back.
  */
 class Chronos3AdapterBddSpec {

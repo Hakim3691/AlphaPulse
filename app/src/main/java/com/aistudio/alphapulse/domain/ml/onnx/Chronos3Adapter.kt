@@ -6,7 +6,7 @@ import com.aistudio.alphapulse.data.model.ModelArtifacts
  * Tensor contract for the Chronos-3 Mini graph that
  * `tools/export/export_chronos3_onnx.py` publishes.
  *
- * `context` [1,1,512] is the raw close window and `quantiles` [1,9,64] comes
+ * `context` [1,512] is the raw close window and `quantiles` [1,9,64] comes
  * back in price space: Chronos-3 normalizes inside the graph (an arcsinh
  * instance norm, inverted before the head), so — unlike the retired Chronos-Bolt
  * graph — there is no caller-side loc/scale and no mask input. The nine channels

@@ -100,9 +100,9 @@ class OnnxTsfmForecaster(
     ): TsfmForecast {
         require(closes.isNotEmpty()) { "Chronos needs observed history" }
         val prepared = Chronos3Adapter.prepare(closes)
-        // Chronos-3 takes the raw window as `context` [1,1,512] and returns
-        // price-space `quantiles` [1,9,64]; normalization happens inside the graph.
-        val shape = longArrayOf(1L, 1L, Chronos3Adapter.CONTEXT_LENGTH.toLong())
+        // Chronos-3 takes the raw window as `(batch, context_length)` = [1,512] and
+        // returns price-space `quantiles` [1,9,64]; normalization is inside the graph.
+        val shape = longArrayOf(1L, Chronos3Adapter.CONTEXT_LENGTH.toLong())
 
         OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.context), shape).use { context ->
             session.run(mapOf(Chronos3Adapter.INPUT_NAME to context)).use { result ->
