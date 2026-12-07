@@ -74,8 +74,8 @@ object HardwareGatekeeper {
      * alongside the other two, exactly as the notes require.
      */
     val MID_TIER_MODELS: Set<String> = setOf(
-        "chronos",   // Chronos-Bolt Tiny (TSFM dock)
-        "timesfm",   // TimesFM 2.5 200M (TSFM dock)
+        "chronos",   // Chronos-3 Tiny (TSFM dock)
+        "timesfm",   // TimesFM 3.0 (TSFM dock)
         "needle3"    // Cactus Needle 3 (on-device edge / orchestration)
     )
 

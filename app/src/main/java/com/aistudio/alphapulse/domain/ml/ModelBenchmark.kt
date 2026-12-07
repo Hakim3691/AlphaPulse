@@ -4,7 +4,7 @@ package com.aistudio.alphapulse.domain.ml
  * ModelBenchmark - chooses which forecasting model earns a place on the device.
  *
  * §48 asks for model selection to be measured rather than assumed. The mounted
- * models (Kronos, Chronos-Bolt, TimesFM) do the same job at very different speeds,
+ * models (Kronos, Chronos-3, TimesFM) do the same job at very different speeds,
  * so the question "which one should this phone run?" needs an answer built from
  * observed calls: how fast is it really, how often does it fail, and does it stay
  * fast when it is slow (the p95, not the average).

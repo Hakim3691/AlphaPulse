@@ -242,7 +242,7 @@ def check_finalized_contracts() -> None:
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
 
-    ids = re.findall(r"^\|\s*(C-\d{2})\s*\|", text, re.MULTILINE)
+    ids = re.findall(r"^\|\s*(C-\d{2,3})\s*\|", text, re.MULTILINE)
     if len(ids) < 10:
         fail(
             f"FINALIZED_CONTRACTS.md lists only {len(ids)} contracts; a finalized decision "

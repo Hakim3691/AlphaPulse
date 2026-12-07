@@ -61,7 +61,7 @@ fun HeaderModelActions(
             state = modelStates[ModelArtifacts.CHRONOS.modelId]
                 ?: ModelDownloadState(ModelArtifacts.CHRONOS.modelId),
             icon = Icons.Rounded.Bolt,
-            label = "Chronos-Bolt",
+            label = "Chronos-3",
             tag = "chronos",
             onDownload = { onDownloadModel(ModelArtifacts.CHRONOS.modelId) }
         )
@@ -69,7 +69,7 @@ fun HeaderModelActions(
             state = modelStates[ModelArtifacts.TIMESFM.modelId]
                 ?: ModelDownloadState(ModelArtifacts.TIMESFM.modelId),
             icon = Icons.Rounded.Psychology,
-            label = "TimesFM-2.5",
+            label = "TimesFM-3.0",
             tag = "timesfm",
             onDownload = { onDownloadModel(ModelArtifacts.TIMESFM.modelId) }
         )

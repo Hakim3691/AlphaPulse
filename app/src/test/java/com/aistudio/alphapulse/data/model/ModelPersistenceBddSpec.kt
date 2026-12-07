@@ -36,7 +36,7 @@ class ModelPersistenceBddSpec {
     private val payload = ByteArray(64_000) { (it % 251).toByte() }
     private val source = ModelArtifactSource(
         modelId = "chronos",
-        displayName = "Chronos-Bolt Tiny",
+        displayName = "Chronos-3 Tiny",
         microcopy = "test model",
         repoId = "test/chronos-onnx",
         filePath = "onnx/model_quantized.onnx",

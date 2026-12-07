@@ -15,11 +15,15 @@ data class ModelArtifactSource(
     val filePath: String,
     val sizeBytes: Long,
     val sha256: String,
+    /** The upstream checkpoint this artifact was exported from, when it is not [repoId]. */
+    val upstreamUrl: String? = null,
+    /** Set when the artifact is served by a layout other than `<host>/<repo>/resolve/main`. */
+    val explicitDownloadUrl: String? = null,
     val baseUrl: String = HUGGING_FACE_BASE_URL
 ) {
     /** Direct download URL on the artifact host. */
     val downloadUrl: String
-        get() = "$baseUrl/$repoId/resolve/main/$filePath"
+        get() = explicitDownloadUrl ?: "$baseUrl/$repoId/resolve/main/$filePath"
 
     /** File name written under the model's private directory. */
     val fileName: String
@@ -37,30 +41,50 @@ data class ModelArtifactSource(
  * The published ONNX artifacts the dock installs.
  *
  * Both are ONNX Runtime builds of the upstream TSFMs, quantized to INT8 for
- * on-device inference. Sizes and SHA-256 digests come from the repositories'
- * published LFS metadata, so [ModelArtifactInstaller] verifies the exact bytes
- * that were released (see `ModelArtifactSourceContractTest`, run in CI).
+ * on-device inference. Sizes and SHA-256 digests are pinned to the exact bytes
+ * that were released, so [ModelArtifactInstaller] verifies what it mounts (see
+ * `ModelArtifactSourceContractTest`, run in CI).
  */
 object ModelArtifacts {
 
+    /**
+     * Chronos-3 Mini (`amazon/chronos-3-mini`), INT8, context 512 / horizon 64.
+     *
+     * The upstream checkpoint publishes safetensors only, so the graph is built
+     * by `tools/export/export_chronos3_onnx.py` and served from this repository's
+     * `models-chronos3-mini-onnx-v1` release; [explicitDownloadUrl] is what makes
+     * a GitHub release asset resolvable instead of a Hugging Face repo path.
+     */
     val CHRONOS = ModelArtifactSource(
         modelId = "chronos",
-        displayName = "Chronos-Bolt Tiny",
+        displayName = "Chronos-3 Mini",
         microcopy = "Zero-shot forecaster",
-        repoId = "bakshinghampalace/chronos-bolt-tiny-onnx",
-        filePath = "onnx/model_quantized.onnx",
-        sizeBytes = 9_995_263L,
-        sha256 = "1cc3e12d9df10bdbf09dc8d341c958fd204a8c64700eaad2312367e5eda366d7"
+        repoId = "Hakim3691/AlphaPulse",
+        filePath = "chronos3-mini-c512-h64-int8.onnx",
+        sizeBytes = 50_081_177L,
+        sha256 = "6f9f2d01d3b11dea5729c497095fddf32a19dd36cdf6d2cfa1f62a5daa4510df",
+        upstreamUrl = "https://huggingface.co/amazon/chronos-3-mini",
+        explicitDownloadUrl = "https://github.com/Hakim3691/AlphaPulse/releases/download/" +
+            "models-chronos3-mini-onnx-v1/chronos3-mini-c512-h64-int8.onnx"
     )
 
+    /**
+     * TimesFM 3.0, INT8, context 128 / horizon 64 — the ONNX export published for
+     * `google/timesfm-3.0-pytorch` (the upstream checkpoint ships safetensors only).
+     * The export folds normalization into the graph, so the adapter hands it raw
+     * prices and reads price-space quantiles back. Its licence is the upstream
+     * non-commercial TimesFM licence: the app downloads it from the exporter and
+     * does not redistribute the weights.
+     */
     val TIMESFM = ModelArtifactSource(
         modelId = "timesfm",
-        displayName = "TimesFM 2.5 200M",
+        displayName = "TimesFM 3.0",
         microcopy = "Long-context transformer",
-        repoId = "bakshinghampalace/timesfm-2.5-200m-onnx",
-        filePath = "onnx/model_quantized.onnx",
-        sizeBytes = 261_301_673L,
-        sha256 = "03c0de47701fab96bca31c9e4004f6977572e1d399d8cf4e8b2cf88651f783bb"
+        repoId = "yasserrmd/timesfm-3.0-onnx",
+        filePath = "timesfm3-int8-full-c128-h64.onnx",
+        sizeBytes = 338_353_269L,
+        sha256 = "24b41f1e72ca5c980b21ba336e7ee1f8319dd91fbcfda0944ba22784649ffb61",
+        upstreamUrl = "https://huggingface.co/google/timesfm-3.0-pytorch"
     )
 
     /**

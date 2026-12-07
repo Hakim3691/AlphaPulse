@@ -99,17 +99,17 @@ class OnnxTsfmForecaster(
         steps: Int
     ): TsfmForecast {
         require(closes.isNotEmpty()) { "Chronos needs observed history" }
-        val prepared = ChronosBoltAdapter.prepare(closes)
-        val shape = longArrayOf(1, ChronosBoltAdapter.CONTEXT_LENGTH.toLong())
+        val prepared = Chronos3Adapter.prepare(closes)
+        // Chronos-3 takes the raw window as `context` [1,1,512] and returns
+        // price-space `quantiles` [1,9,64]; normalization happens inside the graph.
+        val shape = longArrayOf(1L, 1L, Chronos3Adapter.CONTEXT_LENGTH.toLong())
 
         OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.context), shape).use { context ->
-            OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.mask), shape).use { mask ->
-                session.run(mapOf("context" to context, "mask" to mask)).use { result ->
-                    val output = result.get(0) as OnnxTensor
-                    @Suppress("UNCHECKED_CAST")
-                    val quantiles = output.value as Array<Array<FloatArray>>
-                    return ChronosBoltAdapter.decode(quantiles, prepared, steps)
-                }
+            session.run(mapOf(Chronos3Adapter.INPUT_NAME to context)).use { result ->
+                val output = result.get(0) as OnnxTensor
+                @Suppress("UNCHECKED_CAST")
+                val quantiles = output.value as Array<Array<FloatArray>>
+                return Chronos3Adapter.decode(quantiles, steps)
             }
         }
     }
@@ -121,16 +121,16 @@ class OnnxTsfmForecaster(
     ): TsfmForecast {
         require(closes.isNotEmpty()) { "TimesFM needs observed history" }
         val prepared = TimesFmAdapter.prepare(closes)
-        val shape = longArrayOf(1, TimesFmAdapter.CONTEXT_LENGTH.toLong())
+        // TimesFM 3.0 takes the raw window as `target` [1,1,128] and returns price-space
+        // `forecast_quantiles` [1,1,64,9]; there is no mask input and no external scaling.
+        val shape = longArrayOf(1L, 1L, TimesFmAdapter.CONTEXT_LENGTH.toLong())
 
-        OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.inputs), shape).use { inputs ->
-            OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.masks), shape).use { masks ->
-                session.run(mapOf("inputs" to inputs, "masks" to masks)).use { result ->
-                    val output = result.get(0) as OnnxTensor
-                    @Suppress("UNCHECKED_CAST")
-                    val point = output.value as Array<Array<FloatArray>>
-                    return TimesFmAdapter.decode(point, prepared, steps)
-                }
+        OnnxTensor.createTensor(environment, FloatBuffer.wrap(prepared.target), shape).use { target ->
+            session.run(mapOf(TimesFmAdapter.INPUT_NAME to target)).use { result ->
+                val output = result.get(0) as OnnxTensor
+                @Suppress("UNCHECKED_CAST")
+                val quantiles = output.value as Array<Array<Array<FloatArray>>>
+                return TimesFmAdapter.decode(quantiles, steps)
             }
         }
     }

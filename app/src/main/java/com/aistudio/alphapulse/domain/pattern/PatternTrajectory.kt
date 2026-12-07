@@ -28,7 +28,7 @@ import kotlin.math.max
  *
  * Rules
  * -----
- * - Only W4 (Chronos-Bolt) and W5 (TimesFM) produce candle trajectories. W1-W3 are drift
+ * - Only W4 (Chronos-3) and W5 (TimesFM) produce candle trajectories. W1-W3 are drift
  *   legs with no path, so they stay out of this reading rather than being fabricated into it.
  * - A model must cover every remaining candle to score them; a short forecast is absent, not
  *   zero.

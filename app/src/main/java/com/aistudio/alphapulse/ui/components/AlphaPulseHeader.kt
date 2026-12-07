@@ -27,7 +27,7 @@ package com.aistudio.alphapulse.ui.components
  * line 4, and responsive guard labels so a 360dp phone keeps both emergency controls
  * legible.
  *
- * The Chronos-Bolt / TimesFM quick actions moved out of this header into the
+ * The Chronos-3 / TimesFM quick actions moved out of this header into the
  * `ML ENSEMBLE WEIGHTS` card, where the weights they produce are already shown.
  *
  * Spec Ref: §40 Primary Dashboard, §22 Per-Horizon Readiness, Directive §3, C-57
@@ -135,7 +135,9 @@ fun AlphaPulseHeader(
     evaluationContinuity: String? = null,
     /** Pins the chrome while the execution-mode menu is open. */
     onMenuOpenChange: (Boolean) -> Unit = {},
-    vip: VipHeaderState? = null
+    vip: VipHeaderState? = null,
+    /** C-63: the venue advisories in force, printed once on line 4's marquee. */
+    advisories: List<String> = emptyList()
 ) {
     val hrs = sessionElapsedSeconds / 3600
     val mins = (sessionElapsedSeconds % 3600) / 60
@@ -345,10 +347,9 @@ fun AlphaPulseHeader(
                 }
             }
 
-            // Line 4 — the status ticker: one scrolling track with edge fades. Venue
-            // advisories are printed once, on the workspace's mode banner (C-63), not
-            // duplicated here where the list clipped under the floating card.
-            StatusTicker(vip = vip)
+            // Line 4 — the status ticker: one scrolling track with edge fades carrying the
+            // status strip and every venue advisory in force (C-63).
+            StatusTicker(vip = vip, advisories = advisories)
         }
     }
 }
@@ -362,7 +363,7 @@ fun AlphaPulseHeader(
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun StatusTicker(vip: VipHeaderState?) {
+private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>) {
     val motion = LocalChromeMotionEnabled.current
     val track = if (motion) {
         Modifier.basicMarquee(initialDelayMillis = 1_200, repeatDelayMillis = 1_600)
@@ -387,27 +388,22 @@ private fun StatusTicker(vip: VipHeaderState?) {
             modifier = Modifier.size(13.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        if (vip != null) {
-            Row(
-                modifier = Modifier.weight(1f).then(track).testTag("advisory_ticker"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+        Row(
+            modifier = Modifier.weight(1f).then(track).testTag("advisory_ticker"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            if (vip != null) {
                 TickerText("Stop-out ${vip.riskEnvelope.worstCaseStopOutR}R")
                 TickerText("Ping: ${vip.venueHealth.binancePingMs}ms")
                 TickerText("RAM: ${vip.venueHealth.availableRamMb}MB")
                 if (vip.isSessionActive) TickerText("LIVE SESSION")
+            } else {
+                TickerText("Paper Mode · no live session — kill switch and orphan guard are on standby")
             }
-        } else {
-            Text(
-                text = "Paper Mode · no live session — kill switch and orphan guard are on standby",
-                color = TextSecondary,
-                fontSize = 9.sp,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier.weight(1f).testTag("advisory_ticker")
-            )
+            // C-63: the advisories are printed once, on this track. The workspace banner
+            // that used to repeat them is gone.
+            advisories.forEach { advisory -> TickerText("ADVISORY · $advisory") }
         }
     }
 }

@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * C-25 / §16 — the pattern ledger consults the same mounted Chronos-Bolt / TimesFM ensemble
+ * C-25 / §16 — the pattern ledger consults the same mounted Chronos-3 / TimesFM ensemble
  * the price ledger does, and records what it said.
  *
  * The price ledger already blends the two TSFMs into its cone. The pattern ledger previously

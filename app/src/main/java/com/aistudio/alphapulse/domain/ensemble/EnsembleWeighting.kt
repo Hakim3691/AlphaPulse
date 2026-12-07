@@ -96,8 +96,8 @@ object EnsembleWeighting {
     )
 
     private val MOUNTED_MEMBERS = listOf(
-        EnsembleMember(CHRONOS_ID, "W4", "Chronos-Bolt TSFM", "M4(t)"),
-        EnsembleMember(TIMESFM_ID, "W5", "TimesFM-2.5 TSFM", "M5(t)")
+        EnsembleMember(CHRONOS_ID, "W4", "Chronos-3 TSFM", "M4(t)"),
+        EnsembleMember(TIMESFM_ID, "W5", "TimesFM-3.0 TSFM", "M5(t)")
     )
 
     /** Mounted TSFM ids in canonical W4/W5 order, tolerant of case and duplicates. */

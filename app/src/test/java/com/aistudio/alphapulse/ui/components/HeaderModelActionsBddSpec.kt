@@ -51,8 +51,8 @@ class HeaderModelActionsBddSpec {
         val requested = mutableListOf<String>()
         compose.setContent { header(onDownload = { requested += it }) }
 
-        compose.onAllNodesWithContentDescription("Download Chronos-Bolt").assertCountEquals(1)
-        compose.onAllNodesWithContentDescription("Download TimesFM-2.5").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Download Chronos-3").assertCountEquals(1)
+        compose.onAllNodesWithContentDescription("Download TimesFM-3.0").assertCountEquals(1)
 
         compose.onNodeWithTag("header_model_chronos").performClick()
         assertEquals(listOf(ModelArtifacts.CHRONOS.modelId), requested)
@@ -75,8 +75,8 @@ class HeaderModelActionsBddSpec {
             )
         }
 
-        compose.onNodeWithContentDescription("Chronos-Bolt ready").assertExists()
-        compose.onNodeWithContentDescription("TimesFM-2.5 ready").assertExists()
+        compose.onNodeWithContentDescription("Chronos-3 ready").assertExists()
+        compose.onNodeWithContentDescription("TimesFM-3.0 ready").assertExists()
     }
 
     @Test
@@ -94,7 +94,7 @@ class HeaderModelActionsBddSpec {
         }
 
         compose.onNodeWithTag("header_model_chronos").assertExists()
-        compose.onAllNodesWithContentDescription("Download Chronos-Bolt").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Download Chronos-3").assertCountEquals(0)
         assertTrue(true)
     }
 }

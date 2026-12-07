@@ -115,11 +115,11 @@ class SingleHeaderBddSpec {
         // The two TSFM artefacts moved to the ML ensemble card (C-57).
         assertEquals(
             0,
-            compose.onAllNodesWithText("Download Chronos-Bolt").fetchSemanticsNodes().size
+            compose.onAllNodesWithText("Download Chronos-3").fetchSemanticsNodes().size
         )
         assertEquals(
             0,
-            compose.onAllNodesWithText("Download TimesFM-2.5").fetchSemanticsNodes().size
+            compose.onAllNodesWithText("Download TimesFM-3.0").fetchSemanticsNodes().size
         )
         // No VIP furniture leaks into the unpaid surface.
         assertEquals(0, compose.onAllNodesWithText("PAPER").fetchSemanticsNodes().size)

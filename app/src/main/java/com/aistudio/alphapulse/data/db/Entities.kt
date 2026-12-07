@@ -25,7 +25,7 @@ data class PredictionEntity(
     val muK: Double,
     val muP: Double,
     val muAlpha: Double,
-    /** Drift term of mounted member W4 (Chronos-Bolt); 0.0 while unmounted. */
+    /** Drift term of mounted member W4 (Chronos-3); 0.0 while unmounted. */
     @ColumnInfo(defaultValue = "0.0") val muW4: Double = 0.0,
     /** Drift term of mounted member W5 (TimesFM); 0.0 while unmounted. */
     @ColumnInfo(defaultValue = "0.0") val muW5: Double = 0.0,

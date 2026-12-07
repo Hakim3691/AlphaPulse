@@ -1,78 +1,82 @@
 package com.aistudio.alphapulse.domain.ml.onnx
 
 import com.aistudio.alphapulse.data.model.ModelArtifacts
-import kotlin.math.sqrt
 
 /**
- * Tensor contract for the published TimesFM 2.5 200M ONNX graph.
+ * Tensor contract for the published TimesFM 3.0 ONNX graph.
  *
- * `inputs` [1,512] is the normalized, left-padded history and `masks` [1,512]
- * marks padding (1 = padding, 0 = observed — the opposite of Chronos). The
- * graph returns `point` / `qspread` [1,128,10]; channel 0 is the mean head and
- * channels 1..9 are q10..q90.
+ * `target` [1,1,128] is the raw price window — the exact close values, not a
+ * normalized series — and `forecast_quantiles` [1,1,64,9] comes back in the same
+ * price space, because the export folds the instance normalization into the
+ * graph. That is the difference from the retired TimesFM 2.5 graph, which took a
+ * normalized `inputs`/`masks` pair and returned a normalized `point` head that
+ * had to be rescaled with the window's mean and std.
  *
- * The mean head is used directly, so the optional flip-invariance double pass
- * is not run; quantile-crossing repair is likewise skipped because only the
- * median is consumed as drift and the bands are advisory.
+ * The nine channels are ascending quantile levels q10, q20 … q90. The INT8
+ * export's dynamic quantization perturbs the upper layers enough that adjacent
+ * bands can cross at short horizons, so [decode] repairs monotonicity with a
+ * running maximum rather than publishing a crossed band.
  */
 object TimesFmAdapter {
 
-    const val CONTEXT_LENGTH = 512
-    const val MAX_HORIZON = 128
+    /** Context the pinned graph was exported with. */
+    const val CONTEXT_LENGTH = 128
 
-    private const val CHANNELS = 10
-    private const val MEAN_CHANNEL = 0
-    private const val Q10_CHANNEL = 1
-    private const val Q90_CHANNEL = 9
-    private const val MIN_STD = 1e-8
+    /** Horizon the pinned graph was exported with. */
+    const val MAX_HORIZON = 64
 
-    data class Prepared(
-        val inputs: FloatArray,
-        val masks: FloatArray,
-        val mean: Double,
-        val std: Double
-    )
+    /** Graph input name, from the export's `onnx_config.json` (opset 18). */
+    const val INPUT_NAME = "target"
 
-    /** Pad to 512, interpolate interior gaps, and normalize the padded window. */
+    /** Graph output name, from the export's `onnx_config.json`. */
+    const val OUTPUT_NAME = "forecast_quantiles"
+
+    private const val QUANTILE_COUNT = 9
+    private const val Q10_INDEX = 0
+    private const val MEDIAN_INDEX = 4
+    private const val Q90_INDEX = 8
+
+    /** The trailing [CONTEXT_LENGTH] closes, ready to hand to the graph as-is. */
+    data class Prepared(val target: FloatArray)
+
+    /**
+     * Take the trailing [CONTEXT_LENGTH] closes, interpolate interior gaps and
+     * left-pad a shorter history by repeating its first observation.
+     *
+     * The graph carries no mask input, so padding is a value the model reads as
+     * history; repeating the first close keeps the padded prefix flat instead of
+     * injecting a zero that would change the window's scale.
+     */
     fun prepare(closes: DoubleArray): Prepared {
-        val window = DoubleArray(CONTEXT_LENGTH)
-        val padding = BooleanArray(CONTEXT_LENGTH) { true }
+        val clean = interpolate(closes)
+        val target = FloatArray(CONTEXT_LENGTH)
+        if (clean.isEmpty()) return Prepared(target)
 
-        val tail = if (closes.size > CONTEXT_LENGTH) {
-            closes.copyOfRange(closes.size - CONTEXT_LENGTH, closes.size)
+        val tail = if (clean.size > CONTEXT_LENGTH) {
+            clean.copyOfRange(clean.size - CONTEXT_LENGTH, clean.size)
         } else {
-            closes
+            clean
         }
-        val clean = interpolate(tail)
-        val offset = CONTEXT_LENGTH - clean.size
-        for (i in clean.indices) {
-            window[offset + i] = clean[i]
-            padding[offset + i] = false
-        }
-
-        val mean = window.average()
-        var squared = 0.0
-        for (value in window) {
-            val delta = value - mean
-            squared += delta * delta
-        }
-        val std = if (window.size > 1) sqrt(squared / (window.size - 1)) else 0.0
-        val safeStd = if (std < MIN_STD) 1.0 else std
-
-        val inputs = FloatArray(CONTEXT_LENGTH) { ((window[it] - mean) / safeStd).toFloat() }
-        val masks = FloatArray(CONTEXT_LENGTH) { if (padding[it]) 1f else 0f }
-
-        return Prepared(inputs, masks, mean, safeStd)
+        val offset = CONTEXT_LENGTH - tail.size
+        for (i in 0 until offset) target[i] = tail[0].toFloat()
+        for (i in tail.indices) target[offset + i] = tail[i].toFloat()
+        return Prepared(target)
     }
 
-    /** Map the mean head back to prices for [steps] ahead. */
+    /**
+     * Read the [1,64,9] quantile block back into a price forecast for [steps].
+     *
+     * Levels are already prices, so no rescaling happens here; only monotonicity
+     * is repaired, once per step, across the nine bands.
+     */
     fun decode(
-        point: Array<Array<FloatArray>>,
-        prepared: Prepared,
+        quantiles: Array<Array<Array<FloatArray>>>,
         steps: Int
     ): TsfmForecast {
-        require(point.isNotEmpty()) { "TimesFM output has no batch" }
-        val rows = point[0]
+        require(quantiles.isNotEmpty()) { "TimesFM output has no batch" }
+        val variates = quantiles[0]
+        require(variates.isNotEmpty()) { "TimesFM output has no variate" }
+        val rows = variates[0]
         require(rows.isNotEmpty()) { "TimesFM output has no horizon rows" }
         val horizon = steps.coerceIn(1, MAX_HORIZON)
         require(rows.size >= horizon) {
@@ -84,12 +88,19 @@ object TimesFmAdapter {
         val upper = DoubleArray(horizon)
         for (step in 0 until horizon) {
             val channels = rows[step]
-            require(channels.size >= CHANNELS) {
-                "TimesFM output has ${channels.size} channels, expected $CHANNELS"
+            require(channels.size >= QUANTILE_COUNT) {
+                "TimesFM output has ${channels.size} quantiles, expected $QUANTILE_COUNT"
             }
-            median[step] = channels[MEAN_CHANNEL] * prepared.std + prepared.mean
-            lower[step] = channels[Q10_CHANNEL] * prepared.std + prepared.mean
-            upper[step] = channels[Q90_CHANNEL] * prepared.std + prepared.mean
+            val band = DoubleArray(QUANTILE_COUNT)
+            var running = Double.NEGATIVE_INFINITY
+            for (q in 0 until QUANTILE_COUNT) {
+                require(channels[q].isFinite()) { "TimesFM quantile $q at step $step is not finite" }
+                running = maxOf(running, channels[q].toDouble())
+                band[q] = running
+            }
+            lower[step] = band[Q10_INDEX]
+            median[step] = band[MEDIAN_INDEX]
+            upper[step] = band[Q90_INDEX]
         }
 
         return TsfmForecast(
@@ -127,5 +138,4 @@ object TimesFmAdapter {
         }
         return out
     }
-
 }

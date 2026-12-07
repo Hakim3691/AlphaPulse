@@ -441,7 +441,7 @@ fun MlEnsembleWeightsCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // The Chronos-Bolt / TimesFM quick actions sit on the weights they
+                    // The Chronos-3 / TimesFM quick actions sit on the weights they
                     // produce, not in the header (C-57).
                     HeaderModelActions(
                         modelStates = modelStates,

@@ -7,6 +7,42 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.22] — 2026-12-07
+
+v1.0.52 removes the mode banner the operator circled and moves its advisories onto the
+header's line-4 marquee, then moves both mounted forecasters to their current releases:
+Chronos-3 Mini and TimesFM 3.0. The model ids stay `chronos` and `timesfm`, so saved
+weights, ledger attribution and `modelVersion` keep naming the same two members.
+
+### Changed
+
+- **The mode banner is gone; its advisories ride the marquee (C-63).** The workspace no
+  longer mounts the `mode_banner` card between the header and the boards. Its mode sentence
+  already lived on the header's line-3 pill, and its `ADVISORY · …` lines now print once on
+  the line-4 `StatusTicker` marquee beside `Stop-out`, `Ping`, `RAM` and `LIVE SESSION`,
+  where every tab can see them without spending a card's height. The advisories still come
+  from the same `VenueHealthVerdict.assess(...)`, so what blocks staging is unchanged.
+- **Chronos-3 Mini replaces Chronos-Bolt Tiny (C-100).** `amazon/chronos-3-mini` publishes
+  safetensors only, so `tools/export/export_chronos3_onnx.py` exports the graph the app
+  mounts: context 512, horizon 64, levels 0.1 … 0.9 gathered from the checkpoint's
+  103-level head, and INT8 per-channel quantization. The script refuses to publish if ONNX
+  Runtime and PyTorch differ by more than 1% relative; the shipped file is 50,081,177 bytes
+  (sha-256 `6f9f2d01…4510df`) and measures 0.63% worst-case relative error, against 2.8%
+  for the per-tensor quantization it replaced. It is hosted as the
+  `models-chronos3-mini-onnx-v1` release asset because no ONNX build of the checkpoint
+  exists upstream.
+- **TimesFM 3.0 replaces TimesFM 2.5 200M (C-100).** The dock now installs the INT8
+  `yasserrmd/timesfm-3.0-onnx` export of `google/timesfm-3.0-pytorch` (338,353,269 bytes,
+  sha-256 `24b41f1e…9ffb61`, context 128, horizon 64), pinned by size and digest like every
+  other artifact. TimesFM 3.0 is under the upstream non-commercial licence; the app
+  downloads the export and does not redistribute the weights.
+- **Both adapters read price-space quantiles.** The 3.0 and Chronos-3 graphs normalize
+  internally, so `Chronos3Adapter` and `TimesFmAdapter` hand over the raw close window and
+  read prices back — no loc/scale, no mask tensor. Nine ascending levels q10 … q90; a band
+  that INT8 crossed is repaired monotonically, and a non-finite quantile refuses the model
+  instead of publishing a forecast. The `ML ENSEMBLE WEIGHTS` chips and the W4/W5 labels
+  now read `Chronos-3` and `TimesFM-3.0`.
+
 ## [19.21] — 2026-12-06
 
 v1.0.51 answers the five issues reported from the screenshots: a coin could vanish from the

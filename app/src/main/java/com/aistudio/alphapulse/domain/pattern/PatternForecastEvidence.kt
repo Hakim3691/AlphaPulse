@@ -5,7 +5,7 @@ package com.aistudio.alphapulse.domain.pattern
  *
  * Why this exists
  * ---------------
- * The price ledger already blends Chronos-Bolt and TimesFM into the cone it audits, but the
+ * The price ledger already blends Chronos-3 and TimesFM into the cone it audits, but the
  * pattern ledger was scoring pure candle geometry. That made "pattern prediction" a second,
  * weaker product hiding inside the same screen: two ledgers that disagree about whether a
  * model was consulted. This type carries the same models' weighted median move into the

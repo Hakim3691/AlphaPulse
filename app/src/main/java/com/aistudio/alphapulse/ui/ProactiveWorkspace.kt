@@ -154,9 +154,6 @@ object ProactiveWorkspaceTags {
     /** C-58: which of PRICE / PATTERN / STRATEGY are live for the inspected coin. */
     const val LAYERED_EVIDENCE = "guardrails_layered_evidence"
 
-    /** C-63: what the active execution mode does, and the advisories in force. */
-    const val MODE_BANNER = "mode_banner"
-
     /** C-63: why a mode switch was refused. */
     const val MODE_REFUSAL = "live_mode_gate_dialog"
 
@@ -256,13 +253,15 @@ fun ProactiveWorkspaceScreen(
                         onModeChange = actions.onModeChange,
                         onToggleKillSwitch = { killSwitchConfirm = true },
                         onOpenOrphanWarning = actions.onOpenOrphanWarning
-                    )
+                    ),
+                    // C-63: the venue advisories in force ride the header's line-4 marquee;
+                    // the workspace no longer mounts a mode banner.
+                    advisories = VenueHealthVerdict.assess(
+                        state.venueHealth,
+                        state.executionMode
+                    ).advisories
                 )
             }
-
-            // C-63: every mode says what it does. Shadow and Paper used to look like
-            // dead switches because nothing on screen changed when they were selected.
-            ModeBanner(state = state)
 
             // C-22: there is no second coin selector. AlphaPulse's institutional screen
             // picks the coin for every tab, so the workspace carries no symbol strip and
@@ -512,44 +511,6 @@ fun mountProactiveWorkspace(
                 viewModel = mainViewModel,
                 alphaPulseViewModel = alphaPulseViewModel,
                 initialTab = initialTab
-            )
-        }
-    }
-}
-
-/**
- * C-63: what the active mode does, plus the venue advisories in force.
- *
- * The banner is the reason Shadow and Paper no longer look inert: selecting them changes
- * what the desk says it is doing, in the same place every tab can see.
- */
-@Composable
-private fun ModeBanner(state: MainUiState) {
-    val tone = Color(state.executionMode.badgeColorHex)
-    val advisories = VenueHealthVerdict.assess(state.venueHealth, state.executionMode).advisories
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 14.dp, end = 14.dp, top = 6.dp)
-            .background(tone.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
-            .border(1.dp, tone.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-            .testTag(ProactiveWorkspaceTags.MODE_BANNER)
-    ) {
-        Text(
-            text = ExecutionModeGate.banner(state.executionMode),
-            color = tone,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
-        )
-        advisories.forEach { advisory ->
-            Text(
-                text = "ADVISORY · $advisory",
-                color = AmberWarning,
-                fontSize = 8.sp,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier.padding(top = 3.dp)
             )
         }
     }

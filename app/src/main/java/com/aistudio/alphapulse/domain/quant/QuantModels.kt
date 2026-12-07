@@ -86,7 +86,7 @@ data class ModelState(
     val learningRate: Double = 0.0025,
     var mode: String = "Baseline Init",
     /**
-     * Share of the mounted W4 member (Chronos-Bolt TSFM); 0.0 until downloaded,
+     * Share of the mounted W4 member (Chronos-3 TSFM); 0.0 until downloaded,
      * initialised to EnsembleWeighting.MOUNTED_MEMBER_WEIGHT on mount, then
      * adapted online by EnsembleWeighting.applySettledSgdStep.
      */

@@ -97,6 +97,6 @@ class EnsembleWeightingTest {
         assertEquals(listOf("W1", "W2", "W3", "W4"), vector.map { it.member.weightSymbol })
         assertEquals(0.10, vector.last().weight, 1e-9)
         assertEquals(1.0, vector.sumOf { it.weight }, 1e-9)
-        assertEquals("Chronos-Bolt TSFM", vector.last().member.modelLabel)
+        assertEquals("Chronos-3 TSFM", vector.last().member.modelLabel)
     }
 }

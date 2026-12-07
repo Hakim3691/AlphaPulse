@@ -7,7 +7,7 @@ import org.junit.Test
 /**
  * §14 / Unified Spec Part III §10 — New Fourth Forecasting Factor (TSFM) parity.
  *
- * The fourth factor is the Chronos-Bolt ONNX adapter, which sits alongside the
+ * The fourth factor is the Chronos-3 ONNX adapter, which sits alongside the
  * tri-factor core and (optionally) the TimesFM fifth factor. This spec drives it,
  * so breaking ONNX parity or re-introducing a cloud model breaks the build.
  *
@@ -16,28 +16,25 @@ import org.junit.Test
 class OnnxModelParityBddSpec {
 
     @Test
-    fun `given a flat candle series when the Chronos-Bolt ONNX adapter is prepared then it returns a finite context and mask`() {
+    fun `given a flat candle series when the Chronos-3 ONNX adapter is prepared then it forwards the raw window`() {
         val closes = DoubleArray(40) { 100.0 + it * 0.01 }
 
-        val prepared = ChronosBoltAdapter.prepare(closes)
+        val prepared = Chronos3Adapter.prepare(closes)
 
-        assertEquals(ChronosBoltAdapter.CONTEXT_LENGTH, prepared.context.size)
-        assertEquals(ChronosBoltAdapter.CONTEXT_LENGTH, prepared.mask.size)
-        assertTrue(prepared.loc.isFinite())
-        assertTrue(prepared.scale.isFinite())
-        assertTrue("Scale must respect the minimum floor", prepared.scale >= 1e-5)
+        assertEquals(Chronos3Adapter.CONTEXT_LENGTH, prepared.context.size)
+        assertTrue(prepared.context.all { it.isFinite() })
+        assertEquals(closes.last().toFloat(), prepared.context.last(), 1e-3f)
     }
 
     @Test
-    fun `given a constant series when the ONNX adapter is prepared then it uses the minimum scale floor`() {
-        val prepared = ChronosBoltAdapter.prepare(DoubleArray(32) { 42.0 })
+    fun `given a constant series when the ONNX adapter is prepared then it stays flat`() {
+        val prepared = Chronos3Adapter.prepare(DoubleArray(32) { 42.0 })
 
-        assertEquals(42.0, prepared.loc, 1e-9)
-        assertEquals(1e-5, prepared.scale, 1e-15)
+        assertTrue(prepared.context.all { it == 42f })
     }
 
     @Test
-    fun `given a Chronos-Bolt forecast when its model id is read then it names the fourth factor`() {
+    fun `given a Chronos forecast when its model id is read then it names the fourth factor`() {
         val forecast = TsfmForecast(
             modelId = "chronos",
             median = doubleArrayOf(101.0),
@@ -50,15 +47,18 @@ class OnnxModelParityBddSpec {
 
     @Test
     fun `given a mounted fourth-factor model when its forecast is decoded then the median band is finite and forward-looking`() {
-        val prepared = ChronosBoltAdapter.prepare(DoubleArray(40) { 100.0 + it * 0.01 })
-        val quantiles = Array(1) { Array(9) { FloatArray(ChronosBoltAdapter.MAX_HORIZON) } }
-        quantiles[0][4][0] = 0.5f
+        val closes = DoubleArray(40) { 100.0 + it * 0.01 }
+        val quantiles = Array(1) { Array(9) { FloatArray(Chronos3Adapter.MAX_HORIZON) } }
+        quantiles[0][4][0] = 101f
 
-        val forecast = ChronosBoltAdapter.decode(quantiles, prepared, 1)
+        val forecast = Chronos3Adapter.decode(quantiles, 1)
 
         assertEquals(1, forecast.median.size)
         assertTrue(forecast.median[0].isFinite())
-        assertTrue("Median must be above the prepared location", forecast.median[0] > prepared.loc)
+        assertTrue(
+            "Median must be above the last observed close",
+            forecast.median[0] > closes.last()
+        )
     }
 
     @Test

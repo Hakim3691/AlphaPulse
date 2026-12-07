@@ -47,8 +47,8 @@ class ModelDownloadBddSpec {
         server = MockWebServer()
         server.start()
         sources = listOf(
-            source("chronos", "Chronos-Bolt Tiny", chronosBytes),
-            source("timesfm", "TimesFM 2.5 200M", timesfmBytes)
+            source("chronos", "Chronos-3 Tiny", chronosBytes),
+            source("timesfm", "TimesFM 3.0", timesfmBytes)
         )
         ModelDownloadStore.sources = sources
         ModelDownloadStore.client = OkHttpClient()

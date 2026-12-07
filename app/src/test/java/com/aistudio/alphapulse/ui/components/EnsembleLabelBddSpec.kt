@@ -7,8 +7,8 @@ import org.junit.Test
 /**
  * C-91 — every ensemble weight chip can be read without guessing its model.
  *
- * At 66dp the labels truncated to `Momentum-L…`, `Transformer-…`, `Chronos-Bolt…` and
- * `TimesFM-2.5…`. The chips now wrap and publish the full model name to accessibility
+ * At 66dp the labels truncated to `Momentum-L…`, `Transformer-…`, `Chronos-3…` and
+ * `TimesFM-3.0…`. The chips now wrap and publish the full model name to accessibility
  * services.
  *
  * Spec Ref: §9 Ensemble Weights, C-91

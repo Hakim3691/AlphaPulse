@@ -126,9 +126,24 @@ class LiveModeGateBddSpec {
             "the workspace must render the refusal dialog",
             workspace.contains("mode_refusal_dialog") || workspace.contains("ModeRefusalDialog")
         )
+    }
+
+    @Test
+    fun `given venue advisories when the workspace renders then they ride the header ticker and no banner is mounted`() {
+        val workspace = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt").readText()
+        val header = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt").readText()
+
         assertTrue(
-            "the workspace must mount the mode banner",
-            workspace.contains("MODE_BANNER")
+            "C-63: the workspace must not mount a mode banner",
+            !workspace.contains("MODE_BANNER") && !workspace.contains("ModeBanner")
+        )
+        assertTrue(
+            "C-63: the workspace must hand the venue advisories to the header",
+            workspace.contains("VenueHealthVerdict.assess(") && workspace.contains("advisories =")
+        )
+        assertTrue(
+            "C-63: the header's line-4 marquee must print the advisories",
+            header.contains("ADVISORY · ") && header.contains("advisory_ticker")
         )
     }
 

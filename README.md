@@ -49,7 +49,7 @@ the current release at a glance.
 
 ### 🟢 Version 14.4 (Current Release)
 - **TSFM ensemble in the Pattern Prediction & Learning Ledger**:
-  - Every pattern horizon records the mounted **Chronos-Bolt** and/or **TimesFM** forecast (`tsfmProvider`, `tsfmDriftPct`, `tsfmAligned`) from the same inference pass that feeds the price ledger.
+  - Every pattern horizon records the mounted **Chronos-3** and/or **TimesFM 3.0** forecast (`tsfmProvider`, `tsfmDriftPct`, `tsfmAligned`) from the same inference pass that feeds the price ledger.
   - The formation remains the deterministic classifier's; the ensemble moves only the prior, within the bounded agreement bonus / contradiction penalty. No model, no claim.
   - Room schema v9 through the additive production 8 -> 9 migration.
 - **§3 board on real history**:
@@ -87,15 +87,17 @@ the current release at a glance.
 - **GitHub Actions CI/CD Pipeline**:
   - Created `.github/workflows/build-apk.yml` for automated unit testing (`:app:testDebugUnitTest`), debug/release APK assembly (`:app:assembleDebug`, `:app:assembleRelease`), keystore provisioning, and artifact uploads.
 - **On-Device TSFM Inference (ONNX Runtime)**:
-  - Mounted Chronos-Bolt and TimesFM artifacts now execute on-device through ONNX Runtime; each mounted model contributes its own median forecast and quantile bands to the ensemble instead of a drift term synthesised from market-state heuristics.
+  - Mounted Chronos-3 Mini and TimesFM 3.0 artifacts now execute on-device through ONNX Runtime; each mounted model contributes its own median forecast and quantile bands to the ensemble instead of a drift term synthesised from market-state heuristics.
   - Sessions open when a model is mounted and close when it is unmounted; a model whose artifact is missing or fails to load is omitted from the ensemble rather than replaced by a synthetic signal.
+  - **Chronos-3 Mini** (`amazon/chronos-3-mini`, Apache-2.0) ships as safetensors only, so `tools/export/export_chronos3_onnx.py` builds the mounted graph (context 512, horizon 64, nine levels gathered from the checkpoint's 103-level head, INT8 per-channel) and refuses to publish when ONNX Runtime and PyTorch disagree by more than 1% relative. It is served as the `models-chronos3-mini-onnx-v1` release asset, pinned at 50,081,177 bytes, sha-256 `6f9f2d01…4510df` (0.63% worst-case error).
+  - **TimesFM 3.0** (`google/timesfm-3.0-pytorch`) is the pinned INT8 export `yasserrmd/timesfm-3.0-onnx` — 338,353,269 bytes, sha-256 `24b41f1e…9ffb61`, context 128, horizon 64 — under the upstream non-commercial licence: the app downloads it and does not redistribute the weights. Both graphs normalize internally, so the adapters hand over raw prices and read price-space quantiles back.
   - The app builds only `arm64-v8a` (no `armeabi-v7a`, `x86`, `x86_64`) because the native inference and Cactus engine libraries are large per architecture. CI publishes three separate artifacts: the debug APK, the release APK, and an arm64-only fused universal APK built with bundletool from the debug `.aab` — that last one is the sideloaded build that actually contains the on-demand ProactiveMS module. This ABI restriction is pinned by a test.
 - **Auditable Decision Ledger**:
   - Every evaluation now records its §29 verdict — state, calibrated confidence, which router answered (Needle 3 or the deterministic rules) and the router's own reason — in the Room database, pruned to the newest 10,000 verdicts per symbol.
   - The prediction audit exports (CSV, JSON, line-per-record) attribute each row to the verdict recorded in its cycle; an uncalibrated verdict reads `UNSCORED` instead of a misleading `0.00`, and a cycle with no recorded verdict leaves the decision columns empty rather than borrowing another symbol's route.
   - The ledger shows the newest five verdicts for the selected asset — time, state, confidence, answering router and reason — read from the same table the export joins on, so the log on screen and a CSV row always agree.
 - **Finalized-Contract Guard**:
-  - [`FINALIZED_CONTRACTS.md`](./FINALIZED_CONTRACTS.md) records twenty-six finalized decisions with the guard spec that proves each one; `FinalizedContractGuardBddSpec` fails the build if a contract is deleted, a guard spec disappears, the pinned checkpoint drifts, a removed remote router returns, or the documented CI gates stop running.
+  - [`FINALIZED_CONTRACTS.md`](./FINALIZED_CONTRACTS.md) records one hundred finalized decisions with the guard spec that proves each one; `FinalizedContractGuardBddSpec` fails the build if a contract is deleted, a guard spec disappears, the pinned checkpoint drifts, a removed remote router returns, or the documented CI gates stop running.
   - `scripts/check_integrity.py` repeats the registry cross-check, so CI and the pre-commit hook catch drift even without Gradle.
 
 ---

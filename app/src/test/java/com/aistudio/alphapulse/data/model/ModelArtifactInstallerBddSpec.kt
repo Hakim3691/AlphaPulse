@@ -131,7 +131,7 @@ class ModelArtifactInstallerBddSpec {
         sha256: String = sha256Of(payload)
     ) = ModelArtifactSource(
         modelId = "chronos",
-        displayName = "Chronos-Bolt Tiny",
+        displayName = "Chronos-3 Tiny",
         microcopy = "Zero-shot forecaster",
         repoId = "test/chronos-onnx",
         filePath = "onnx/$targetName",

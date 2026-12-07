@@ -61,8 +61,9 @@ class FinalizedContractGuardBddSpec {
         // explanation and continuity defects reported against 1.0.43. No row may disappear.
         // C-95..C-98 close the 1.0.45 wallet-sizing, fabricated-attribution, replay-coverage
         // and campaign-card header defects. No row may disappear.
-        // C-99 adds the ten-day universe retention and the selector's price honesty.
-        val expected = (1..99).map { "C-%02d".format(it) }.toSet()
+        // C-99 adds the ten-day universe retention and the selector's price honesty;
+        // C-100 adds the exported Chronos-3 / TimesFM 3.0 artifacts and their pins.
+        val expected = (1..100).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +
@@ -315,7 +316,8 @@ class FinalizedContractGuardBddSpec {
 
     /** Contract rows, in document order: `| C-xx | behaviour | guards | ... |`. */
     private fun parseContracts(): List<Contract> {
-        val rows = doc.lines().filter { Regex("""^\|\s*C-\d{2}\s*\|""").containsMatchIn(it) }
+        // Two-digit ids up to C-99, three from C-100 on.
+        val rows = doc.lines().filter { Regex("""^\|\s*C-\d{2,3}\s*\|""").containsMatchIn(it) }
         val parsed = rows.map { row ->
             val cells = row.split('|')
             // cells[0] is empty (leading pipe); id is 1, behaviour 2, guards 3.

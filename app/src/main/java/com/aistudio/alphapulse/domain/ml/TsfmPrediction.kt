@@ -48,8 +48,8 @@ enum class TsfmBackend(val displayName: String) {
             "kronos-small", "kronos" -> TsfmBackend.KRONOS_SMALL
             "fintext-chronos", "fintext" -> TsfmBackend.FINTEXT_CHRONOS
             "chronos-bolt", "chronos" -> TsfmBackend.CHRONOS_BOLT
-            "timesfm-2.0", "timesfm" -> TsfmBackend.TIMESFM_2_0
-            "timesfm-3.0" -> TsfmBackend.TIMESFM_3_0
+            "timesfm-2.0" -> TsfmBackend.TIMESFM_2_0
+            "timesfm-3.0", "timesfm" -> TsfmBackend.TIMESFM_3_0
             else -> TsfmBackend.TIMESFM_2_0
         }
     }
