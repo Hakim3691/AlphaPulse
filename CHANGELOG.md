@@ -7,6 +7,40 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.23] — 2026-12-12
+
+v1.0.53 starts the architecture work with its first honest step: the app opens **one**
+database instead of two. The four workspace tables that `proactive_ms_db` owned — live
+asset snapshots, campaign records, the audit trail and the §5 candle cache — now live in
+schema 15 of `alphapulse_db`, and an installed user's history is carried across once.
+
+### Changed
+
+- **One database, not two (C-101).** The app used to open `alphapulse_db` (schema 14,
+  sixteen tables) and `proactive_ms_db` (schema 2, four tables). That meant two migration
+  paths, two backup stories and a `MainViewModel` that imported the second database under
+  an alias. `WorkspaceSchema` is now the single DDL definition for the four workspace
+  tables, `AppDatabase.MIGRATION_14_15` creates them from it, and the DAOs are the same
+  classes the UI already used. The schema is version 15; no column changed.
+- **Nothing installed is lost in the move.** `WorkspaceMerge` reads the retired file on the
+  first launch, writes every row with `REPLACE` keyed by its own id, and deletes the file
+  only after all four tables are copied. A fresh install marks the job done without
+  touching anything, and a failed copy leaves the marker unset so the next launch retries.
+  A retried copy rewrites the same audit rows instead of appending them a second time.
+- **The second database class is gone.** `data/local/AppDatabase.kt` is replaced by
+  `LegacyWorkspaceDatabase`, a read-only shim that the merge opens once and the app never
+  writes to. `MainViewModel` and `DatabaseRepository` take the one database.
+
+### Verified
+
+- `data/db/WorkspaceMergeBddSpec.kt` runs the real 14 → 15 migration on a version-14 file
+  and the real merge on a legacy file: the four tables appear, the ledger rows survive, the
+  audit trail stays at one row after a replayed copy, and the old file is gone only after
+  the copy succeeds.
+- The existing guards keep their pins: the schema-version assertions in
+  `StrategySignalLedgerBddSpec` and `EnsembleWeightsMigrationBddSpec` now read 15, and the
+  registry gains C-101 with the same guard rules as every other decision.
+
 ## [19.22] — 2026-12-07
 
 v1.0.52 removes the mode banner the operator circled and moves its advisories onto the

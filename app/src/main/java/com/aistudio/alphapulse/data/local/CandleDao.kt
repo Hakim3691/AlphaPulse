@@ -20,6 +20,10 @@ interface CandleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCandles(candles: List<CandleEntity>)
 
+    /** C-101: one-shot read used by the one-time workspace merge. */
+    @Query("SELECT * FROM htf_candles")
+    suspend fun snapshotCandles(): List<CandleEntity>
+
     @Query("DELETE FROM htf_candles WHERE symbol = :symbol AND interval = :interval")
     suspend fun clearCandles(symbol: String, interval: String)
 }

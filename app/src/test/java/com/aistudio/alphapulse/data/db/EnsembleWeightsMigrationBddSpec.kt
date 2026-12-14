@@ -71,8 +71,8 @@ class EnsembleWeightsMigrationBddSpec {
         val raw = upgraded.openHelper.writableDatabase
 
         assertEquals(
-            "Room must record the upgraded version (14 adds the C-99 retention column)",
-            14,
+            "Room must record the upgraded version (15 moves the workspace tables in, C-101)",
+            15,
             queryInt(raw, "PRAGMA user_version")
         )
         assertEquals(
@@ -196,7 +196,10 @@ class EnsembleWeightsMigrationBddSpec {
                 AppDatabase.MIGRATION_10_11,
                 AppDatabase.MIGRATION_11_12,
                 AppDatabase.MIGRATION_12_13,
-                AppDatabase.MIGRATION_13_14
+                AppDatabase.MIGRATION_13_14,
+                // C-101: an upgraded install must also walk 14 -> 15, where the four
+                // workspace tables join this database.
+                AppDatabase.MIGRATION_14_15
             )
         }
         return builder.build()

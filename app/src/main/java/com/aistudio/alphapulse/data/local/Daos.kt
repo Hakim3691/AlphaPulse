@@ -17,6 +17,10 @@ interface AssetDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAssets(assets: List<AssetEntity>)
 
+    /** C-101: one-shot read used by the one-time workspace merge. */
+    @Query("SELECT * FROM crypto_assets")
+    suspend fun snapshotAssets(): List<AssetEntity>
+
     @Query("DELETE FROM crypto_assets")
     suspend fun clearAssets()
 }
@@ -35,6 +39,10 @@ interface CampaignDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCampaigns(campaigns: List<CampaignEntity>)
 
+    /** C-101: one-shot read used by the one-time workspace merge. */
+    @Query("SELECT * FROM campaign_records")
+    suspend fun snapshotCampaigns(): List<CampaignEntity>
+
     @Query("UPDATE campaign_records SET status = :status WHERE id = :campaignId")
     suspend fun updateCampaignStatus(campaignId: String, status: String)
 
@@ -49,6 +57,17 @@ interface AuditTrailDao {
 
     @Insert
     suspend fun insertLog(log: AuditTrailEntity)
+
+    /** C-101: one-shot read used by the one-time workspace merge. */
+    @Query("SELECT * FROM audit_trail ORDER BY id ASC")
+    suspend fun snapshotLogs(): List<AuditTrailEntity>
+
+    /**
+     * C-101: the merge writes the legacy ids back, with `REPLACE`, so a retried copy
+     * rewrites the same rows instead of appending a second copy of the audit trail.
+     */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun replaceLogs(logs: List<AuditTrailEntity>)
 
     @Query("DELETE FROM audit_trail")
     suspend fun clearLogs()

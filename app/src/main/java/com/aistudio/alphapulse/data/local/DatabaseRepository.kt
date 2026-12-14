@@ -1,10 +1,16 @@
 package com.aistudio.alphapulse.data.local
 
+import com.aistudio.alphapulse.data.db.AppDatabase
 import com.aistudio.alphapulse.data.model.AuditLogAction
 import com.aistudio.alphapulse.data.model.AuditLogEntry
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+/**
+ * C-101: the workspace repository now writes to the app's one database. The type is
+ * [com.aistudio.alphapulse.data.db.AppDatabase]; the retired second database is only read
+ * once by [WorkspaceMerge].
+ */
 class DatabaseRepository(private val database: AppDatabase) {
 
     val allAssets: Flow<List<AssetEntity>> = database.assetDao().getAllAssets()

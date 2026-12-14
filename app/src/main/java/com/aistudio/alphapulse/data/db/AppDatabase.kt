@@ -16,6 +16,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.aistudio.alphapulse.data.local.AssetDao
+import com.aistudio.alphapulse.data.local.AssetEntity
+import com.aistudio.alphapulse.data.local.AuditTrailDao
+import com.aistudio.alphapulse.data.local.AuditTrailEntity
+import com.aistudio.alphapulse.data.local.CampaignDao
+import com.aistudio.alphapulse.data.local.CampaignEntity
+import com.aistudio.alphapulse.data.local.CandleDao
+import com.aistudio.alphapulse.data.local.CandleEntity
 
 @Database(
     entities = [PredictionEntity::class, ScreenedCoinEntity::class,
@@ -25,8 +33,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EnsembleWeightsEntity::class, ProactiveAuditLedgerEntity::class,
         PatternLedgerEntity::class, PatternSgdWeightsEntity::class,
         TradeIdeaEntity::class, ScreenedUniverseStateEntity::class,
-        StrategySignalLedgerEntity::class],
-    version = 14,
+        StrategySignalLedgerEntity::class,
+        // C-101: the workspace tables the retired `proactive_ms_db` used to own.
+        AssetEntity::class, CampaignEntity::class, AuditTrailEntity::class, CandleEntity::class],
+    version = 15,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -51,6 +61,18 @@ abstract class AppDatabase : RoomDatabase() {
 
     /** C-56: the §74 strategy signals, one row per strategy per bar. */
     abstract fun strategySignalLedgerDao(): StrategySignalLedgerDao
+
+    /** C-101: the live per-coin snapshots, moved here from the retired database. */
+    abstract fun assetDao(): AssetDao
+
+    /** C-101: the persisted campaign records. */
+    abstract fun campaignDao(): CampaignDao
+
+    /** C-101: the operator-visible audit trail. */
+    abstract fun auditTrailDao(): AuditTrailDao
+
+    /** C-101 / C-53: the §5 candle cache the universe screener reads. */
+    abstract fun candleDao(): CandleDao
 
     companion object {
         @Volatile
@@ -213,6 +235,17 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
+         * C-101: the four workspace tables join this database. One definition in
+         * [WorkspaceSchema] drives both the migration and the fresh install, and every
+         * statement is idempotent so a fixture stepped back to 14 upgrades cleanly.
+         */
+        internal val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                WorkspaceSchema.MIGRATION_14_15_SQL.forEach { db.execSQL(it) }
+            }
+        }
+
+        /**
          * A fresh install creates the catalogue table empty, so the published rows
          * are inserted here. Both paths share [CatalogueSchema.seedStatements], so a
          * fresh install and an upgrade can never hold different catalogues.
@@ -232,7 +265,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ).addMigrations(
                     MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
                     MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
-                    MIGRATION_12_13, MIGRATION_13_14
+                    MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15
                 )
                     .addCallback(CATALOGUE_SEED)
                     .fallbackToDestructiveMigration().build()

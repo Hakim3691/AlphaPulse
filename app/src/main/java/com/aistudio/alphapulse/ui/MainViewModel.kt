@@ -5,13 +5,13 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aistudio.alphapulse.BuildConfig
-import com.aistudio.alphapulse.data.local.AppDatabase
 import com.aistudio.alphapulse.data.local.AssetEntity
 import com.aistudio.alphapulse.data.local.CampaignEntity
 import com.aistudio.alphapulse.data.db.AppDatabase as AlphaDatabase
 import com.aistudio.alphapulse.data.local.DatabaseRepository
 import com.aistudio.alphapulse.data.local.ExecutionModeStore
 import com.aistudio.alphapulse.data.local.SessionStartStore
+import com.aistudio.alphapulse.data.local.WorkspaceMerge
 import com.aistudio.alphapulse.data.model.AuditLogAction
 import com.aistudio.alphapulse.data.model.AuditLogEntry
 import com.aistudio.alphapulse.data.model.BacktestMetrics
@@ -170,7 +170,13 @@ data class MainUiState(
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val db = AppDatabase.getDatabase(application)
+    /**
+     * C-101: one database. The workspace tables (assets, campaigns, audit trail and the
+     * candle cache) live in the same Room database as the predictions and the ledgers, so
+     * there is one schema to migrate and one backup story. The retired `proactive_ms_db`
+     * is read once in [init] and then deleted.
+     */
+    private val db = AlphaDatabase.getDatabase(application)
     private val repository = DatabaseRepository(db)
 
     /**
@@ -347,6 +353,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
+        // C-101: carry an installed user's workspace into the one database before the
+        // audit trail is observed, so the first paint shows the history it already had.
+        viewModelScope.launch {
+            runCatching { WorkspaceMerge.copyOnce(application, db) }
+        }
         applyStoredPaperWallet()
         loadInitialData()
         observeAuditLogs()
@@ -378,7 +389,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * campaign engine's universe source.
      */
     private suspend fun alphaPulseUniverseSnapshot(): UniverseSnapshot {
-        val alphaDb = AlphaDatabase.getDatabase(getApplication<Application>())
+        val alphaDb = db
         val screened = runCatching { alphaDb.screenedCoinDao().getAllScreenedCoins() }
             .getOrDefault(emptyList())
         if (screened.isEmpty()) {
