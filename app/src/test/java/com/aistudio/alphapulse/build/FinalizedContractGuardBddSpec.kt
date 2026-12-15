@@ -64,7 +64,8 @@ class FinalizedContractGuardBddSpec {
         // C-99 adds the ten-day universe retention and the selector's price honesty;
         // C-100 adds the exported Chronos-3 / TimesFM 3.0 artifacts and their pins.
         // C-101 merges the retired `proactive_ms_db` into the one database.
-        val expected = (1..101).map { "C-%02d".format(it) }.toSet()
+        // C-102 shows each venue advisory once per session.
+        val expected = (1..102).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision is a " +
                 "deliberate commit that updates its guard scenario and this registry, never " +

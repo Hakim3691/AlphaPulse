@@ -40,10 +40,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
 import com.aistudio.alphapulse.domain.decision.Needle3Engine
 import com.aistudio.alphapulse.engine.ReadinessProgress
+import com.aistudio.alphapulse.engine.VenueHealthVerdict
 import com.aistudio.alphapulse.ui.components.*
 import com.aistudio.alphapulse.ui.theme.BrandDark
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseUiState
-import com.aistudio.alphapulse.ui.MainViewModel
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 @Composable
@@ -63,11 +63,15 @@ fun AlphaPulseScreen(
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
 
-    // C-102: mark advisories as shown after the header composes, so they are
-    // removed from other tabs to avoid duplication.
-    LaunchedEffect(advisories) {
-        mainUiState.shownAdvisories += advisories
+    // C-102: the header shows only advisories this session has not shown yet, and
+    // records these as shown so a recomposition does not repeat them.
+    // rememberUpdatedState keeps the lambda fresh without restarting the effect.
+    val currentMainViewModel by rememberUpdatedState(mainViewModel)
+    val advisories = remember(mainUiState.venueHealth, mainUiState.executionMode, mainUiState.shownAdvisories) {
+        VenueHealthVerdict.assess(mainUiState.venueHealth, mainUiState.executionMode).advisories
+            .filterNot { it in mainUiState.shownAdvisories }
     }
+    LaunchedEffect(advisories) { currentMainViewModel.markAdvisoriesShown(advisories) }
 
     AlphaPulseMessages(viewModel, uiState.snackbarMessage, snackbarHostState)
 
@@ -103,7 +107,8 @@ fun AlphaPulseScreen(
                     mtfProgress = ReadinessProgress.badge("MTF", uiState.isMTFReady, uiState.mtfSettled),
                     htfProgress = ReadinessProgress.badge("HTF", uiState.isHTFReady, uiState.htfSettled),
                     evaluationContinuity = uiState.evaluationContinuity,
-                    onMenuOpenChange = { chrome.pin(it) }
+                    onMenuOpenChange = { chrome.pin(it) },
+                    advisories = advisories
                 )
             }
 
@@ -146,7 +151,6 @@ fun AlphaPulseScreenContent(
     viewModel: AlphaPulseViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // C-62/A4: opening the tab is what starts the screen, not constructing the host.

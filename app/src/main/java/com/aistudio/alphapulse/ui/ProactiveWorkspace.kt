@@ -121,7 +121,9 @@ data class ProactiveWorkspaceActions(
     /** C-63: close a mode refusal after reading why the mode did not switch. */
     val onDismissLiveModeGate: () -> Unit = {},
     /** C-63: take the operator to the Guardrails gate that holds the missing prerequisite. */
-    val onOpenGuardrails: () -> Unit = {}
+    val onOpenGuardrails: () -> Unit = {},
+    /** C-102: advisories the header has just shown, recorded so no tab repeats them. */
+    val onAdvisoriesShown: (List<String>) -> Unit = {}
 )
 
 /**
@@ -194,11 +196,14 @@ fun ProactiveWorkspaceScreen(
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
 
-    // C-102: mark advisories as shown after the header composes, so they are
-    // removed from other tabs to avoid duplication.
-    LaunchedEffect(advisories) {
-        viewModel.markAdvisoriesShown(advisories)
+    // C-102: the header shows only advisories this session has not shown yet, and
+    // records these as shown so a tab switch or a recomposition does not repeat them.
+    // The callback defaults to a no-op, so previews and the stateless spec stay quiet.
+    val advisories = remember(state.venueHealth, state.executionMode, state.shownAdvisories) {
+        VenueHealthVerdict.assess(state.venueHealth, state.executionMode).advisories
+            .filterNot { it in state.shownAdvisories }
     }
+    LaunchedEffect(advisories) { actions.onAdvisoriesShown(advisories) }
 
     Scaffold(
         modifier = modifier
@@ -262,10 +267,7 @@ fun ProactiveWorkspaceScreen(
                     ),
                     // C-63: the venue advisories in force ride the header's line-4 marquee;
                     // the workspace no longer mounts a mode banner.
-                    advisories = VenueHealthVerdict.assess(
-                        state.venueHealth,
-                        state.executionMode
-                    ).advisories
+                    advisories = advisories
                 )
             }
 
@@ -488,6 +490,7 @@ fun ProactiveWorkspaceScreen(
             onAdjustThreshold = viewModel::adjustThresholds,
             onResetThresholds = viewModel::resetThresholds,
             onDismissLiveModeGate = viewModel::dismissLiveModeGate,
+            onAdvisoriesShown = viewModel::markAdvisoriesShown,
             onOpenGuardrails = {
                 workspace = workspace.selectTab(ProactiveMsTab.GUARDRAILS)
                 viewModel.dismissLiveModeGate()

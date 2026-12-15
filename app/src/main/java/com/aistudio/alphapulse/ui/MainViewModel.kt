@@ -169,16 +169,8 @@ data class MainUiState(
     val shownAdvisories: Set<String> = emptySet(),
     /** Outcome of the most recent REST reconcile, so a stream gap stays visible. */
     val lastReconcile: ReconcileOutcome? = null
- )
+)
 
-
-    /** C-102: mark advisories as shown to avoid duplication across tabs. */
-    fun markAdvisoriesShown(advisories: List<String>)
-    {
-        _uiState.value = _uiState.value.copy(
-            shownAdvisories = (_uiState.value.shownAdvisories + advisories.toSet()).toSet()
-        )
-    }
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
@@ -318,6 +310,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    /** C-102: mark advisories as already shown, so no tab shows them again. */
+    fun markAdvisoriesShown(advisories: List<String>) {
+        if (advisories.isEmpty()) return
+        _uiState.value = _uiState.value.copy(
+            shownAdvisories = _uiState.value.shownAdvisories + advisories.toSet()
+        )
+    }
 
     private var activeDeltaJob: Job? = null
     private var orderBookJob: Job? = null
