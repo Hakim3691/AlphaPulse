@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 /**
  * Slot-aligned formation memory (C-72).

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 import java.io.File
 import java.security.MessageDigest

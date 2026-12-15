@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * C-61 — how long a measurement stays evidence, decided in one place.

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * C-57 — the layered gate: price first, then pattern and strategy as each proves itself.

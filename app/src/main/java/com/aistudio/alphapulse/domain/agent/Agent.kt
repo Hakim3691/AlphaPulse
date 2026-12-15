@@ -9,7 +9,7 @@
  * Spec Ref: §30, Gap §3 line 109
  */
 
-package com.aistudio.alphapulse.domain.agent
+package dev.daemonlogic.alphapulse.domain.agent
 
 import com.aistudio.alphapulse.domain.decision.DecisionState
 import com.aistudio.alphapulse.domain.decision.DecisionInputs

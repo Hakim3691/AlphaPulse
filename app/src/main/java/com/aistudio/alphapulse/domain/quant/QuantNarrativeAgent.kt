@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quant
+package dev.daemonlogic.alphapulse.domain.quant
 
 /**
  * Writes the plain-English explanation shown next to the numbers.

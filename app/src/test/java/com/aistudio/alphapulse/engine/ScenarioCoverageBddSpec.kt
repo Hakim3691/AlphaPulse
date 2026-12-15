@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import com.aistudio.alphapulse.data.model.MarketRegime
 import org.junit.Assert.assertEquals

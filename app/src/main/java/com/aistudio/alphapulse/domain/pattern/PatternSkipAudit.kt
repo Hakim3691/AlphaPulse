@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 /**
  * C-72: the `§73 skip` line is state, not an event.

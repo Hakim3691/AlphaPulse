@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quant
+package dev.daemonlogic.alphapulse.domain.quant
 
 /**
  * PredictionStateMachine - the legal life of a prediction, written down.

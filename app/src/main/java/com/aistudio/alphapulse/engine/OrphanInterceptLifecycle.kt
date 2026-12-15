@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner

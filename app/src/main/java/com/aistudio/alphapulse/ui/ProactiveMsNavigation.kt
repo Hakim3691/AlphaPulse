@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 /**
  * §72 / Contract C-22 — the six primary tabs and the one symbol the whole workspace

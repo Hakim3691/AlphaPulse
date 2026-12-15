@@ -35,7 +35,7 @@
    Adaptive Ensemble Learning
  */
 
-package com.aistudio.alphapulse.release
+package dev.daemonlogic.alphapulse.release
 
 /** Verifies the architectural change is implemented */
 object ArchitecturalChangeValidator {

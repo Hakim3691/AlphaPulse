@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import com.aistudio.alphapulse.data.model.VenueHealth

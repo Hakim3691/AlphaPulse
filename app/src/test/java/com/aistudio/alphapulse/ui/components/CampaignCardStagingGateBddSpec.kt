@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule

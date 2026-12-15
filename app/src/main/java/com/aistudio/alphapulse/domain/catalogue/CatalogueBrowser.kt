@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.catalogue
+package dev.daemonlogic.alphapulse.domain.catalogue
 
 /**
  * Phase 1 §3.1: the catalogue's four-category tabs plus favourites.

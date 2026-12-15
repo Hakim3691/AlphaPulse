@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.db
+package dev.daemonlogic.alphapulse.data.db
 
 /**
  * The typed queries used to read and write the database.

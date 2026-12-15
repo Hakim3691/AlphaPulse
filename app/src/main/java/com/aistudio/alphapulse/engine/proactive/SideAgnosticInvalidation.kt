@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 /**
  * §28 — the side-agnostic invalidation model.

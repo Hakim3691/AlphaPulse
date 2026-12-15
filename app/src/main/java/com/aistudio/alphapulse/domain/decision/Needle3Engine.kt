@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types

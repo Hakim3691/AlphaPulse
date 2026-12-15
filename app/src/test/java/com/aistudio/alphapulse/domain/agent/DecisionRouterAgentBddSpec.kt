@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.agent
+package dev.daemonlogic.alphapulse.domain.agent
 
 import com.aistudio.alphapulse.domain.decision.DecisionInputs
 import com.aistudio.alphapulse.domain.decision.DecisionRouter

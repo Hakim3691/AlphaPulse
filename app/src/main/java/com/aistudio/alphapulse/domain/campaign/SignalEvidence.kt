@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * C-57 — evidence before advice: a horizon's forecast feeds a campaign only once this

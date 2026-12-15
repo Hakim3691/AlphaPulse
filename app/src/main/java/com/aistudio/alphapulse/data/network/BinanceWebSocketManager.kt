@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.network
+package dev.daemonlogic.alphapulse.data.network
 
 /**
  * The live market-data feed.

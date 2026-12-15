@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml
+package dev.daemonlogic.alphapulse.domain.ml
 
 /**
  * ModelBenchmark - chooses which forecasting model earns a place on the device.

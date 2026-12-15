@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.service
+package dev.daemonlogic.alphapulse.service
 
 import com.aistudio.alphapulse.domain.quality.DataQualityEngine
 import com.aistudio.alphapulse.domain.quality.DataQualityInput

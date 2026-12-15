@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.repository
+package dev.daemonlogic.alphapulse.data.repository
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

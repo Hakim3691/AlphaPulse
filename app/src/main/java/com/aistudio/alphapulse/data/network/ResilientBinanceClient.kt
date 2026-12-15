@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.network
+package dev.daemonlogic.alphapulse.data.network
 
 /**
  * A network client that keeps working when the network does not.

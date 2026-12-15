@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.local
+package dev.daemonlogic.alphapulse.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert

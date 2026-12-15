@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.model
+package dev.daemonlogic.alphapulse.model
 
 import com.aistudio.alphapulse.data.model.WorkManagerScheduler
 import org.junit.Assert.assertEquals

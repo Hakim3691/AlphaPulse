@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.security
+package dev.daemonlogic.alphapulse.data.security
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 import com.aistudio.alphapulse.data.db.PatternLedgerEntity
 import com.aistudio.alphapulse.domain.presentation.SgdActionTag

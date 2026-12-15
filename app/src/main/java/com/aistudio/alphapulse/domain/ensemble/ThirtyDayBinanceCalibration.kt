@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ensemble
+package dev.daemonlogic.alphapulse.domain.ensemble
 
 /**
  * §66 / Contract C-18 — the 30-day multi-horizon calibration tiers.

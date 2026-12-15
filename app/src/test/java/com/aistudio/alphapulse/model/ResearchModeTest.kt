@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.model
+package dev.daemonlogic.alphapulse.model
 
 import com.aistudio.alphapulse.domain.quant.DepthTier
 import com.aistudio.alphapulse.domain.quant.ModelState

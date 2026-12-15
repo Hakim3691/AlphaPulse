@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.network
+package dev.daemonlogic.alphapulse.data.network
 
 import com.aistudio.alphapulse.domain.pattern.PatternHorizon
 

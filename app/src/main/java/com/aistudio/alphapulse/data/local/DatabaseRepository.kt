@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.local
+package dev.daemonlogic.alphapulse.data.local
 
 import com.aistudio.alphapulse.data.db.AppDatabase
 import com.aistudio.alphapulse.data.model.AuditLogAction

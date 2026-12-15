@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import java.text.SimpleDateFormat
 import java.util.Date

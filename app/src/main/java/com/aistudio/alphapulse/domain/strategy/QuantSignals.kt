@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.strategy
+package dev.daemonlogic.alphapulse.domain.strategy
 
 import kotlin.math.max
 import kotlin.math.sqrt

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import com.aistudio.alphapulse.domain.ensemble.CalibrationHorizons
 import com.aistudio.alphapulse.domain.ensemble.CalibrationPlanSource

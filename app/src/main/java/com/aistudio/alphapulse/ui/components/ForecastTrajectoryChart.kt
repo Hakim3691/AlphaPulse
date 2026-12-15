@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 /**
  * Draws the forecast cone: expected price plus its probability band.

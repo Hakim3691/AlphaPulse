@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import java.io.File
 import java.security.MessageDigest

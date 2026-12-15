@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
 import com.aistudio.alphapulse.data.db.DecisionRecordEntity
 import com.aistudio.alphapulse.data.repository.DecisionLedgerRow

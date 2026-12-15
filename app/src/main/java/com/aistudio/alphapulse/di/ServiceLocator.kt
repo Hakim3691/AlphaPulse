@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.di
+package dev.daemonlogic.alphapulse.di
 
 import android.content.Context
 import com.aistudio.alphapulse.data.db.AppDatabase

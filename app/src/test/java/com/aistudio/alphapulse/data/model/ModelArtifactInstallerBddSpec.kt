@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient

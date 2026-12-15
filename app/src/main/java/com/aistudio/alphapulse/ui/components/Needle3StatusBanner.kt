@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 /**
  * Needle 3 engine status banner.

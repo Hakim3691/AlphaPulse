@@ -1,13 +1,13 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
-import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
+import dev.daemonlogic.alphapulse.data.repository.DecisionLedgerRow
 
 /**
  * §21 / C-29 — which verdict the ledger should read as still in force.
  *
  * Why this exists
  * ---------------
- * Coalescing ([com.aistudio.alphapulse.data.repository.DecisionCoalescing]) writes one
+ * Coalescing ([dev.daemonlogic.alphapulse.data.repository.DecisionCoalescing]) writes one
  * row per verdict, not one per evaluation cycle, so the row a quiet coin shows is the
  * `NEUTRAL` that is *still* its call — it just looked identical to a stale row from
  * hours ago, because nothing on the row said so. The newest verdict per coin and

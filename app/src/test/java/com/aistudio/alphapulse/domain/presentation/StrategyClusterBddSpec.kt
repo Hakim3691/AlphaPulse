@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
 import com.aistudio.alphapulse.domain.strategy.SignalDirection
 import com.aistudio.alphapulse.domain.strategy.StrategySignal

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 /** Market candlestick/kline point with all fields needed for TSFM prediction input and UI charting. */
 data class ChartPoint(

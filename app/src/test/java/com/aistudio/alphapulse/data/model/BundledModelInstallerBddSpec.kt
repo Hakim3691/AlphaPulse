@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 import java.io.ByteArrayInputStream
 import java.io.File

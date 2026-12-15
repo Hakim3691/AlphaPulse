@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.strategy
+package dev.daemonlogic.alphapulse.domain.strategy
 
 /**
  * The seven technical screeners of §3's "Auxiliary Confluence Screeners".

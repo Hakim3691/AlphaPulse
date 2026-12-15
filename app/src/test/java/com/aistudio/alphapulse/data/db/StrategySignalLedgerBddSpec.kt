@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.db
+package dev.daemonlogic.alphapulse.data.db
 
 import com.aistudio.alphapulse.domain.strategy.SignalDirection
 import com.aistudio.alphapulse.domain.strategy.StrategySignal

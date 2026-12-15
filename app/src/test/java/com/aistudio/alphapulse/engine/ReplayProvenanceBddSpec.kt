@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

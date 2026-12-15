@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 /**
  * §38 — the paper-trading evidence source the Scaled Live gate reads.

@@ -50,7 +50,7 @@ val gitCommitCount: Provider<Int> = providers.exec {
 }.standardOutput.asText.map { it.trim().toIntOrNull() ?: 0 }
 
 android {
-  namespace = "com.aistudio.alphapulse"
+  namespace = "dev.daemonlogic.alphapulse"
 
   // Phase 1 D4/§5: the auto-trader is delivered on demand, not compiled into the
   // base APK. The base module only knows the :core_contract interface.
@@ -58,7 +58,7 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.alphapulse.kxmpzq"
+    applicationId = "dev.daemonlogic.alphapulse"
     minSdk = 24
     targetSdk = 36
 

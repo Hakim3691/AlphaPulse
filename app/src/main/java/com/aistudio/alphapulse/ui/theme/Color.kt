@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.theme
+package dev.daemonlogic.alphapulse.ui.theme
 
 /**
  * The brand colours used across the app.

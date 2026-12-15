@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 import com.aistudio.alphapulse.data.model.BoardRole
 import com.aistudio.alphapulse.data.model.Campaign

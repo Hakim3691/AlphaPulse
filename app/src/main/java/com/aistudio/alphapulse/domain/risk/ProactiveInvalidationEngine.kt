@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.risk
+package dev.daemonlogic.alphapulse.domain.risk
 
 /**
  * §69 / Contract C-20 — the cancellation-first invalidation decision.

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 /**
  * DecisionModelCatalog - the single place that describes the decision models we

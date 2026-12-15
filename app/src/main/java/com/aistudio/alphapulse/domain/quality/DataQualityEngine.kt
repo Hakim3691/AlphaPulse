@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quality
+package dev.daemonlogic.alphapulse.domain.quality
 
 /**
  * DataQualityEngine - one verdict on whether the market data in hand can be trusted.

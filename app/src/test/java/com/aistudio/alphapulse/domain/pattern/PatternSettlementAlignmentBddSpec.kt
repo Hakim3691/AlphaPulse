@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

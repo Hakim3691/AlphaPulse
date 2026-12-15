@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.db
+package dev.daemonlogic.alphapulse.data.db
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

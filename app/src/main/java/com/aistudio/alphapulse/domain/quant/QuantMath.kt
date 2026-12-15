@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quant
+package dev.daemonlogic.alphapulse.domain.quant
 
 import com.aistudio.alphapulse.domain.quant.ConfluenceAlphaResult
 import com.aistudio.alphapulse.domain.quant.DepthSnapshot

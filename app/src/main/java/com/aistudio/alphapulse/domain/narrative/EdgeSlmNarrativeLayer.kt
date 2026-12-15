@@ -1,6 +1,6 @@
-package com.aistudio.alphapulse.domain.narrative
+package dev.daemonlogic.alphapulse.domain.narrative
 
-import com.aistudio.alphapulse.domain.quant.ModelState
+import dev.daemonlogic.alphapulse.domain.quant.ModelState
 
 /** 
  * Edge SLM Narrative Layer - §59 AI Narrator Requirements

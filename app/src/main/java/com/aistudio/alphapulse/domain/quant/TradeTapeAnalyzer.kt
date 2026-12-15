@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quant
+package dev.daemonlogic.alphapulse.domain.quant
 
 /**
  * TradeTapeAnalyzer - reads the live trade stream the way a desk reads a tape.

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse
+package dev.daemonlogic.alphapulse
 
 import android.content.Context
 import androidx.room.Room

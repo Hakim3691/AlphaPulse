@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml
+package dev.daemonlogic.alphapulse.domain.ml
 
 import com.aistudio.alphapulse.data.model.ChartPoint
 

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.viewmodel
+package dev.daemonlogic.alphapulse.ui.viewmodel
 
 /**
  * The bridge between the engine and the screen.

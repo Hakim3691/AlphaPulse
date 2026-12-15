@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.db
+package dev.daemonlogic.alphapulse.data.db
 
 import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
 import org.junit.Assert.assertEquals

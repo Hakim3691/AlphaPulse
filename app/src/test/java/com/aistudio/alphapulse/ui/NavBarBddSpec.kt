@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule

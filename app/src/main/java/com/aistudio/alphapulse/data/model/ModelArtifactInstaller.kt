@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

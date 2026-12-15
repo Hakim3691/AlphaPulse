@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.core
+package dev.daemonlogic.alphapulse.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

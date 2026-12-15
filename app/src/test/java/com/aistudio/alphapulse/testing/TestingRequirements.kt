@@ -42,7 +42,7 @@
  *   - process death
  */
 
-package com.aistudio.alphapulse.testing
+package dev.daemonlogic.alphapulse.testing
 
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

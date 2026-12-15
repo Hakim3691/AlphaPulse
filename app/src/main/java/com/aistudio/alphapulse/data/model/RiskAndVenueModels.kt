@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 enum class ExecutionMode(val displayName: String, val badgeColorHex: Long) {
     SHADOW("Shadow Mode", 0xFF4EC287),     // Generate campaigns and alerts only — institutional green

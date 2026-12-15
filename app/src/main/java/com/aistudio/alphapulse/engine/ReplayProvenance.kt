@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 /**
  * C-83 — a replay benchmark names the coin it was measured on.

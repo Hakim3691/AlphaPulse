@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
 import java.util.Locale
 import kotlin.math.abs

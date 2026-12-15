@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
 import java.io.File
 import org.junit.Assert.assertEquals

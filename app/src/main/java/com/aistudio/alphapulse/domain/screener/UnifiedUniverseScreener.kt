@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.screener
+package dev.daemonlogic.alphapulse.domain.screener
 
 /**
  * §65 / Contract C-17 — the unified institutional universe gate.

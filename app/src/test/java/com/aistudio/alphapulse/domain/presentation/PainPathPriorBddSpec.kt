@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
 import com.aistudio.alphapulse.domain.decision.DecisionSource
 import org.junit.Assert.assertEquals

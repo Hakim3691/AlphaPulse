@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 import com.aistudio.alphapulse.data.model.ExecutionMode
 import org.junit.Assert.assertEquals

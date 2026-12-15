@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * §22's four-component staging precondition.

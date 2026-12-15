@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ensemble
+package dev.daemonlogic.alphapulse.domain.ensemble
 
 /**
  * Model Disagreement Detection Engine - Phase 3 stub

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

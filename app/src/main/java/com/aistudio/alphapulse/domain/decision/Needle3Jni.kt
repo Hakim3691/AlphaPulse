@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 /**
  * The raw JNI surface of the vendored Cactus Needle 3 engine (§30).

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 import android.content.Context
 import android.content.SharedPreferences

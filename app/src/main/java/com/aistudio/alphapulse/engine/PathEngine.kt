@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import com.aistudio.alphapulse.data.model.CandidatePath
 import com.aistudio.alphapulse.data.model.CryptoAsset

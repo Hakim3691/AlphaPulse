@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.model
+package dev.daemonlogic.alphapulse.ui.model
 
 enum class AppMode {
     ALPHA_PULSE,

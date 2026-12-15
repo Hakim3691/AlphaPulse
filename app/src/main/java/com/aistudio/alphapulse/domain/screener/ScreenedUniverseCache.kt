@@ -1,6 +1,6 @@
-package com.aistudio.alphapulse.domain.screener
+package dev.daemonlogic.alphapulse.domain.screener
 
-import com.aistudio.alphapulse.data.model.ScreenedCoin
+import dev.daemonlogic.alphapulse.data.model.ScreenedCoin
 
 /**
  * C-37 — the screened universe as it is cached, with its age.

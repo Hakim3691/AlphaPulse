@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.theme
+package dev.daemonlogic.alphapulse.ui.theme
 
 import java.io.File
 import org.junit.Assert.assertTrue

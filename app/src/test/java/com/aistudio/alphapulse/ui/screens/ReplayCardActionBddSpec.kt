@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.screens
+package dev.daemonlogic.alphapulse.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag

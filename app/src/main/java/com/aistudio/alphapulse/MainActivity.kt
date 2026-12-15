@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse
+package dev.daemonlogic.alphapulse
 
 /**
  * The app's front door.

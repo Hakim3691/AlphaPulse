@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.viewmodel
+package dev.daemonlogic.alphapulse.ui.viewmodel
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

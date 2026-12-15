@@ -14,7 +14,7 @@
  * Per SPEC §56: "Engineering diagnostics screen showing WS/REST latency,
  * data freshness, CPU/memory/battery, inference/DB latency, model errors"
  */
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

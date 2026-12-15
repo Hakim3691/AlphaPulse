@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.profiling
+package dev.daemonlogic.alphapulse.profiling
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.service
+package dev.daemonlogic.alphapulse.service
 
 /** 
  * The long-running background service.

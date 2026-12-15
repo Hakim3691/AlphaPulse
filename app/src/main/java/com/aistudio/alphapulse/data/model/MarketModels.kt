@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 /**
  * Application-layer data models (UI-facing DTOs shared between repository,

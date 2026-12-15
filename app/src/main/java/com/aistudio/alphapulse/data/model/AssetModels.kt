@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 enum class MarketRegime(val label: String, val shortDesc: String) {
     BULLISH_CONTINUATION("Bullish Continuation", "HTF rising/reclaimed; buy pullbacks"),

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 import com.aistudio.alphapulse.data.model.BoardRole
 

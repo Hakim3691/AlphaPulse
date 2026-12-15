@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import kotlinx.coroutines.runBlocking
 import org.junit.After

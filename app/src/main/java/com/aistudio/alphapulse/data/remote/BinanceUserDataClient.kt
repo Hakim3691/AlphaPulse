@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.remote
+package dev.daemonlogic.alphapulse.data.remote
 
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking

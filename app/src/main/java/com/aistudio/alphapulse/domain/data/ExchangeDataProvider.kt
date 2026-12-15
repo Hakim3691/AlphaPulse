@@ -6,10 +6,10 @@
  * Spec Ref: FR-004 §2, FR-005 §2, Gap §2 line 14
  */
 
-package com.aistudio.alphapulse.domain.data
+package dev.daemonlogic.alphapulse.domain.data
 
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.domain.quant.*
+import dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+import dev.daemonlogic.alphapulse.domain.quant.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 

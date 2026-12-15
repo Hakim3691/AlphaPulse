@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.viewmodel
+package dev.daemonlogic.alphapulse.ui.viewmodel
 
 import com.aistudio.alphapulse.data.model.FilterBadgeData
 import com.aistudio.alphapulse.data.model.ScreenedCoin

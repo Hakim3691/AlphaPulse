@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quality
+package dev.daemonlogic.alphapulse.domain.quality
 
 import kotlin.math.min
 

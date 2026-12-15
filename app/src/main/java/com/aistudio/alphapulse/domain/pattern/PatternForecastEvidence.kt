@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 /**
  * The mounted TSFM ensemble's read on one pattern horizon.

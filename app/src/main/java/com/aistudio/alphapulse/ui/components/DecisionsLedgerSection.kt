@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 /**
  * The trade decisions ledger: every §29 verdict the router recorded, graded.

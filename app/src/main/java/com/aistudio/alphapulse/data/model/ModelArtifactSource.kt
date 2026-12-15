@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 /** Public Hugging Face artifact host; overridable for mirrors and tests. */
 const val HUGGING_FACE_BASE_URL = "https://huggingface.co"

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertCountEquals

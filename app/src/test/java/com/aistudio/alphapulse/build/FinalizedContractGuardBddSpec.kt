@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.build
+package dev.daemonlogic.alphapulse.build
 
 import com.aistudio.alphapulse.data.model.ModelArtifacts
 import java.io.File

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

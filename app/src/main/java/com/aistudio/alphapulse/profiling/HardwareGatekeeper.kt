@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.profiling
+package dev.daemonlogic.alphapulse.profiling
 
 import android.app.ActivityManager
 import android.content.Context

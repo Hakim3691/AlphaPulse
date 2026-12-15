@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 /**
  * Listen-key lifecycle for the venue user-data stream, as a pure state machine.

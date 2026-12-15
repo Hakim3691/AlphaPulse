@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.validation
+package dev.daemonlogic.alphapulse.domain.validation
 
 /**
  * LeakageGuard - proves that a prediction never saw the future.

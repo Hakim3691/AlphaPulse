@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 /**
  * Phase 1 §7: the base shell that hosts AlphaPulse and, after the simulated

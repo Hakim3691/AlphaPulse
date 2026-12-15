@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
 import com.aistudio.alphapulse.domain.quant.ModelState

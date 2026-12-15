@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml.onnx
+package dev.daemonlogic.alphapulse.domain.ml.onnx
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment

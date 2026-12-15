@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml.onnx
+package dev.daemonlogic.alphapulse.domain.ml.onnx
 
 import com.aistudio.alphapulse.data.model.ModelArtifacts
 

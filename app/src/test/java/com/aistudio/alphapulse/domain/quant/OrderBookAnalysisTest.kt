@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quant
+package dev.daemonlogic.alphapulse.domain.quant
 
 import com.aistudio.alphapulse.domain.ml.LobFeatureBuilder
 import com.aistudio.alphapulse.domain.ml.LobFeatureVector

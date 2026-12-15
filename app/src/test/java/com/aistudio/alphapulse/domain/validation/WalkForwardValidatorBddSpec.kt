@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.validation
+package dev.daemonlogic.alphapulse.domain.validation
 
 import com.aistudio.alphapulse.domain.quant.KlineData
 import org.junit.Assert.assertEquals

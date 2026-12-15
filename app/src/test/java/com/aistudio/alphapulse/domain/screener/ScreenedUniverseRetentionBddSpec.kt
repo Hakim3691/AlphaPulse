@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.screener
+package dev.daemonlogic.alphapulse.domain.screener
 
 import com.aistudio.alphapulse.data.model.FilterBadgeData
 import com.aistudio.alphapulse.data.model.ScreenedCoin

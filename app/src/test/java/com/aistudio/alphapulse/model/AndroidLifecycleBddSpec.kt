@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.model
+package dev.daemonlogic.alphapulse.model
 
 import androidx.lifecycle.ViewModel
 import org.junit.Assert.assertEquals

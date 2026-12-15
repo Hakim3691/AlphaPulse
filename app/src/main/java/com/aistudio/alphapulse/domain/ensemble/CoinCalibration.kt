@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ensemble
+package dev.daemonlogic.alphapulse.domain.ensemble
 
 import com.aistudio.alphapulse.domain.quant.ModelState
 import kotlin.math.sqrt

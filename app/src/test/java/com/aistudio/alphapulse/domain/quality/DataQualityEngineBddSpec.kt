@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.quality
+package dev.daemonlogic.alphapulse.domain.quality
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

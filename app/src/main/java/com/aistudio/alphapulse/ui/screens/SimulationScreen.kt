@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.screens
+package dev.daemonlogic.alphapulse.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

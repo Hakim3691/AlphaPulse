@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.theme
+package dev.daemonlogic.alphapulse.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider

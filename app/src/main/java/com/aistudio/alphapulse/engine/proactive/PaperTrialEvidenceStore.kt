@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine.proactive
+package dev.daemonlogic.alphapulse.engine.proactive
 
 import java.nio.charset.StandardCharsets
 import java.util.zip.CRC32

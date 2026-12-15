@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.theme
+package dev.daemonlogic.alphapulse.ui.theme
 
 /**
  * The app theme: colour scheme plus light/dark handling.

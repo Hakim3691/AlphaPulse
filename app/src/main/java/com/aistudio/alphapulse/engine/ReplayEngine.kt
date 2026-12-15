@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.engine
+package dev.daemonlogic.alphapulse.engine
 
 import com.aistudio.alphapulse.data.model.BacktestMetrics
 import com.aistudio.alphapulse.data.model.BoardRole

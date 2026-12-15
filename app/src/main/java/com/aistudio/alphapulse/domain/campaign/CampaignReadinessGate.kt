@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * §68 / Contract C-19 — the gate a campaign must pass before it may arm orders.

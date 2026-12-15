@@ -6,7 +6,7 @@
  * Spec Ref: FR-004 §2, FR-005 §2, Gap §2 line 14
  */
 
-package com.aistudio.alphapulse.data.network
+package dev.daemonlogic.alphapulse.data.network
 
 import com.aistudio.alphapulse.domain.data.ExchangeDataProvider
 import com.aistudio.alphapulse.domain.data.TickerSnapshot

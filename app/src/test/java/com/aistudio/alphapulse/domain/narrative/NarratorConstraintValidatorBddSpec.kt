@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.narrative
+package dev.daemonlogic.alphapulse.domain.narrative
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

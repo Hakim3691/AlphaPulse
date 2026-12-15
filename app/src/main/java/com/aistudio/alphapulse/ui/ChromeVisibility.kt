@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 /**
  * The one auto-hide state machine behind both pieces of fixed chrome.

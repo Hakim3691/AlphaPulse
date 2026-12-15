@@ -10,7 +10,7 @@
  * Release 4: Edge Intelligence
  */
 
-package com.aistudio.alphapulse.release
+package dev.daemonlogic.alphapulse.release
 
 /** Release 1: Native Parity - reproduce HTML5 functionality */
 data class Release1_NativeParity(

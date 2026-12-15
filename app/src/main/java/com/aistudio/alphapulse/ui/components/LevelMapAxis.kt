@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui.components
+package dev.daemonlogic.alphapulse.ui.components
 
 import com.aistudio.alphapulse.data.model.LevelMap
 import com.aistudio.alphapulse.data.model.LevelZone

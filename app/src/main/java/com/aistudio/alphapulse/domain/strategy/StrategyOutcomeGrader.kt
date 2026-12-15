@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.strategy
+package dev.daemonlogic.alphapulse.domain.strategy
 
 /**
  * C-58 — a §74 strategy signal is graded, not merely recorded.

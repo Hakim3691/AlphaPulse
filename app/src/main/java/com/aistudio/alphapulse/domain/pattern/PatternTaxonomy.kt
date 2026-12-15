@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.pattern
+package dev.daemonlogic.alphapulse.domain.pattern
 
 /**
  * The verified formation vocabulary and the horizons each formation belongs to.

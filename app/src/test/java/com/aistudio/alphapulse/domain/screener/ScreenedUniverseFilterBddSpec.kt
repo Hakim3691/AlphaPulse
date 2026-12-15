@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.screener
+package dev.daemonlogic.alphapulse.domain.screener
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

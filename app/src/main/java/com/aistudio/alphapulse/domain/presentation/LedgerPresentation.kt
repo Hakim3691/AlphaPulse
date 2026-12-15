@@ -1,9 +1,9 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.decision.DecisionState
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+import dev.daemonlogic.alphapulse.domain.decision.DecisionState
+import dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+import dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.exp

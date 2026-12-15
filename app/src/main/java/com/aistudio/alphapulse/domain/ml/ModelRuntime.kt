@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml
+package dev.daemonlogic.alphapulse.domain.ml
 
 import java.io.Closeable
 import java.io.File

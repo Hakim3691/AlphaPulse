@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.ui
+package dev.daemonlogic.alphapulse.ui
 
 import com.aistudio.alphapulse.engine.ReplayEngine
 import java.text.DecimalFormat

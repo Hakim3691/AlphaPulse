@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.risk
+package dev.daemonlogic.alphapulse.domain.risk
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

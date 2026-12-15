@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.ml
+package dev.daemonlogic.alphapulse.domain.ml
 
 import com.aistudio.alphapulse.domain.quant.DepthTier
 import org.junit.Assert.assertEquals

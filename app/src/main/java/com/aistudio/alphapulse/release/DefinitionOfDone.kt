@@ -5,7 +5,7 @@
  * merely because it reproduces the UI. It shall be considered complete when it can:
  */
 
-package com.aistudio.alphapulse.release
+package dev.daemonlogic.alphapulse.release
 
 /** Core functionality criteria (1-10) */
 object CoreCriteria {

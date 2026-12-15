@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.build
+package dev.daemonlogic.alphapulse.build
 
 import java.io.File
 import org.junit.Assert.assertFalse

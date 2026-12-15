@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.core
+package dev.daemonlogic.alphapulse.core
 
 import java.util.Locale
 import kotlin.math.abs

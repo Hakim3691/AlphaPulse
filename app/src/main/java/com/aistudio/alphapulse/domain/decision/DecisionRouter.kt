@@ -14,7 +14,7 @@
  * The router shall not override the raw forecasts without recording the reason.
  */
 
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import com.aistudio.alphapulse.domain.quant.ModelState
 import com.aistudio.alphapulse.domain.quant.MarkovRegimeResult

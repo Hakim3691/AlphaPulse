@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.validation
+package dev.daemonlogic.alphapulse.domain.validation
 
 /**
  * §70 / Contract C-21 — the walk-forward sweep that chooses `ProactiveMS_MaxLoss_R`.

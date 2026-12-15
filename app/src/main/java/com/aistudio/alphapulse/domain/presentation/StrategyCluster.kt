@@ -1,6 +1,6 @@
-package com.aistudio.alphapulse.domain.presentation
+package dev.daemonlogic.alphapulse.domain.presentation
 
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+import dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 
 /**
  * C-90 — correlated rules are one view, not several confirmations.

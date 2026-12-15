@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.screener
+package dev.daemonlogic.alphapulse.domain.screener
 
 import kotlin.math.abs
 

@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.data.model
+package dev.daemonlogic.alphapulse.data.model
 
 /**
  * Chooses which forecasting models are allowed to run, and keeps their state.

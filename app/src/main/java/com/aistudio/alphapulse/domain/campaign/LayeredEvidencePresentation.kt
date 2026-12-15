@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.campaign
+package dev.daemonlogic.alphapulse.domain.campaign
 
 /**
  * C-58 — the Guardrails readout of which evidence layers are live for the inspected coin.

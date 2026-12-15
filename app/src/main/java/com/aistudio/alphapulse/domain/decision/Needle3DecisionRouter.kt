@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.decision
+package dev.daemonlogic.alphapulse.domain.decision
 
 import com.aistudio.alphapulse.data.model.ModelArtifacts
 import com.aistudio.alphapulse.data.model.ModelDownloadStore

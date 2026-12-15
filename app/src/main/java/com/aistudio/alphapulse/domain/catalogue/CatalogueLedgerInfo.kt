@@ -1,4 +1,4 @@
-package com.aistudio.alphapulse.domain.catalogue
+package dev.daemonlogic.alphapulse.domain.catalogue
 
 /**
  * C-66 — the 44 catalogue setups are reachable from the ledgers they inform.
