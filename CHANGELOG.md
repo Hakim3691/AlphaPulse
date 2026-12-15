@@ -219,8 +219,7 @@ of the card.
   wallet re-plans the visible book.
 - **A flat verdict quotes the router (C-96).** `Quorum Failure: Minimum 2 Model Votes Required`
   and `0 of 2 required independent model votes` were never measured; the card now prints the
-  router's real reason, e.g. `Deterministic Fallback: Needle 3 withheld its route
-  (decide_strong_long)`, and the next step to change it.
+  router's real reason, e.g. `Deterministic Fallback: AI Decision Engine withheld its route (decide_strong_long)`, and the next step to change it.
 - **Every regime has two replays (C-97).** Eight scenarios, two per `MarketRegime`, unique ids
   and seeds; coverage is counted by regime (`8 scenarios · 4/4 regimes covered`).
 - **The campaign-card header cannot overlap (C-98).** The title takes only the width the role and

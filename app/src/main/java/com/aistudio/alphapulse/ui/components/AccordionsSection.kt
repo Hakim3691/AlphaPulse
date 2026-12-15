@@ -289,8 +289,8 @@ fun AccordionsSection(
                     Text(
                         text = buildString {
                             append("ML Integration: W_k (Kinematic) + W_p (LOB Pain) + W_α (FRVP 50-Bin / VWAP / UQ-LOB)")
-                            if (EnsembleWeighting.CHRONOS_ID in mountedExtraIds) append(" + W4 (Chronos-3)")
-                            if (EnsembleWeighting.TIMESFM_ID in mountedExtraIds) append(" + W5 (TimesFM)")
+                            if (EnsembleWeighting.CHRONOS_ID in mountedExtraIds) append(" + W4 (Price Pattern Engine)")
+                            if (EnsembleWeighting.TIMESFM_ID in mountedExtraIds) append(" + W5 (HTF Trajectory Engine)")
                         },
                         color = TextTertiary,
                         fontSize = 10.sp,
