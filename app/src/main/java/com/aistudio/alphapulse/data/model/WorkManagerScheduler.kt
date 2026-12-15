@@ -19,9 +19,9 @@ import androidx.work.WorkerParameters
  */
 object WorkManagerScheduler {
 
-    const val WORK_NAME_DATA_REFRESH = "com.aistudio.alphapulse.work.dataRefresh"
-    const val WORK_NAME_MODEL_REEVAL = "com.aistudio.alphapulse.work.modelReeval"
-    const val WORK_NAME_STATE_SYNC = "com.aistudio.alphapulse.work.stateSync"
+    const val WORK_NAME_DATA_REFRESH = "dev.daemonlogic.alphapulse.work.dataRefresh"
+    const val WORK_NAME_MODEL_REEVAL = "dev.daemonlogic.alphapulse.work.modelReeval"
+    const val WORK_NAME_STATE_SYNC = "dev.daemonlogic.alphapulse.work.stateSync"
 
     /** Periodic intervals, in minutes. WorkManager requires at least 15. */
     const val DATA_REFRESH_INTERVAL_MINUTES = 15L

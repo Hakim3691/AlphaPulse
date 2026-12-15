@@ -3,14 +3,14 @@ package dev.daemonlogic.alphapulse.data.network
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
-import com.aistudio.alphapulse.domain.ml.TsfmInput
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecaster
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.repository.AlphaPulseRepository
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecast
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecaster
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking

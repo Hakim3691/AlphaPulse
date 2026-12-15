@@ -31,14 +31,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBearish
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandBullish
-import com.aistudio.alphapulse.ui.theme.BrandCard
-import com.aistudio.alphapulse.ui.theme.TextPrimary
-import com.aistudio.alphapulse.ui.theme.TextSecondary
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBearish
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandBullish
+dev.daemonlogic.alphapulse.ui.theme.BrandCard
+dev.daemonlogic.alphapulse.ui.theme.TextPrimary
+dev.daemonlogic.alphapulse.ui.theme.TextSecondary
 
 /**
  * The settled-rows switch the three ledgers share.

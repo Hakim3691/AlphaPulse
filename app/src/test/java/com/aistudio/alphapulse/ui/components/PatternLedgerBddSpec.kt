@@ -3,11 +3,11 @@ package dev.daemonlogic.alphapulse.ui.components
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
-import com.aistudio.alphapulse.data.db.PatternLedgerEntity
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBullish
-import com.aistudio.alphapulse.ui.theme.BrandNeural
+dev.daemonlogic.alphapulse.data.db.PatternLedgerEntity
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEntry
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBullish
+dev.daemonlogic.alphapulse.ui.theme.BrandNeural
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

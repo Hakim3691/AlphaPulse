@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.domain.quant.QuantMath
+dev.daemonlogic.alphapulse.domain.quant.QuantMath
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.ln
@@ -258,8 +258,8 @@ object LobFeatureBuilder {
 
     fun build(
         spotPrice: Double,
-        bids: List<com.aistudio.alphapulse.domain.quant.DepthTier>,
-        asks: List<com.aistudio.alphapulse.domain.quant.DepthTier>,
+        bids: List<dev.daemonlogic.alphapulse.domain.quant.DepthTier>,
+        asks: List<dev.daemonlogic.alphapulse.domain.quant.DepthTier>,
         depthVelocity: Double,
         cancellationRate: Double,
         replenishmentRate: Double,

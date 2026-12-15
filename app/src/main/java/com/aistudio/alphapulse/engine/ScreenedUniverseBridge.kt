@@ -1,12 +1,12 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.ScreenedCoinEntity
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.data.model.LiquidationContext
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.domain.campaign.SignalEvidence
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.LiquidationContext
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.domain.campaign.SignalEvidence
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.sqrt

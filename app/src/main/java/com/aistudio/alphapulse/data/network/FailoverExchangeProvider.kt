@@ -7,14 +7,14 @@
 
 package dev.daemonlogic.alphapulse.data.network
 
-import com.aistudio.alphapulse.domain.data.ExchangeDataProvider
-import com.aistudio.alphapulse.domain.data.TickerSnapshot
-import com.aistudio.alphapulse.domain.data.AggTradeEvent
-import com.aistudio.alphapulse.domain.data.FundingRateEvent
-import com.aistudio.alphapulse.domain.data.LiquidationEvent
-import com.aistudio.alphapulse.domain.data.OpenInterestEvent
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.KlineData
+dev.daemonlogic.alphapulse.domain.data.ExchangeDataProvider
+dev.daemonlogic.alphapulse.domain.data.TickerSnapshot
+dev.daemonlogic.alphapulse.domain.data.AggTradeEvent
+dev.daemonlogic.alphapulse.domain.data.FundingRateEvent
+dev.daemonlogic.alphapulse.domain.data.LiquidationEvent
+dev.daemonlogic.alphapulse.domain.data.OpenInterestEvent
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.KlineData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

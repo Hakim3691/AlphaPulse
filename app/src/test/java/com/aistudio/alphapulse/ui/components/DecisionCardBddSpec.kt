@@ -4,11 +4,11 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.decision.DecisionState
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBearish
-import com.aistudio.alphapulse.ui.theme.BrandBullish
+dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+dev.daemonlogic.alphapulse.domain.decision.DecisionState
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBearish
+dev.daemonlogic.alphapulse.ui.theme.BrandBullish
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -16,14 +16,14 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.aistudio.alphapulse.data.local.AssetDao
-import com.aistudio.alphapulse.data.local.AssetEntity
-import com.aistudio.alphapulse.data.local.AuditTrailDao
-import com.aistudio.alphapulse.data.local.AuditTrailEntity
-import com.aistudio.alphapulse.data.local.CampaignDao
-import com.aistudio.alphapulse.data.local.CampaignEntity
-import com.aistudio.alphapulse.data.local.CandleDao
-import com.aistudio.alphapulse.data.local.CandleEntity
+dev.daemonlogic.alphapulse.data.local.AssetDao
+dev.daemonlogic.alphapulse.data.local.AssetEntity
+dev.daemonlogic.alphapulse.data.local.AuditTrailDao
+dev.daemonlogic.alphapulse.data.local.AuditTrailEntity
+dev.daemonlogic.alphapulse.data.local.CampaignDao
+dev.daemonlogic.alphapulse.data.local.CampaignEntity
+dev.daemonlogic.alphapulse.data.local.CandleDao
+dev.daemonlogic.alphapulse.data.local.CandleEntity
 
 @Database(
     entities = [PredictionEntity::class, ScreenedCoinEntity::class,

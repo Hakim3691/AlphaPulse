@@ -5,8 +5,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.repository.DecisionLedgerRow
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

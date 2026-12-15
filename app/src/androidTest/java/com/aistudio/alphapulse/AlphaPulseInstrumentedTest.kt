@@ -13,6 +13,6 @@ class AlphaPulseInstrumentedTest {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
         // Source namespace was normalized in Phase 0; the process package
         // (applicationId suffix aside) resolves against the namespace.
-        assertEquals("com.aistudio.alphapulse", appContext.packageName)
+        assertEquals("dev.daemonlogic.alphapulse", appContext.packageName)
     }
 }

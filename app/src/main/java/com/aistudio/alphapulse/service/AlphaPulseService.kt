@@ -23,12 +23,12 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.aistudio.alphapulse.MainActivity
-import com.aistudio.alphapulse.core.Formatters
-import com.aistudio.alphapulse.service.NotificationVeto
-import com.aistudio.alphapulse.data.network.CycleNetworkBudget
-import com.aistudio.alphapulse.data.remote.BinanceWebSocketClient
-import com.aistudio.alphapulse.engine.BackgroundEvaluationEngine
+dev.daemonlogic.alphapulse.MainActivity
+dev.daemonlogic.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.service.NotificationVeto
+dev.daemonlogic.alphapulse.data.network.CycleNetworkBudget
+dev.daemonlogic.alphapulse.data.remote.BinanceWebSocketClient
+dev.daemonlogic.alphapulse.engine.BackgroundEvaluationEngine
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

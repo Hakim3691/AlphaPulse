@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.data.model.ChartPoint
 
 /** Provider of TSFM predictions. Each provider implements predict() and knows its own priority/ordering. */
 interface TsfmProvider {

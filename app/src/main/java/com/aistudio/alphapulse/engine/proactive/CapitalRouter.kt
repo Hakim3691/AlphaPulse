@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.BoardRole
 
 /**
  * §29 — capital routing for live boards.

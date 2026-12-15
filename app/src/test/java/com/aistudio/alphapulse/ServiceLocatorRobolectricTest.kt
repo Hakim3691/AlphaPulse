@@ -3,15 +3,15 @@ package dev.daemonlogic.alphapulse
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.network.BinanceProvider
-import com.aistudio.alphapulse.data.network.BinanceWebSocketManager
-import com.aistudio.alphapulse.data.network.BybitProvider
-import com.aistudio.alphapulse.data.network.FailoverExchangeProvider
-import com.aistudio.alphapulse.data.network.HyperliquidProvider
-import com.aistudio.alphapulse.data.network.ResilientBinanceClient
-import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
-import com.aistudio.alphapulse.di.ServiceLocator
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.network.BinanceProvider
+dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
+dev.daemonlogic.alphapulse.data.network.BybitProvider
+dev.daemonlogic.alphapulse.data.network.FailoverExchangeProvider
+dev.daemonlogic.alphapulse.data.network.HyperliquidProvider
+dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+dev.daemonlogic.alphapulse.data.repository.AlphaPulseRepository
+dev.daemonlogic.alphapulse.di.ServiceLocator
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

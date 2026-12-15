@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.ui.components
 
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelZone
 import kotlin.math.abs
 
 /**

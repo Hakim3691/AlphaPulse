@@ -6,8 +6,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -34,17 +34,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.ModelDownloadState
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.presentation.NeutralAttribution
-import com.aistudio.alphapulse.domain.presentation.StrategyConflicts
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.ui.theme.*
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.model.ModelDownloadState
+dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+dev.daemonlogic.alphapulse.domain.presentation.NeutralAttribution
+dev.daemonlogic.alphapulse.domain.presentation.StrategyConflicts
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.core.Formatters
 import java.util.Locale
 
 @Composable

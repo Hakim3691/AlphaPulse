@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
 import java.util.Locale
 import kotlin.math.floor
 import kotlin.math.max

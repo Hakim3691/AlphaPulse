@@ -21,9 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandCard
-import com.aistudio.alphapulse.ui.theme.TextTertiary
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandCard
+dev.daemonlogic.alphapulse.ui.theme.TextTertiary
 
 /**
  * Phase 1 §2: the responsive ledger table.

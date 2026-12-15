@@ -43,34 +43,34 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.engine.SimulationScenario
-import com.aistudio.alphapulse.engine.ReadinessProgress
-import com.aistudio.alphapulse.engine.VenueHealthVerdict
-import com.aistudio.alphapulse.domain.campaign.LayeredEvidencePresentation
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
-import com.aistudio.alphapulse.domain.campaign.ThresholdPresentation
-import com.aistudio.alphapulse.engine.proactive.ProductionExecutionConfig
-import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
-import com.aistudio.alphapulse.ui.components.ManualOverrideDialog
-import com.aistudio.alphapulse.ui.components.OrphanedOrderWarningDialog
-import com.aistudio.alphapulse.ui.components.VipHeaderState
-import com.aistudio.alphapulse.ui.screens.DashboardScreen
-import com.aistudio.alphapulse.ui.screens.RiskGuardrailsScreen
-import com.aistudio.alphapulse.ui.screens.SimulationScreen
-import com.aistudio.alphapulse.ui.theme.AmberWarning
-import com.aistudio.alphapulse.ui.theme.BrandDark
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CardBorder
-import com.aistudio.alphapulse.ui.theme.CrimsonBear
-import com.aistudio.alphapulse.ui.theme.CyanAccent
-import com.aistudio.alphapulse.ui.theme.EmeraldBull
-import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
-import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.engine.SimulationScenario
+dev.daemonlogic.alphapulse.engine.ReadinessProgress
+dev.daemonlogic.alphapulse.engine.VenueHealthVerdict
+dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidencePresentation
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdPresentation
+dev.daemonlogic.alphapulse.engine.proactive.ProductionExecutionConfig
+dev.daemonlogic.alphapulse.ui.components.AlphaPulseHeader
+dev.daemonlogic.alphapulse.ui.components.ManualOverrideDialog
+dev.daemonlogic.alphapulse.ui.components.OrphanedOrderWarningDialog
+dev.daemonlogic.alphapulse.ui.components.VipHeaderState
+dev.daemonlogic.alphapulse.ui.screens.DashboardScreen
+dev.daemonlogic.alphapulse.ui.screens.RiskGuardrailsScreen
+dev.daemonlogic.alphapulse.ui.screens.SimulationScreen
+dev.daemonlogic.alphapulse.ui.theme.AmberWarning
+dev.daemonlogic.alphapulse.ui.theme.BrandDark
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CardBorder
+dev.daemonlogic.alphapulse.ui.theme.CrimsonBear
+dev.daemonlogic.alphapulse.ui.theme.CyanAccent
+dev.daemonlogic.alphapulse.ui.theme.EmeraldBull
+dev.daemonlogic.alphapulse.ui.theme.MyApplicationTheme
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 /**
  * §72 / C-22 — the ProactiveMS workspace, rendered with AlphaPulse's own design system.

@@ -3,21 +3,21 @@ package dev.daemonlogic.alphapulse.data.repository
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.network.BinanceWebSocketManager
-import com.aistudio.alphapulse.data.network.ResilientBinanceClient
-import com.aistudio.alphapulse.domain.decision.DecisionSource
-import com.aistudio.alphapulse.domain.decision.DecisionState
-import com.aistudio.alphapulse.domain.decision.FakeNeedle3Bridge
-import com.aistudio.alphapulse.domain.decision.Needle3DecisionRouter
-import com.aistudio.alphapulse.domain.decision.Needle3Engine
-import com.aistudio.alphapulse.domain.ml.TsfmInput
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecaster
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
+dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+dev.daemonlogic.alphapulse.domain.decision.DecisionSource
+dev.daemonlogic.alphapulse.domain.decision.DecisionState
+dev.daemonlogic.alphapulse.domain.decision.FakeNeedle3Bridge
+dev.daemonlogic.alphapulse.domain.decision.Needle3DecisionRouter
+dev.daemonlogic.alphapulse.domain.decision.Needle3Engine
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecast
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecaster
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -66,7 +66,7 @@ class AssetEvaluationDecisionRecordBddSpec {
      * rather than the NDK.
      */
     private val checkpointPath =
-        "/data/user/0/com.aistudio.alphapulse/files/models/needle3/needle3.cact"
+        "/data/user/0/dev.daemonlogic.alphapulse/files/models/needle3/needle3.cact"
 
     @Before
     fun setUp() {

@@ -4,9 +4,9 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import android.util.Log
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadStore
-import com.aistudio.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelDownloadStore
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

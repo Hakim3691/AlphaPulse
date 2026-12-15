@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.ui.components
 
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.ZoneType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.validation
 
-import com.aistudio.alphapulse.domain.quant.KlineData
+dev.daemonlogic.alphapulse.domain.quant.KlineData
 import kotlin.math.abs
 
 /**

@@ -14,37 +14,37 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.local.SessionClock
-import com.aistudio.alphapulse.data.local.SessionStartStore
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.model.ChartPoint
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadState
-import com.aistudio.alphapulse.data.model.ModelDownloadStore
-import com.aistudio.alphapulse.data.model.ModelFileLocator
-import com.aistudio.alphapulse.data.model.ModelLoadStatus
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
-import com.aistudio.alphapulse.domain.quant.MarkovRegimeResult
-import com.aistudio.alphapulse.domain.quality.MicrostructureGuard
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRevalidation
-import com.aistudio.alphapulse.domain.screener.UniverseRefreshOutcome
-import com.aistudio.alphapulse.ui.WorkspaceSelection
-import com.aistudio.alphapulse.ui.WorkspaceSelectionStore
-import com.aistudio.alphapulse.ui.model.AppMode
-import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
-import com.aistudio.alphapulse.engine.BackgroundEvaluationEngine
-import com.aistudio.alphapulse.engine.EvaluationContinuity
-import com.aistudio.alphapulse.data.repository.DecisionLedgerJoin
-import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
-import com.aistudio.alphapulse.di.ServiceLocator
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
-import com.aistudio.alphapulse.domain.strategy.ScreenerSignal
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.local.SessionClock
+dev.daemonlogic.alphapulse.data.local.SessionStartStore
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelDownloadState
+dev.daemonlogic.alphapulse.data.model.ModelDownloadStore
+dev.daemonlogic.alphapulse.data.model.ModelFileLocator
+dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
+dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.domain.quant.MarkovRegimeResult
+dev.daemonlogic.alphapulse.domain.quality.MicrostructureGuard
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRevalidation
+dev.daemonlogic.alphapulse.domain.screener.UniverseRefreshOutcome
+dev.daemonlogic.alphapulse.ui.WorkspaceSelection
+dev.daemonlogic.alphapulse.ui.WorkspaceSelectionStore
+dev.daemonlogic.alphapulse.ui.model.AppMode
+dev.daemonlogic.alphapulse.data.repository.AlphaPulseRepository
+dev.daemonlogic.alphapulse.engine.BackgroundEvaluationEngine
+dev.daemonlogic.alphapulse.engine.EvaluationContinuity
+dev.daemonlogic.alphapulse.data.repository.DecisionLedgerJoin
+dev.daemonlogic.alphapulse.data.repository.DecisionLedgerRow
+dev.daemonlogic.alphapulse.di.ServiceLocator
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEntry
+dev.daemonlogic.alphapulse.domain.strategy.ScreenerSignal
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.model
 
-import com.aistudio.alphapulse.data.model.OfflineMode
-import com.aistudio.alphapulse.data.model.OfflineModeManager
+dev.daemonlogic.alphapulse.data.model.OfflineMode
+dev.daemonlogic.alphapulse.data.model.OfflineModeManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

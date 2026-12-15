@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.MarketRegime
 
 data class SimulationScenario(
     val id: String,
@@ -104,14 +104,14 @@ class SimulationHarness {
      * produce the same result from the same candles.
      */
     fun seedFor(scenarioId: String): Long {
-        var seed = com.aistudio.alphapulse.engine.ReplayEngine.DEFAULT_SEED
+        var seed = dev.daemonlogic.alphapulse.engine.ReplayEngine.DEFAULT_SEED
         scenarioId.forEach { char -> seed = seed * 31 + char.code }
         return seed
     }
 
     /**
      * §37: the harness defines scenarios structurally only. Metrics are never emitted
-     * from literals — [com.aistudio.alphapulse.ui.MainViewModel.runSimulationScenario] replays the
+     * from literals — [dev.daemonlogic.alphapulse.ui.MainViewModel.runSimulationScenario] replays the
      * scenario over persisted candle history via ReplayEngine, and degrades honestly
      * (neutral metrics + audit note) when history is insufficient.
      */

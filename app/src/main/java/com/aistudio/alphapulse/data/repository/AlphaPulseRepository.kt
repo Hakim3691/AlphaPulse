@@ -1,83 +1,83 @@
 package dev.daemonlogic.alphapulse.data.repository
 
 import android.util.Log
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.db.EnsembleWeightsEntity
-import com.aistudio.alphapulse.data.db.PatternLedgerEntity
-import com.aistudio.alphapulse.data.db.PatternSgdWeightsEntity
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.ScreenedCoinEntity
-import com.aistudio.alphapulse.data.db.ScreenedUniverseStateEntity
-import com.aistudio.alphapulse.data.db.toLedgerRow
-import com.aistudio.alphapulse.data.db.toSignal
-import com.aistudio.alphapulse.data.model.*
-import com.aistudio.alphapulse.domain.quality.MicrostructureGuard
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.quant.LiquidityPainPathResult
-import com.aistudio.alphapulse.domain.quant.MarkovRegimeResult
-import com.aistudio.alphapulse.domain.quant.ConfluenceAlphaResult
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.domain.agent.MarketStateAgent
-import com.aistudio.alphapulse.domain.agent.MarketStateInput
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.presentation.ForecastAvailabilityPolicy
-import com.aistudio.alphapulse.domain.presentation.PainPathPrior
-import com.aistudio.alphapulse.domain.decision.CoinCalibrationOrchestrator
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.decision.DecisionRouter
-import com.aistudio.alphapulse.domain.decision.Needle3DecisionRouter
-import com.aistudio.alphapulse.domain.decision.decisionInputsFor
-import com.aistudio.alphapulse.domain.ensemble.CoinCalibrationPipeline
-import com.aistudio.alphapulse.domain.ensemble.CoinCalibrationReport
-import com.aistudio.alphapulse.domain.ensemble.EnsembleCalibration
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
-import com.aistudio.alphapulse.domain.ensemble.HorizonForecaster
-import com.aistudio.alphapulse.domain.ml.onnx.OnnxTsfmForecaster
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecaster
-import com.aistudio.alphapulse.data.network.BinanceWebSocketManager
-import com.aistudio.alphapulse.data.network.CycleNetworkBudget
-import com.aistudio.alphapulse.data.network.ResilientBinanceClient
-import com.aistudio.alphapulse.domain.quant.KlineData
-import com.aistudio.alphapulse.domain.screener.DailyFilterSnapshot
-import com.aistudio.alphapulse.domain.screener.ScreeningLegs
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseFilter
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRefresh
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRevalidation
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseSnapshot
-import com.aistudio.alphapulse.domain.screener.UniverseFunnel
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRetention
-import com.aistudio.alphapulse.domain.screener.UniverseRefreshOutcome
-import com.aistudio.alphapulse.domain.quant.PredictionStateMachine
-import com.aistudio.alphapulse.domain.quant.TapeMetrics
-import com.aistudio.alphapulse.domain.quant.TapePrint
-import com.aistudio.alphapulse.domain.quant.TradeTapeAnalyzer
-import com.aistudio.alphapulse.domain.quant.QuantMath
-import com.aistudio.alphapulse.domain.ml.TsfmInput
-import com.aistudio.alphapulse.domain.quant.QuantNarrativeAgent
-import com.aistudio.alphapulse.domain.pattern.PatternCandle
-import com.aistudio.alphapulse.domain.pattern.PatternForecastEvidence
-import com.aistudio.alphapulse.domain.pattern.PatternSkipAudit
-import com.aistudio.alphapulse.domain.pattern.PatternHorizon
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEngine
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
-import com.aistudio.alphapulse.domain.pattern.PatternSgdModel
-import com.aistudio.alphapulse.domain.pattern.PatternSequence
-import com.aistudio.alphapulse.domain.pattern.PatternStage
-import com.aistudio.alphapulse.domain.pattern.PatternTrajectory
-import com.aistudio.alphapulse.domain.strategy.QuantStrategyEngine
-import com.aistudio.alphapulse.domain.strategy.ScreenerSignal
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategyOutcome
-import com.aistudio.alphapulse.domain.strategy.StrategyOutcomeGrader
-import com.aistudio.alphapulse.domain.strategy.StrategyCandle
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
-import com.aistudio.alphapulse.domain.strategy.TechnicalScreeners
-import com.aistudio.alphapulse.domain.pattern.PatternTaxonomy
-import com.aistudio.alphapulse.service.AlphaPulseService
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.db.EnsembleWeightsEntity
+dev.daemonlogic.alphapulse.data.db.PatternLedgerEntity
+dev.daemonlogic.alphapulse.data.db.PatternSgdWeightsEntity
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedUniverseStateEntity
+dev.daemonlogic.alphapulse.data.db.toLedgerRow
+dev.daemonlogic.alphapulse.data.db.toSignal
+dev.daemonlogic.alphapulse.data.model.*
+dev.daemonlogic.alphapulse.domain.quality.MicrostructureGuard
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.LiquidityPainPathResult
+dev.daemonlogic.alphapulse.domain.quant.MarkovRegimeResult
+dev.daemonlogic.alphapulse.domain.quant.ConfluenceAlphaResult
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.agent.MarketStateAgent
+dev.daemonlogic.alphapulse.domain.agent.MarketStateInput
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.presentation.ForecastAvailabilityPolicy
+dev.daemonlogic.alphapulse.domain.presentation.PainPathPrior
+dev.daemonlogic.alphapulse.domain.decision.CoinCalibrationOrchestrator
+dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+dev.daemonlogic.alphapulse.domain.decision.DecisionRouter
+dev.daemonlogic.alphapulse.domain.decision.Needle3DecisionRouter
+dev.daemonlogic.alphapulse.domain.decision.decisionInputsFor
+dev.daemonlogic.alphapulse.domain.ensemble.CoinCalibrationPipeline
+dev.daemonlogic.alphapulse.domain.ensemble.CoinCalibrationReport
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleCalibration
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.domain.ensemble.HorizonForecaster
+dev.daemonlogic.alphapulse.domain.ml.onnx.OnnxTsfmForecaster
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecast
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecaster
+dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
+dev.daemonlogic.alphapulse.data.network.CycleNetworkBudget
+dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+dev.daemonlogic.alphapulse.domain.quant.KlineData
+dev.daemonlogic.alphapulse.domain.screener.DailyFilterSnapshot
+dev.daemonlogic.alphapulse.domain.screener.ScreeningLegs
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseFilter
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRefresh
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRevalidation
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseSnapshot
+dev.daemonlogic.alphapulse.domain.screener.UniverseFunnel
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRetention
+dev.daemonlogic.alphapulse.domain.screener.UniverseRefreshOutcome
+dev.daemonlogic.alphapulse.domain.quant.PredictionStateMachine
+dev.daemonlogic.alphapulse.domain.quant.TapeMetrics
+dev.daemonlogic.alphapulse.domain.quant.TapePrint
+dev.daemonlogic.alphapulse.domain.quant.TradeTapeAnalyzer
+dev.daemonlogic.alphapulse.domain.quant.QuantMath
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.domain.quant.QuantNarrativeAgent
+dev.daemonlogic.alphapulse.domain.pattern.PatternCandle
+dev.daemonlogic.alphapulse.domain.pattern.PatternForecastEvidence
+dev.daemonlogic.alphapulse.domain.pattern.PatternSkipAudit
+dev.daemonlogic.alphapulse.domain.pattern.PatternHorizon
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEngine
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEntry
+dev.daemonlogic.alphapulse.domain.pattern.PatternSgdModel
+dev.daemonlogic.alphapulse.domain.pattern.PatternSequence
+dev.daemonlogic.alphapulse.domain.pattern.PatternStage
+dev.daemonlogic.alphapulse.domain.pattern.PatternTrajectory
+dev.daemonlogic.alphapulse.domain.strategy.QuantStrategyEngine
+dev.daemonlogic.alphapulse.domain.strategy.ScreenerSignal
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategyOutcome
+dev.daemonlogic.alphapulse.domain.strategy.StrategyOutcomeGrader
+dev.daemonlogic.alphapulse.domain.strategy.StrategyCandle
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.domain.strategy.TechnicalScreeners
+dev.daemonlogic.alphapulse.domain.pattern.PatternTaxonomy
+dev.daemonlogic.alphapulse.service.AlphaPulseService
+dev.daemonlogic.alphapulse.core.Formatters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -1533,7 +1533,7 @@ class AlphaPulseRepository(
      * read, but it is excluded from the strategy layer's hit rate.
      */
     private suspend fun gradePendingStrategySignals(
-        dao: com.aistudio.alphapulse.data.db.StrategySignalLedgerDao,
+        dao: dev.daemonlogic.alphapulse.data.db.StrategySignalLedgerDao,
         symbol: String,
         candles: List<StrategyCandle>,
         now: Long

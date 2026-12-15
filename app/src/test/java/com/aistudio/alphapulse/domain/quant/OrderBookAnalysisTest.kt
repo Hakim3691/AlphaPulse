@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.domain.quant
 
-import com.aistudio.alphapulse.domain.ml.LobFeatureBuilder
-import com.aistudio.alphapulse.domain.ml.LobFeatureVector
-import com.aistudio.alphapulse.domain.ml.UqLobEngine
+dev.daemonlogic.alphapulse.domain.ml.LobFeatureBuilder
+dev.daemonlogic.alphapulse.domain.ml.LobFeatureVector
+dev.daemonlogic.alphapulse.domain.ml.UqLobEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

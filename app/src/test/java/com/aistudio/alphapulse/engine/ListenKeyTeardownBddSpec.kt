@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.remote.BinanceSignedClient
+dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -12,7 +12,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
 import org.robolectric.shadows.ShadowPowerManager
-import com.aistudio.alphapulse.service.AlphaPulseService
+dev.daemonlogic.alphapulse.service.AlphaPulseService
 
 /**
  * BDD spec for the persistent background service behaviour.

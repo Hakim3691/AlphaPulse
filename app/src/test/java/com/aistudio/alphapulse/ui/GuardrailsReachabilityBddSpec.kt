@@ -12,11 +12,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.ui.screens.RiskGuardrailsScreen
-import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.ui.screens.RiskGuardrailsScreen
+dev.daemonlogic.alphapulse.ui.theme.MyApplicationTheme
 import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

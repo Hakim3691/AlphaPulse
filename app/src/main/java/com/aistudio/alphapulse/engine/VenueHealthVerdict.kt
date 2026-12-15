@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.VenueHealth
 
 /**
  * C-63 — venue and hardware health block routing, not planning.

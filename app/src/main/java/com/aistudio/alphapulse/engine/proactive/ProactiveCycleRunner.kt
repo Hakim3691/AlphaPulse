@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CampaignState
 
 /**
  * The boundary between the Android evaluation cycle and the §31 automation loop.

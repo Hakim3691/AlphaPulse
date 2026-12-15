@@ -3,7 +3,7 @@ package dev.daemonlogic.alphapulse.ui
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import com.aistudio.alphapulse.ui.theme.BrandActiveNav
+dev.daemonlogic.alphapulse.ui.theme.BrandActiveNav
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

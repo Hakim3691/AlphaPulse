@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.ensemble
 
-import com.aistudio.alphapulse.domain.quant.KlineData
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.quant.KlineData
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import kotlin.math.max
 
 /**

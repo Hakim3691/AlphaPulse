@@ -29,17 +29,17 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alphapulse.billing.SimulatedTraderManager
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
-import com.aistudio.alphapulse.engine.proactive.BaseViewHealthMonitor
-import com.aistudio.alphapulse.engine.proactive.ProactiveEvidenceRuntime
-import com.aistudio.alphapulse.service.AlphaPulseService
-import com.aistudio.alphapulse.ui.AlphaPulseScreen
-import com.aistudio.alphapulse.ui.AppShell
-import com.aistudio.alphapulse.ui.MainViewModel
-import com.aistudio.alphapulse.ui.ProactiveWorkspaceScreen
-import com.aistudio.alphapulse.ui.WorkspaceSelectionStore
-import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
-import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
+dev.daemonlogic.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
+dev.daemonlogic.alphapulse.engine.proactive.BaseViewHealthMonitor
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveEvidenceRuntime
+dev.daemonlogic.alphapulse.service.AlphaPulseService
+dev.daemonlogic.alphapulse.ui.AlphaPulseScreen
+dev.daemonlogic.alphapulse.ui.AppShell
+dev.daemonlogic.alphapulse.ui.MainViewModel
+dev.daemonlogic.alphapulse.ui.ProactiveWorkspaceScreen
+dev.daemonlogic.alphapulse.ui.WorkspaceSelectionStore
+dev.daemonlogic.alphapulse.ui.theme.MyApplicationTheme
+dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 class MainActivity : ComponentActivity() {
 

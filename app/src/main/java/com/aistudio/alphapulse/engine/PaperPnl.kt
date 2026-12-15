@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.Campaign
 
 /**
  * §5/§36 Paper-wallet accounting: pure, deterministic functions that derive exposure

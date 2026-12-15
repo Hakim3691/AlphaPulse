@@ -3,9 +3,9 @@ package dev.daemonlogic.alphapulse.ui.components
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.domain.strategy.ScreenerSignal
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.domain.strategy.ScreenerSignal
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

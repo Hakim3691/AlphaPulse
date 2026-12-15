@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.ZoneType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

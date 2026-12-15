@@ -6,10 +6,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
-import com.aistudio.alphapulse.domain.catalogue.CatalogueCategory
-import com.aistudio.alphapulse.domain.catalogue.Regime
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueCategory
+dev.daemonlogic.alphapulse.domain.catalogue.Regime
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
 
 /**
  * D7: the Trade Ideas Catalog persisted in Room.

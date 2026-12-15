@@ -5,8 +5,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import com.aistudio.alphapulse.domain.decision.DecisionModelCatalog
-import com.aistudio.alphapulse.domain.decision.Needle3EngineStatus
+dev.daemonlogic.alphapulse.domain.decision.DecisionModelCatalog
+dev.daemonlogic.alphapulse.domain.decision.Needle3EngineStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

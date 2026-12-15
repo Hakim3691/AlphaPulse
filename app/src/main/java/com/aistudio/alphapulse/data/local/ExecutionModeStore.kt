@@ -2,7 +2,7 @@ package dev.daemonlogic.alphapulse.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.aistudio.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
 
 /**
  * C-63 — the execution mode is a persisted setting, not a process variable.

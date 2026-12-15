@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.domain.ml.onnx
 
-import com.aistudio.alphapulse.data.model.ModelArtifactInstaller
-import com.aistudio.alphapulse.data.model.ModelArtifactSource
-import com.aistudio.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelArtifactInstaller
+dev.daemonlogic.alphapulse.data.model.ModelArtifactSource
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.nio.file.Files
-import com.aistudio.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
 import kotlin.math.sin
 
 /**

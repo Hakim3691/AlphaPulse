@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.data.repository
 
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
 import java.util.Locale
 
 /**

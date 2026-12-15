@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.data.repository
 
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
 
 /**
  * One verdict from the §29 router, graded against the forecast that was live when it

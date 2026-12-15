@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ensemble
 
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import kotlin.math.abs
 import kotlin.math.max as kotlinMax
 import java.lang.Math

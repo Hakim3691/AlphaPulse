@@ -3,11 +3,11 @@ package dev.daemonlogic.alphapulse.data.db
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.model.FilterBadgeData
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseRevalidation
-import com.aistudio.alphapulse.domain.screener.ScreenedUniverseSnapshot
-import com.aistudio.alphapulse.domain.screener.UniverseRefreshOutcome
+dev.daemonlogic.alphapulse.data.model.FilterBadgeData
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRevalidation
+dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseSnapshot
+dev.daemonlogic.alphapulse.domain.screener.UniverseRefreshOutcome
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After

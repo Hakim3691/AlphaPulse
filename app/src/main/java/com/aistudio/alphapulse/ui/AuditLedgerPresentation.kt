@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.ui
 
-import com.aistudio.alphapulse.data.model.AuditLogAction
-import com.aistudio.alphapulse.data.model.AuditLogEntry
+dev.daemonlogic.alphapulse.data.model.AuditLogAction
+dev.daemonlogic.alphapulse.data.model.AuditLogEntry
 
 /**
  * C-64 — the Audit tab's ledger grammar.

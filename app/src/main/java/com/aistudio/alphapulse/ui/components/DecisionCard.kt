@@ -38,17 +38,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.domain.decision.DecisionReport
-import com.aistudio.alphapulse.domain.decision.DecisionState
-import com.aistudio.alphapulse.domain.presentation.NeutralExplanation
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBearish
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandBullish
-import com.aistudio.alphapulse.ui.theme.BrandSurface
-import com.aistudio.alphapulse.ui.theme.TextSecondary
-import com.aistudio.alphapulse.ui.theme.TextTertiary
+dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+dev.daemonlogic.alphapulse.domain.decision.DecisionState
+dev.daemonlogic.alphapulse.domain.presentation.NeutralExplanation
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBearish
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandBullish
+dev.daemonlogic.alphapulse.ui.theme.BrandSurface
+dev.daemonlogic.alphapulse.ui.theme.TextSecondary
+dev.daemonlogic.alphapulse.ui.theme.TextTertiary
 import java.util.Locale
 
 /** Tag used by the BDD spec to find this card. */

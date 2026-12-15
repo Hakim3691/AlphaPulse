@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.data.db
 
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.build
 
-import com.aistudio.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

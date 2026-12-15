@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.ui
 
-import com.aistudio.alphapulse.engine.VenueHealthVerdict
+dev.daemonlogic.alphapulse.engine.VenueHealthVerdict
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

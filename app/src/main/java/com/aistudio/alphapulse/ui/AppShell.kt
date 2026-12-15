@@ -29,7 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.ui.theme.BrandDark
+dev.daemonlogic.alphapulse.ui.theme.BrandDark
 
 @Composable
 fun AppShell(

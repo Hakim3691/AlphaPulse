@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
 
 /**
  * C-22 / C-58 — a universe refresh never repoints the workspace at another coin.

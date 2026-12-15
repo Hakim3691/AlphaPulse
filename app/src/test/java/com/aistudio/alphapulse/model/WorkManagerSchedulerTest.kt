@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.model
 
-import com.aistudio.alphapulse.data.model.WorkManagerScheduler
+dev.daemonlogic.alphapulse.data.model.WorkManagerScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +16,7 @@ class WorkManagerSchedulerTest {
             WorkManagerScheduler.WORK_NAME_STATE_SYNC
         )
         names.forEach { name ->
-            assertTrue("'$name' must live in the app work namespace", name.startsWith("com.aistudio.alphapulse.work."))
+            assertTrue("'$name' must live in the app work namespace", name.startsWith("dev.daemonlogic.alphapulse.work."))
         }
         assertEquals("Unique work names must not collide", names.size, names.toSet().size)
     }

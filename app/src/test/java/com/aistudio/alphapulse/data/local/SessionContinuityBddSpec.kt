@@ -84,10 +84,10 @@ class SessionContinuityBddSpec {
 
     @Test
     fun `given the shipped view models when read then both use the persisted session start`() {
-        val alphaPulse = com.aistudio.alphapulse.ui.RepoFiles
+        val alphaPulse = dev.daemonlogic.alphapulse.ui.RepoFiles
             .of("app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt")
             .readText()
-        val engine = com.aistudio.alphapulse.ui.RepoFiles
+        val engine = dev.daemonlogic.alphapulse.ui.RepoFiles
             .of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt")
             .readText()
 

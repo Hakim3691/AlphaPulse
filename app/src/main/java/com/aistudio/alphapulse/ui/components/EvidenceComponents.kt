@@ -20,17 +20,17 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.ui.theme.AmberWarning
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CardBorder
-import com.aistudio.alphapulse.ui.theme.CrimsonBear
-import com.aistudio.alphapulse.ui.theme.CyanAccent
-import com.aistudio.alphapulse.ui.theme.EmeraldBull
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.ui.theme.AmberWarning
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CardBorder
+dev.daemonlogic.alphapulse.ui.theme.CrimsonBear
+dev.daemonlogic.alphapulse.ui.theme.CyanAccent
+dev.daemonlogic.alphapulse.ui.theme.EmeraldBull
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
 import java.util.Locale
 
 /**
@@ -70,8 +70,8 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
             modifier = Modifier.testTag("evidence_title")
         )
         // C-74: a field this feed did not measure prints an em dash, never a number.
-        val takerAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_TAKER)
-        val oiAvailable = evidence.isAvailable(com.aistudio.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
+        val takerAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_TAKER)
+        val oiAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
         // C-88: four SpaceBetween chips printed over the title at phone width. The strip is
         // a two-row grid with measured spacing, so every reading stays legible.
         Column(

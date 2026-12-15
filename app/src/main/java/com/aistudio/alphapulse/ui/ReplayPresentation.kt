@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.ui
 
-import com.aistudio.alphapulse.engine.ReplayEngine
+dev.daemonlogic.alphapulse.engine.ReplayEngine
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale

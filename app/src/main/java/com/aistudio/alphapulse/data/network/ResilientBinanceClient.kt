@@ -10,8 +10,8 @@ package dev.daemonlogic.alphapulse.data.network
  */
 
 import android.util.Log
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.ConnectionPool

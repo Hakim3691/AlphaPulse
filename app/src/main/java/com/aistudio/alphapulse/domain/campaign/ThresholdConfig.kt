@@ -189,7 +189,7 @@ enum class ThresholdField {
  * The one live configuration.
  *
  * Gates read it on every evaluation, and it is installed by the store at launch and by
- * [com.aistudio.alphapulse.data.repository.ThresholdConfigService] after every accepted
+ * [dev.daemonlogic.alphapulse.data.repository.ThresholdConfigService] after every accepted
  * change — nowhere else. Holding it here rather than threading it through every call site
  * keeps the three consumers from growing optional copies again.
  */

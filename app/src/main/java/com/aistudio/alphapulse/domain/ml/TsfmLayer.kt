@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.data.model.ChartPoint
 
 /** Market-state aggregation layer for TSFM models.
  *

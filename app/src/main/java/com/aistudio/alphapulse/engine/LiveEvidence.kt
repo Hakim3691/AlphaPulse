@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.LiquidationContext
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.LiquidationContext
 import kotlin.math.abs
 
 /**

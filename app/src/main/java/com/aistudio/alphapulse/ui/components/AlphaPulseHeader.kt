@@ -90,13 +90,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.engine.UniverseProvenance
-import com.aistudio.alphapulse.engine.UniverseStatus
-import com.aistudio.alphapulse.ui.LocalChromeMotionEnabled
-import com.aistudio.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.engine.UniverseProvenance
+dev.daemonlogic.alphapulse.engine.UniverseStatus
+dev.daemonlogic.alphapulse.ui.LocalChromeMotionEnabled
+dev.daemonlogic.alphapulse.ui.theme.*
 import java.util.Locale
 
 /**

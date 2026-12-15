@@ -43,7 +43,7 @@ class BuildContractBddSpec {
         assertEquals(
             "A different applicationId is a different app: it installs beside the " +
                 "existing one instead of updating it",
-            "com.aistudio.alphapulse.kxmpzq",
+            "dev.daemonlogic.alphapulse.kxmpzq",
             ids.single()
         )
         assertFalse(
@@ -443,7 +443,7 @@ class BuildContractBddSpec {
         )
         assertFalse(
             "A blanket keep of the app defeats R8 entirely; only platform boundaries may be kept",
-            rules.contains("-keep class com.aistudio.alphapulse.**")
+            rules.contains("-keep class dev.daemonlogic.alphapulse.**")
         )
     }
 

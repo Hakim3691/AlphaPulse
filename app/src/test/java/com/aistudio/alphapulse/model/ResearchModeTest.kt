@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.model
 
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.domain.quant.QuantMath
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.quant.QuantMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

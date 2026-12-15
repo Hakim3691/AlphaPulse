@@ -1,23 +1,23 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CandidatePath
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.InvalidationFamily
-import com.aistudio.alphapulse.data.model.InvalidationReason
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.domain.campaign.StagingPrecondition
-import com.aistudio.alphapulse.domain.campaign.StagingPreconditionVerdict
-import com.aistudio.alphapulse.engine.CampaignBudget
-import com.aistudio.alphapulse.engine.CampaignEngine
-import com.aistudio.alphapulse.engine.ExecutionEngine
-import com.aistudio.alphapulse.engine.RiskEngine
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CandidatePath
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.InvalidationFamily
+dev.daemonlogic.alphapulse.data.model.InvalidationReason
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.domain.campaign.StagingPrecondition
+dev.daemonlogic.alphapulse.domain.campaign.StagingPreconditionVerdict
+dev.daemonlogic.alphapulse.engine.CampaignBudget
+dev.daemonlogic.alphapulse.engine.CampaignEngine
+dev.daemonlogic.alphapulse.engine.ExecutionEngine
+dev.daemonlogic.alphapulse.engine.RiskEngine
 
 /**
  * §31 — the event-driven automation loop.

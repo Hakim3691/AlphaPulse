@@ -5,8 +5,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
-import com.aistudio.alphapulse.data.model.BacktestMetrics
-import com.aistudio.alphapulse.engine.SimulationHarness
+dev.daemonlogic.alphapulse.data.model.BacktestMetrics
+dev.daemonlogic.alphapulse.engine.SimulationHarness
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

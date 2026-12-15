@@ -4,92 +4,92 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.aistudio.alphapulse.BuildConfig
-import com.aistudio.alphapulse.data.local.AssetEntity
-import com.aistudio.alphapulse.data.local.CampaignEntity
-import com.aistudio.alphapulse.data.db.AppDatabase as AlphaDatabase
-import com.aistudio.alphapulse.data.local.DatabaseRepository
-import com.aistudio.alphapulse.data.local.ExecutionModeStore
-import com.aistudio.alphapulse.data.local.SessionStartStore
-import com.aistudio.alphapulse.data.local.WorkspaceMerge
-import com.aistudio.alphapulse.data.model.AuditLogAction
-import com.aistudio.alphapulse.data.model.AuditLogEntry
-import com.aistudio.alphapulse.data.model.BacktestMetrics
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CandidatePath
-import com.aistudio.alphapulse.data.model.CoinCalibration
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.data.remote.BinanceSignedClient
-import com.aistudio.alphapulse.data.remote.BinanceUserDataClient
-import com.aistudio.alphapulse.data.remote.CoinGlassClient
-import com.aistudio.alphapulse.engine.CampaignBudget
-import com.aistudio.alphapulse.engine.CampaignEngine
-import com.aistudio.alphapulse.engine.BinanceSignedOrderPort
-import com.aistudio.alphapulse.engine.ClientOrderIds
-import com.aistudio.alphapulse.engine.LiveOrderCoordinator
-import com.aistudio.alphapulse.engine.LiveOrderDesk
-import com.aistudio.alphapulse.engine.OrderStager
-import com.aistudio.alphapulse.engine.ReplayProvenance
-import com.aistudio.alphapulse.engine.TradingAdmission
-import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
-import com.aistudio.alphapulse.engine.UniverseStatus
-import com.aistudio.alphapulse.engine.ExecutionEngine
-import com.aistudio.alphapulse.engine.ExecutionGuardrails
-import com.aistudio.alphapulse.engine.FeatureEngine
-import com.aistudio.alphapulse.engine.HardwareDiagnosticsProvider
-import com.aistudio.alphapulse.engine.InvalidationAction
-import com.aistudio.alphapulse.engine.InvalidationEngine
-import com.aistudio.alphapulse.engine.ListenKeySession
-import com.aistudio.alphapulse.engine.LiveMarketDataProvider
-import com.aistudio.alphapulse.engine.MarketDataRepository
-import com.aistudio.alphapulse.engine.OrphanInterceptDecision
-import com.aistudio.alphapulse.engine.OrphanInterceptPolicy
-import com.aistudio.alphapulse.engine.OrderBookSnapshot
-import com.aistudio.alphapulse.domain.campaign.LayerEvidence
-import com.aistudio.alphapulse.domain.campaign.LayeredEvidenceGate
-import com.aistudio.alphapulse.domain.campaign.LayeredEvidenceVerdict
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
-import com.aistudio.alphapulse.domain.campaign.Thresholds
-import com.aistudio.alphapulse.domain.strategy.StrategyOutcome
-import com.aistudio.alphapulse.domain.campaign.StagingObservations
-import com.aistudio.alphapulse.domain.campaign.StagingPrecondition
-import com.aistudio.alphapulse.domain.campaign.StagingPreconditionVerdict
-import com.aistudio.alphapulse.engine.PaperPnl
-import com.aistudio.alphapulse.engine.OverrideWarning
-import com.aistudio.alphapulse.engine.PathEngine
-import com.aistudio.alphapulse.engine.proactive.PreLaunchVerdict
-import com.aistudio.alphapulse.engine.proactive.ProactiveAuditRecorder
-import com.aistudio.alphapulse.engine.proactive.ProductionExecutionConfig
-import com.aistudio.alphapulse.engine.proactive.ProactiveEvidenceRuntime
-import com.aistudio.alphapulse.engine.proactive.ProactiveLoopFrame
-import com.aistudio.alphapulse.engine.proactive.ProactiveLoopResult
-import com.aistudio.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
-import com.aistudio.alphapulse.data.local.SharedPreferencesThresholdStore
-import com.aistudio.alphapulse.data.repository.ThresholdConfigService
-import com.aistudio.alphapulse.engine.ReplayEngine
-import com.aistudio.alphapulse.engine.ReplayEngine.ReplayResult
-import com.aistudio.alphapulse.engine.RiskEngine
-import com.aistudio.alphapulse.engine.ScreenedUniverseBridge
-import com.aistudio.alphapulse.engine.SessionSecurityManager
-import com.aistudio.alphapulse.engine.SimulationHarness
-import com.aistudio.alphapulse.engine.SimulationScenario
-import com.aistudio.alphapulse.engine.UniverseScreener
-import com.aistudio.alphapulse.engine.UniverseSelection
-import com.aistudio.alphapulse.engine.UserDataOrderUpdate
-import com.aistudio.alphapulse.engine.UserDataStreamLoop
-import com.aistudio.alphapulse.engine.UniverseSnapshot
-import com.aistudio.alphapulse.engine.StructureEngine
-import com.aistudio.alphapulse.engine.TakerTrade
+dev.daemonlogic.alphapulse.BuildConfig
+dev.daemonlogic.alphapulse.data.local.AssetEntity
+dev.daemonlogic.alphapulse.data.local.CampaignEntity
+dev.daemonlogic.alphapulse.data.db.AppDatabase as AlphaDatabase
+dev.daemonlogic.alphapulse.data.local.DatabaseRepository
+dev.daemonlogic.alphapulse.data.local.ExecutionModeStore
+dev.daemonlogic.alphapulse.data.local.SessionStartStore
+dev.daemonlogic.alphapulse.data.local.WorkspaceMerge
+dev.daemonlogic.alphapulse.data.model.AuditLogAction
+dev.daemonlogic.alphapulse.data.model.AuditLogEntry
+dev.daemonlogic.alphapulse.data.model.BacktestMetrics
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CandidatePath
+dev.daemonlogic.alphapulse.data.model.CoinCalibration
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+dev.daemonlogic.alphapulse.data.remote.BinanceUserDataClient
+dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
+dev.daemonlogic.alphapulse.engine.CampaignBudget
+dev.daemonlogic.alphapulse.engine.CampaignEngine
+dev.daemonlogic.alphapulse.engine.BinanceSignedOrderPort
+dev.daemonlogic.alphapulse.engine.ClientOrderIds
+dev.daemonlogic.alphapulse.engine.LiveOrderCoordinator
+dev.daemonlogic.alphapulse.engine.LiveOrderDesk
+dev.daemonlogic.alphapulse.engine.OrderStager
+dev.daemonlogic.alphapulse.engine.ReplayProvenance
+dev.daemonlogic.alphapulse.engine.TradingAdmission
+dev.daemonlogic.alphapulse.engine.UniverseProvenancePolicy
+dev.daemonlogic.alphapulse.engine.UniverseStatus
+dev.daemonlogic.alphapulse.engine.ExecutionEngine
+dev.daemonlogic.alphapulse.engine.ExecutionGuardrails
+dev.daemonlogic.alphapulse.engine.FeatureEngine
+dev.daemonlogic.alphapulse.engine.HardwareDiagnosticsProvider
+dev.daemonlogic.alphapulse.engine.InvalidationAction
+dev.daemonlogic.alphapulse.engine.InvalidationEngine
+dev.daemonlogic.alphapulse.engine.ListenKeySession
+dev.daemonlogic.alphapulse.engine.LiveMarketDataProvider
+dev.daemonlogic.alphapulse.engine.MarketDataRepository
+dev.daemonlogic.alphapulse.engine.OrphanInterceptDecision
+dev.daemonlogic.alphapulse.engine.OrphanInterceptPolicy
+dev.daemonlogic.alphapulse.engine.OrderBookSnapshot
+dev.daemonlogic.alphapulse.domain.campaign.LayerEvidence
+dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidenceGate
+dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidenceVerdict
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.domain.campaign.Thresholds
+dev.daemonlogic.alphapulse.domain.strategy.StrategyOutcome
+dev.daemonlogic.alphapulse.domain.campaign.StagingObservations
+dev.daemonlogic.alphapulse.domain.campaign.StagingPrecondition
+dev.daemonlogic.alphapulse.domain.campaign.StagingPreconditionVerdict
+dev.daemonlogic.alphapulse.engine.PaperPnl
+dev.daemonlogic.alphapulse.engine.OverrideWarning
+dev.daemonlogic.alphapulse.engine.PathEngine
+dev.daemonlogic.alphapulse.engine.proactive.PreLaunchVerdict
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveAuditRecorder
+dev.daemonlogic.alphapulse.engine.proactive.ProductionExecutionConfig
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveEvidenceRuntime
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveLoopFrame
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveLoopResult
+dev.daemonlogic.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
+dev.daemonlogic.alphapulse.data.local.SharedPreferencesThresholdStore
+dev.daemonlogic.alphapulse.data.repository.ThresholdConfigService
+dev.daemonlogic.alphapulse.engine.ReplayEngine
+dev.daemonlogic.alphapulse.engine.ReplayEngine.ReplayResult
+dev.daemonlogic.alphapulse.engine.RiskEngine
+dev.daemonlogic.alphapulse.engine.ScreenedUniverseBridge
+dev.daemonlogic.alphapulse.engine.SessionSecurityManager
+dev.daemonlogic.alphapulse.engine.SimulationHarness
+dev.daemonlogic.alphapulse.engine.SimulationScenario
+dev.daemonlogic.alphapulse.engine.UniverseScreener
+dev.daemonlogic.alphapulse.engine.UniverseSelection
+dev.daemonlogic.alphapulse.engine.UserDataOrderUpdate
+dev.daemonlogic.alphapulse.engine.UserDataStreamLoop
+dev.daemonlogic.alphapulse.engine.UniverseSnapshot
+dev.daemonlogic.alphapulse.engine.StructureEngine
+dev.daemonlogic.alphapulse.engine.TakerTrade
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

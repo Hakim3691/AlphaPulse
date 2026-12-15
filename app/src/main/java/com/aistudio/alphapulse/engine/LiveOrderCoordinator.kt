@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.remote.BinanceSignedClient
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
 import kotlinx.coroutines.delay
 import kotlin.math.min
 

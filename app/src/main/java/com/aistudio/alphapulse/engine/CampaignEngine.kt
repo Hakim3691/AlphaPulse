@@ -1,21 +1,21 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CoinCalibration
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CandidatePath
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.PathDirection
-import com.aistudio.alphapulse.data.model.StopLogic
-import com.aistudio.alphapulse.data.model.TakeProfitTarget
-import com.aistudio.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CoinCalibration
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CandidatePath
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.PathDirection
+dev.daemonlogic.alphapulse.data.model.StopLogic
+dev.daemonlogic.alphapulse.data.model.TakeProfitTarget
+dev.daemonlogic.alphapulse.data.model.ZoneType
 import kotlin.math.max
 
 /** §12 mirror pairs: support↔resistance, reclaim↔fade, breakout↔breakdown. */

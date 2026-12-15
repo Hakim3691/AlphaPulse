@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.domain.decision
 
-import com.aistudio.alphapulse.domain.ensemble.CalibrationHorizons
-import com.aistudio.alphapulse.domain.ensemble.CalibrationPlanSource
-import com.aistudio.alphapulse.domain.ensemble.CoinCalibrationPlan
-import com.aistudio.alphapulse.domain.ensemble.EnsembleCalibration
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.domain.ensemble.CalibrationHorizons
+dev.daemonlogic.alphapulse.domain.ensemble.CalibrationPlanSource
+dev.daemonlogic.alphapulse.domain.ensemble.CoinCalibrationPlan
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleCalibration
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
 
 /**
  * Needle 3 dispatch for the 30-day per-coin calibration (spec §20, §30).
@@ -167,7 +167,7 @@ class CoinCalibrationOrchestrator(
             "The calibration plan is deterministic: every supported horizon is scored."
 
         /** Tool name -> the horizon set it calibrates. One tool per set, no catch-all. */
-        val TOOL_TO_HORIZONS: Map<String, List<com.aistudio.alphapulse.domain.ensemble.CalibrationHorizon>> =
+        val TOOL_TO_HORIZONS: Map<String, List<dev.daemonlogic.alphapulse.domain.ensemble.CalibrationHorizon>> =
             linkedMapOf(
                 "calibrate_all_horizons" to CalibrationHorizons.ALL,
                 "calibrate_intraday_horizons" to CalibrationHorizons.INTRADAY,

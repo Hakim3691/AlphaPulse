@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.presentation
 
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

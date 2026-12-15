@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.data.repository
 
-import com.aistudio.alphapulse.data.local.ThresholdStore
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
-import com.aistudio.alphapulse.domain.campaign.Thresholds
+dev.daemonlogic.alphapulse.data.local.ThresholdStore
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.domain.campaign.Thresholds
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -33,7 +33,7 @@ class ThresholdConfigServiceBddSpec {
     }
 
     private val clock = 1_700_000_123_000L
-    private val ledger = mutableListOf<com.aistudio.alphapulse.data.db.DecisionRecordEntity>()
+    private val ledger = mutableListOf<dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity>()
 
     private fun service(store: ThresholdStore, id: String = "change-1") = ThresholdConfigService(
         store = store,

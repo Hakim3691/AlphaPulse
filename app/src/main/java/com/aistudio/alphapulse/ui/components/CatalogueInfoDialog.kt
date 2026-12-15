@@ -24,17 +24,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedger
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedgerInfo
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.catalogue.baselineLabel
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandSurface
-import com.aistudio.alphapulse.ui.theme.TextPrimary
-import com.aistudio.alphapulse.ui.theme.TextSecondary
-import com.aistudio.alphapulse.ui.theme.TextTertiary
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedger
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedgerInfo
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.baselineLabel
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandSurface
+dev.daemonlogic.alphapulse.ui.theme.TextPrimary
+dev.daemonlogic.alphapulse.ui.theme.TextSecondary
+dev.daemonlogic.alphapulse.ui.theme.TextTertiary
 
 /**
  * C-66 — the catalogue slice behind one ledger.

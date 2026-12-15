@@ -1,12 +1,12 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.ScreenedCoinEntity
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
-import com.aistudio.alphapulse.data.remote.BinanceWebSocketClient
-import com.aistudio.alphapulse.data.remote.CoinGlassClient
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.remote.BinanceWebSocketClient
+dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

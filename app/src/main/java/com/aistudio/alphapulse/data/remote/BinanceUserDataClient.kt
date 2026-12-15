@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * Phase 4 (Spec §22, §25): Binance **user-data** stream over WebSocket.
  *
  * Emits raw ORDER_TRADE_UPDATE frames. Parsing lives in
- * [com.aistudio.alphapulse.engine.UserDataOrderUpdate] so the mapping onto reconcile
+ * [dev.daemonlogic.alphapulse.engine.UserDataOrderUpdate] so the mapping onto reconcile
  * inputs is pure and unit-tested against the venue's field names.
  *
  * Cold flow: the socket opens on collection and closes with the collector (§5 socket

@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

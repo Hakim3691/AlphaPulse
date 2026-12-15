@@ -1,11 +1,11 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelSource
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.ZoneType
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelSource
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

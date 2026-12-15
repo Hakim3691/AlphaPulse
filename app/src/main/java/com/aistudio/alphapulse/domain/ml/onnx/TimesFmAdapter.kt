@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml.onnx
 
-import com.aistudio.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
 
 /**
  * Tensor contract for the published TimesFM 3.0 ONNX graph.

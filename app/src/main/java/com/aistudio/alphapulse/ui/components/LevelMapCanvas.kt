@@ -33,22 +33,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.core.Formatters
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelSource
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.ZoneType
-import com.aistudio.alphapulse.ui.theme.AmberWarning
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CardBorder
-import com.aistudio.alphapulse.ui.theme.CrimsonBear
-import com.aistudio.alphapulse.ui.theme.CyanAccent
-import com.aistudio.alphapulse.ui.theme.EmeraldBull
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
-import com.aistudio.alphapulse.ui.theme.VioletAccent
+dev.daemonlogic.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelSource
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.ui.theme.AmberWarning
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CardBorder
+dev.daemonlogic.alphapulse.ui.theme.CrimsonBear
+dev.daemonlogic.alphapulse.ui.theme.CyanAccent
+dev.daemonlogic.alphapulse.ui.theme.EmeraldBull
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.ui.theme.VioletAccent
 import java.util.Locale
 
 private fun zoneColor(type: ZoneType): Color = when (type) {

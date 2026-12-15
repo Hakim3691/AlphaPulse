@@ -44,8 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.domain.decision.Needle3EngineStatus
-import com.aistudio.alphapulse.ui.theme.TextTertiary
+dev.daemonlogic.alphapulse.domain.decision.Needle3EngineStatus
+dev.daemonlogic.alphapulse.ui.theme.TextTertiary
 
 /** Tag used by the BDD spec to find this row. */
 const val NEEDLE3_STATUS_BANNER_TAG: String = "needle3StatusBanner"

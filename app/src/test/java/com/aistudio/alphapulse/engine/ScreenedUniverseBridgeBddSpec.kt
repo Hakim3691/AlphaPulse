@@ -1,14 +1,14 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.ScreenedCoinEntity
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.ZoneType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

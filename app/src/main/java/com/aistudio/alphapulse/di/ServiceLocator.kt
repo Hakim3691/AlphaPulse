@@ -1,13 +1,13 @@
 package dev.daemonlogic.alphapulse.di
 
 import android.content.Context
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.network.BinanceWebSocketManager
-import com.aistudio.alphapulse.data.network.BybitProvider
-import com.aistudio.alphapulse.data.network.FailoverExchangeProvider
-import com.aistudio.alphapulse.data.network.HyperliquidProvider
-import com.aistudio.alphapulse.data.network.ResilientBinanceClient
-import com.aistudio.alphapulse.data.repository.AlphaPulseRepository
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
+dev.daemonlogic.alphapulse.data.network.BybitProvider
+dev.daemonlogic.alphapulse.data.network.FailoverExchangeProvider
+dev.daemonlogic.alphapulse.data.network.HyperliquidProvider
+dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+dev.daemonlogic.alphapulse.data.repository.AlphaPulseRepository
 import java.io.File
 
 /**
@@ -89,7 +89,7 @@ class Graph(
             wsManager = wsManager
         )
         val failoverProvider = FailoverExchangeProvider(
-            binanceProvider = com.aistudio.alphapulse.data.network.BinanceProvider(client, wsManager),
+            binanceProvider = dev.daemonlogic.alphapulse.data.network.BinanceProvider(client, wsManager),
             bybitProvider = BybitProvider(),
             hyperliquidProvider = HyperliquidProvider()
         )

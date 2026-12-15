@@ -70,14 +70,14 @@ class AlphaPulseServiceBddSpec {
     fun `given the WorkManager scheduler when cadence is set then intervals are configurable`() {
         // WorkManagerScheduler handles the evaluation cadence
         // This test verifies the concept is in place
-        val schedulerClass = com.aistudio.alphapulse.data.model.WorkManagerScheduler::class.java
+        val schedulerClass = dev.daemonlogic.alphapulse.data.model.WorkManagerScheduler::class.java
         assertNotNull("WorkManagerScheduler class should exist", schedulerClass)
     }
 
     @Test
     fun `given battery modes when checking mode count then four modes exist`() {
         // BatteryModeManager defines four modes per spec §3.3
-        val batteryClass = com.aistudio.alphapulse.data.model.BatteryModeManager::class.java
+        val batteryClass = dev.daemonlogic.alphapulse.data.model.BatteryModeManager::class.java
         assertNotNull("BatteryModeManager class should exist", batteryClass)
         // The four modes: Live Quant, Balanced, Analysis, Offline
         assertTrue("Battery manager should exist", batteryClass.name.contains("Battery"))

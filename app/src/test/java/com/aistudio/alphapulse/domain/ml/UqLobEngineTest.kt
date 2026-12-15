@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -8,11 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-import com.aistudio.alphapulse.domain.ml.LobFeatureVector
-import com.aistudio.alphapulse.domain.ml.LobInferenceRequest
-import com.aistudio.alphapulse.domain.ml.ConfidenceTier
-import com.aistudio.alphapulse.domain.ml.InferenceBackend
-import com.aistudio.alphapulse.domain.ml.NeuralUqLobModel
+dev.daemonlogic.alphapulse.domain.ml.LobFeatureVector
+dev.daemonlogic.alphapulse.domain.ml.LobInferenceRequest
+dev.daemonlogic.alphapulse.domain.ml.ConfidenceTier
+dev.daemonlogic.alphapulse.domain.ml.InferenceBackend
+dev.daemonlogic.alphapulse.domain.ml.NeuralUqLobModel
 
 /** Unit tests for UQ-LOB engine and neural model integration (spec §13, §24-27). */
 

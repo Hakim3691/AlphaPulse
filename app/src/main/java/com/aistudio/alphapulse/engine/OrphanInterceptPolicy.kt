@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
 
 /**
  * Phase 1 (Spec §3 Orphaned Order OS Intercept): pure decision policy for what the app

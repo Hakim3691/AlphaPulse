@@ -1,11 +1,11 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.engine.proactive.ProductionExecutionConfig
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.engine.proactive.ProductionExecutionConfig
 
 /**
  * Phase 4 (Spec §33 Operational Guardrails): pure decision functions wired into the

@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CoinCalibration
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.model.CoinCalibration
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import kotlin.math.abs
 
 /**

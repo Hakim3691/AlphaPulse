@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -2,17 +2,17 @@ package dev.daemonlogic.alphapulse.engine.proactive
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.ProactiveAuditSchema
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.StopLogic
-import com.aistudio.alphapulse.engine.InvalidationAction
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.ProactiveAuditSchema
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.StopLogic
+dev.daemonlogic.alphapulse.engine.InvalidationAction
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After

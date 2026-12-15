@@ -4,14 +4,14 @@ import android.app.Application
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase as AlphaDatabase
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.ScreenedCoinEntity
-import com.aistudio.alphapulse.data.local.SharedPreferencesThresholdStore
-import com.aistudio.alphapulse.data.repository.ThresholdAudit
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
-import com.aistudio.alphapulse.domain.campaign.Thresholds
+dev.daemonlogic.alphapulse.data.db.AppDatabase as AlphaDatabase
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
+dev.daemonlogic.alphapulse.data.local.SharedPreferencesThresholdStore
+dev.daemonlogic.alphapulse.data.repository.ThresholdAudit
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.domain.campaign.Thresholds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After

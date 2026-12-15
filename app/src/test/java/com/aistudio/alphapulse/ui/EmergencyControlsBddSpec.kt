@@ -5,13 +5,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
-import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
-import com.aistudio.alphapulse.ui.components.VipHeaderState
-import com.aistudio.alphapulse.ui.theme.MyApplicationTheme
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.engine.UniverseProvenancePolicy
+dev.daemonlogic.alphapulse.ui.components.AlphaPulseHeader
+dev.daemonlogic.alphapulse.ui.components.VipHeaderState
+dev.daemonlogic.alphapulse.ui.theme.MyApplicationTheme
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.ui.unit.dp
 import java.io.File

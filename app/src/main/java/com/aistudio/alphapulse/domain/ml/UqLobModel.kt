@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
 
 /**
  * Neural UQ-LOB model contract (spec §13).

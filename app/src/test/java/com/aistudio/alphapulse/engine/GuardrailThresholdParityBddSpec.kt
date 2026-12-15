@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.engine.proactive.ProductionExecutionConfig
+dev.daemonlogic.alphapulse.engine.proactive.ProductionExecutionConfig
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

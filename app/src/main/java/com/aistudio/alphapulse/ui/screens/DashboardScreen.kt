@@ -26,21 +26,21 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.ui.components.CampaignCard
-import com.aistudio.alphapulse.ui.components.EvidenceItemRow
-import com.aistudio.alphapulse.ui.components.InvalidationGauge
-import com.aistudio.alphapulse.ui.components.LevelMapCanvas
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CardBorder
-import com.aistudio.alphapulse.ui.theme.CyanAccent
-import com.aistudio.alphapulse.ui.theme.EmeraldBull
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.ui.components.CampaignCard
+dev.daemonlogic.alphapulse.ui.components.EvidenceItemRow
+dev.daemonlogic.alphapulse.ui.components.InvalidationGauge
+dev.daemonlogic.alphapulse.ui.components.LevelMapCanvas
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CardBorder
+dev.daemonlogic.alphapulse.ui.theme.CyanAccent
+dev.daemonlogic.alphapulse.ui.theme.EmeraldBull
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
 
 @Composable
 fun DashboardScreen(
@@ -115,7 +115,7 @@ fun DashboardScreen(
 
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = com.aistudio.alphapulse.core.Formatters.formatPrice5Dec(asset.lastPrice),
+                            text = dev.daemonlogic.alphapulse.core.Formatters.formatPrice5Dec(asset.lastPrice),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
@@ -123,7 +123,7 @@ fun DashboardScreen(
                             )
                         )
                         Text(
-                            text = "ATR(5m): ${com.aistudio.alphapulse.core.Formatters.formatPrice5Dec(asset.atr5m)}",
+                            text = "ATR(5m): ${dev.daemonlogic.alphapulse.core.Formatters.formatPrice5Dec(asset.atr5m)}",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 color = SlateTextMuted,
                                 fontFamily = FontFamily.Monospace,

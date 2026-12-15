@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.local.CandleDao
-import com.aistudio.alphapulse.data.local.CandleEntity
-import com.aistudio.alphapulse.data.model.CoinCalibration
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.local.CandleDao
+dev.daemonlogic.alphapulse.data.local.CandleEntity
+dev.daemonlogic.alphapulse.data.model.CoinCalibration
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

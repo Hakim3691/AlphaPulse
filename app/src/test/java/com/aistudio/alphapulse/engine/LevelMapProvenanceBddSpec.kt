@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.LevelSource
-import com.aistudio.alphapulse.data.model.LiquidationContext
-import com.aistudio.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.LevelSource
+dev.daemonlogic.alphapulse.data.model.LiquidationContext
+dev.daemonlogic.alphapulse.data.model.MarketRegime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

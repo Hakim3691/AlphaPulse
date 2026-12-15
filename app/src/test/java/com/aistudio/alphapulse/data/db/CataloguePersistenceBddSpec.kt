@@ -3,10 +3,10 @@ package dev.daemonlogic.alphapulse.data.db
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.repository.CatalogueRepository
-import com.aistudio.alphapulse.domain.catalogue.CatalogueCategory
-import com.aistudio.alphapulse.domain.catalogue.Regime
-import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
+dev.daemonlogic.alphapulse.data.repository.CatalogueRepository
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueCategory
+dev.daemonlogic.alphapulse.domain.catalogue.Regime
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

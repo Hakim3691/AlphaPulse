@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.BoardRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

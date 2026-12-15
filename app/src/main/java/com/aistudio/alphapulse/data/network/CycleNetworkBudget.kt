@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.data.network
 
-import com.aistudio.alphapulse.domain.pattern.PatternHorizon
+dev.daemonlogic.alphapulse.domain.pattern.PatternHorizon
 
 /**
  * The network budget of one evaluation cycle, and the numbers that prove it.

@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.ui
 
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.engine.ClientOrderIds
-import com.aistudio.alphapulse.engine.LiveOrderCoordinator
-import com.aistudio.alphapulse.engine.OrderIntent
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.engine.ClientOrderIds
+dev.daemonlogic.alphapulse.engine.LiveOrderCoordinator
+dev.daemonlogic.alphapulse.engine.OrderIntent
 
 /** Which leg of a campaign slice a live order belongs to. */
 enum class LiveLeg(val label: String) {

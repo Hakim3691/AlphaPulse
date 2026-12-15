@@ -5,8 +5,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.data.model.AuditLogAction
-import com.aistudio.alphapulse.data.model.AuditLogEntry
+dev.daemonlogic.alphapulse.data.model.AuditLogAction
+dev.daemonlogic.alphapulse.data.model.AuditLogEntry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

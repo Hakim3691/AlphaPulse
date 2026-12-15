@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.ui.components
 
-import com.aistudio.alphapulse.data.model.FilterBadgeData
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.model.FilterBadgeData
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.core.Formatters
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

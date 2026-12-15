@@ -1,26 +1,26 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.LevelZone
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.StopLogic
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.data.model.ZoneType
-import com.aistudio.alphapulse.domain.campaign.ComponentAvailability
-import com.aistudio.alphapulse.domain.campaign.StagingComponent
-import com.aistudio.alphapulse.domain.campaign.StagingPrecondition
-import com.aistudio.alphapulse.engine.ExecutionEngine
-import com.aistudio.alphapulse.engine.RiskEngine
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.LevelZone
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.StopLogic
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.domain.campaign.ComponentAvailability
+dev.daemonlogic.alphapulse.domain.campaign.StagingComponent
+dev.daemonlogic.alphapulse.domain.campaign.StagingPrecondition
+dev.daemonlogic.alphapulse.engine.ExecutionEngine
+dev.daemonlogic.alphapulse.engine.RiskEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

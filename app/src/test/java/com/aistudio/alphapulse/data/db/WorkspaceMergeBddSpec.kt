@@ -3,12 +3,12 @@ package dev.daemonlogic.alphapulse.data.db
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.local.AssetEntity
-import com.aistudio.alphapulse.data.local.AuditTrailEntity
-import com.aistudio.alphapulse.data.local.CampaignEntity
-import com.aistudio.alphapulse.data.local.CandleEntity
-import com.aistudio.alphapulse.data.local.LegacyWorkspaceDatabase
-import com.aistudio.alphapulse.data.local.WorkspaceMerge
+dev.daemonlogic.alphapulse.data.local.AssetEntity
+dev.daemonlogic.alphapulse.data.local.AuditTrailEntity
+dev.daemonlogic.alphapulse.data.local.CampaignEntity
+dev.daemonlogic.alphapulse.data.local.CandleEntity
+dev.daemonlogic.alphapulse.data.local.LegacyWorkspaceDatabase
+dev.daemonlogic.alphapulse.data.local.WorkspaceMerge
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals

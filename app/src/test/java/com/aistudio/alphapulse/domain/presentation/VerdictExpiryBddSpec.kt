@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.presentation
 
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.repository.DecisionLedgerRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

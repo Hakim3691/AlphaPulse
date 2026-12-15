@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.pattern
 
-import com.aistudio.alphapulse.data.db.PatternLedgerEntity
-import com.aistudio.alphapulse.domain.presentation.SgdActionTag
+dev.daemonlogic.alphapulse.data.db.PatternLedgerEntity
+dev.daemonlogic.alphapulse.domain.presentation.SgdActionTag
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

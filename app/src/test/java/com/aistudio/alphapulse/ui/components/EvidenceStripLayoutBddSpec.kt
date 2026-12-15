@@ -3,8 +3,8 @@ package dev.daemonlogic.alphapulse.ui.components
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.engine.LiveEvidence
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.engine.LiveEvidence
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

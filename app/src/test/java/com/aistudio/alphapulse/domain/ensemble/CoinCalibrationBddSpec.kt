@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.domain.ensemble
 
-import com.aistudio.alphapulse.domain.decision.CoinCalibrationOrchestrator
-import com.aistudio.alphapulse.domain.decision.FakeNeedle3Bridge
-import com.aistudio.alphapulse.domain.decision.Needle3Engine
-import com.aistudio.alphapulse.domain.quant.KlineData
+dev.daemonlogic.alphapulse.domain.decision.CoinCalibrationOrchestrator
+dev.daemonlogic.alphapulse.domain.decision.FakeNeedle3Bridge
+dev.daemonlogic.alphapulse.domain.decision.Needle3Engine
+dev.daemonlogic.alphapulse.domain.quant.KlineData
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -245,10 +245,10 @@ class CoinCalibrationBddSpec {
 
     private fun orchestratorAnswering(answer: String) = CoinCalibrationOrchestrator(
         engine = Needle3Engine(FakeNeedle3Bridge(answer = answer)),
-        weightsPathProvider = { "/data/user/0/com.aistudio.alphapulse/files/models/needle3/needle3.cact" }
+        weightsPathProvider = { "/data/user/0/dev.daemonlogic.alphapulse/files/models/needle3/needle3.cact" }
     )
 
-    private fun stateSum(state: com.aistudio.alphapulse.domain.quant.ModelState): Double =
+    private fun stateSum(state: dev.daemonlogic.alphapulse.domain.quant.ModelState): Double =
         state.weightK + state.weightP + state.weightAlpha + state.weight4 + state.weight5
 
     /** A rising series, one 0.1% step per bar, so a trend-following answer can win. */

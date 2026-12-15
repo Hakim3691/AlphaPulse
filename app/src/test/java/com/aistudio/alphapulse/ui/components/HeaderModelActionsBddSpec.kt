@@ -7,9 +7,9 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadState
-import com.aistudio.alphapulse.data.model.ModelLoadStatus
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelDownloadState
+dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

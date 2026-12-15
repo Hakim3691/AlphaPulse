@@ -32,14 +32,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.ChartPoint
-import com.aistudio.alphapulse.data.model.ForecastTarget
-import com.aistudio.alphapulse.domain.quant.MarkovRegimeResult
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
-import com.aistudio.alphapulse.domain.presentation.ForecastAvailabilityPolicy
-import com.aistudio.alphapulse.data.model.ScreenedCoin
-import com.aistudio.alphapulse.ui.theme.*
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.domain.quant.MarkovRegimeResult
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.domain.presentation.ForecastAvailabilityPolicy
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.core.Formatters
 import java.util.Locale
 import kotlin.math.abs
 

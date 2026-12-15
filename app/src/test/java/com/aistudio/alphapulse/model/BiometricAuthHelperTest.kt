@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.model
 
-import com.aistudio.alphapulse.data.model.BiometricAuthHelper
-import com.aistudio.alphapulse.data.model.BiometricAuthResult
+dev.daemonlogic.alphapulse.data.model.BiometricAuthHelper
+dev.daemonlogic.alphapulse.data.model.BiometricAuthResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

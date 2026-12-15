@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.data.repository
 
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
-import com.aistudio.alphapulse.data.local.ThresholdStore
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
-import com.aistudio.alphapulse.domain.campaign.Thresholds
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.data.local.ThresholdStore
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.domain.campaign.Thresholds
 
 /**
  * C-60 — the only path that may change the configured thresholds.

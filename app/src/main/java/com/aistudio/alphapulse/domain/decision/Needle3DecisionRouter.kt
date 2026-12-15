@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.decision
 
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadStore
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelDownloadStore
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 

@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.screener
 
-import com.aistudio.alphapulse.data.model.FilterBadgeData
-import com.aistudio.alphapulse.data.model.ScreenedCoin
+dev.daemonlogic.alphapulse.data.model.FilterBadgeData
+dev.daemonlogic.alphapulse.data.model.ScreenedCoin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

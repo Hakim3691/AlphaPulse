@@ -93,7 +93,7 @@ object ModelArtifacts {
      * Unlike the two TSFMs above this is a `.cact` checkpoint: the bytes are
      * downloaded and verified here exactly like any other artifact, while the
      * Cactus static engine (android-arm64/libneedle.a + needle.h, pinned in
-     * [com.aistudio.alphapulse.domain.decision.DecisionModelCatalog]) is what will
+     * [dev.daemonlogic.alphapulse.domain.decision.DecisionModelCatalog]) is what will
      * actually execute them. Size and digest were taken from the published file
      * (35,335,380 bytes; sha-256 c9d915ec…70c38), so the installer rejects any
      * truncated or tampered download before it can be mounted.

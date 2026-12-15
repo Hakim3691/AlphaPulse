@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.domain.pattern
 
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecast
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

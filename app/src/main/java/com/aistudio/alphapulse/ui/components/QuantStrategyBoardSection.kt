@@ -40,23 +40,23 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedger
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedgerInfo
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
-import com.aistudio.alphapulse.domain.presentation.StrategyClusters
-import com.aistudio.alphapulse.domain.presentation.StrategyConflicts
-import com.aistudio.alphapulse.domain.presentation.StrategyLevels
-import com.aistudio.alphapulse.domain.presentation.ZoneMetadata
-import com.aistudio.alphapulse.domain.strategy.ScreenerSignal
-import com.aistudio.alphapulse.domain.strategy.SignalDirection
-import com.aistudio.alphapulse.domain.strategy.StrategySignal
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBearish
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandBullish
-import com.aistudio.alphapulse.ui.theme.BrandSurface
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedger
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedgerInfo
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
+dev.daemonlogic.alphapulse.domain.presentation.StrategyClusters
+dev.daemonlogic.alphapulse.domain.presentation.StrategyConflicts
+dev.daemonlogic.alphapulse.domain.presentation.StrategyLevels
+dev.daemonlogic.alphapulse.domain.presentation.ZoneMetadata
+dev.daemonlogic.alphapulse.domain.strategy.ScreenerSignal
+dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
+dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBearish
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandBullish
+dev.daemonlogic.alphapulse.ui.theme.BrandSurface
 import java.util.Locale
 
 private const val COLLAPSED_ROWS = 3
@@ -125,9 +125,9 @@ fun QuantStrategyBoardSection(
             // C-81: name the bar the rules read, so a 10-second cycle updating an
             // hourly board does not read as a stalled engine.
             val barOpen = System.currentTimeMillis() /
-                com.aistudio.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS *
-                com.aistudio.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS
-            val freshness = com.aistudio.alphapulse.engine.QuantBoardFreshness.of(
+                dev.daemonlogic.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS *
+                dev.daemonlogic.alphapulse.engine.QuantBoardFreshness.DEFAULT_INTERVAL_MS
+            val freshness = dev.daemonlogic.alphapulse.engine.QuantBoardFreshness.of(
                 lastBarOpenMs = barOpen,
                 nowMs = System.currentTimeMillis()
             )

@@ -32,12 +32,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.aistudio.alphapulse.ui.theme.AmberWarning
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CrimsonBear
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextPrimary
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.ui.theme.AmberWarning
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CrimsonBear
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
 
 @Composable
 fun OrphanedOrderWarningDialog(

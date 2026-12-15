@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
 
 /**
  * §38 — the mandatory production gate before Scaled Live unlocks.

@@ -4,8 +4,8 @@ import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.ui.TraderNavigation
-import com.aistudio.alphapulse.ui.TraderTabAction
+dev.daemonlogic.alphapulse.ui.TraderNavigation
+dev.daemonlogic.alphapulse.ui.TraderTabAction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

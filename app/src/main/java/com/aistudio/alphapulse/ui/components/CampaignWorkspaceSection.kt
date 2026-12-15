@@ -23,18 +23,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.ui.CampaignLiveView
-import com.aistudio.alphapulse.ui.LiveOrderRecord
-import com.aistudio.alphapulse.ui.LiveOrderViewState
-import com.aistudio.alphapulse.ui.ReconcileOutcome
-import com.aistudio.alphapulse.ui.theme.AmberWarning
-import com.aistudio.alphapulse.ui.theme.CardBackground
-import com.aistudio.alphapulse.ui.theme.CardBorder
-import com.aistudio.alphapulse.ui.theme.CyanAccent
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.SlateTextSecondary
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.ui.CampaignLiveView
+dev.daemonlogic.alphapulse.ui.LiveOrderRecord
+dev.daemonlogic.alphapulse.ui.LiveOrderViewState
+dev.daemonlogic.alphapulse.ui.ReconcileOutcome
+dev.daemonlogic.alphapulse.ui.theme.AmberWarning
+dev.daemonlogic.alphapulse.ui.theme.CardBackground
+dev.daemonlogic.alphapulse.ui.theme.CardBorder
+dev.daemonlogic.alphapulse.ui.theme.CyanAccent
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
 
 /**
  * The campaign workspace: one card per planned campaign, each showing its staged

@@ -34,7 +34,7 @@ class PaperTrialEvidenceTrackerBddSpec {
         assertEquals(100, evidence.minimizeEventsTested)
         assertEquals(100, evidence.minimizeEventsWarnedAndWiped)
         assertTrue(verdict.unlocked)
-        assertTrue(verdict.unlocks(com.aistudio.alphapulse.data.model.ExecutionMode.SCALED_LIVE))
+        assertTrue(verdict.unlocks(dev.daemonlogic.alphapulse.data.model.ExecutionMode.SCALED_LIVE))
     }
 
     @Test

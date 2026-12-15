@@ -76,9 +76,9 @@ class TsfmLayerTest {
     fun `TSFM layer detects regime`() {
         // Momentum burst regime
         val momentumKlines = listOf(
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 105.0, 99.0, 103.0, 1000.0, 100000.0, 55000.0),
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000060000L, 103.0, 108.0, 102.0, 107.0, 1500.0, 100000.0, 60000.0),
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000120000L, 107.0, 112.0, 106.0, 111.0, 2000.0, 100000.0, 70000.0)
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 105.0, 99.0, 103.0, 1000.0, 100000.0, 55000.0),
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000060000L, 103.0, 108.0, 102.0, 107.0, 1500.0, 100000.0, 60000.0),
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000120000L, 107.0, 112.0, 106.0, 111.0, 2000.0, 100000.0, 70000.0)
         )
 
         val input = TsfmInput(

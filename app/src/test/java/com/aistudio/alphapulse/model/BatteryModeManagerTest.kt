@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.model
 
-import com.aistudio.alphapulse.data.model.BatteryMode
-import com.aistudio.alphapulse.data.model.BatteryModeManager
+dev.daemonlogic.alphapulse.data.model.BatteryMode
+dev.daemonlogic.alphapulse.data.model.BatteryModeManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

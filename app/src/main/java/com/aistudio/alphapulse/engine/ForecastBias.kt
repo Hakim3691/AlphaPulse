@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.ForecastTarget
+dev.daemonlogic.alphapulse.data.model.ForecastTarget
 
 /**
  * AlphaPulse's per-horizon forecast, reduced to the two numbers a campaign board
@@ -14,7 +14,7 @@ import com.aistudio.alphapulse.data.model.ForecastTarget
  * between the two: the campaign engine consumes AlphaPulse's prediction instead of
  * recomputing one.
  *
- * Bias is expressed on the same -100..+100 scale as [com.aistudio.alphapulse.data.model.CryptoAsset.tacticalBias]
+ * Bias is expressed on the same -100..+100 scale as [dev.daemonlogic.alphapulse.data.model.CryptoAsset.tacticalBias]
  * so it drops into the existing §15 bias bands unchanged.
  */
 data class ForecastBias(

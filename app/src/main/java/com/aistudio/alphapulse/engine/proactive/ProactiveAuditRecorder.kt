@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.engine.proactive
 
-import com.aistudio.alphapulse.data.db.ProactiveAuditLedgerEntity
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.engine.InvalidationAction
+dev.daemonlogic.alphapulse.data.db.ProactiveAuditLedgerEntity
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.engine.InvalidationAction
 import kotlin.math.abs
 
 /**

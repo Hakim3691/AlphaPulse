@@ -1,12 +1,12 @@
 package dev.daemonlogic.alphapulse.domain.quant
 
-import com.aistudio.alphapulse.domain.quant.ConfluenceAlphaResult
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.quant.LiquidityPainPathResult
-import com.aistudio.alphapulse.domain.quant.MarkovRegimeResult
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.domain.quant.TemporalAttentionResult
+dev.daemonlogic.alphapulse.domain.quant.ConfluenceAlphaResult
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.quant.LiquidityPainPathResult
+dev.daemonlogic.alphapulse.domain.quant.MarkovRegimeResult
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.domain.quant.TemporalAttentionResult
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor

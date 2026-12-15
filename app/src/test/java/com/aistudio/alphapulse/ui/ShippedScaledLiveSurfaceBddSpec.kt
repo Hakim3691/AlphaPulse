@@ -2,18 +2,18 @@ package dev.daemonlogic.alphapulse.ui
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.StopLogic
-import com.aistudio.alphapulse.domain.campaign.StagingComponent
-import com.aistudio.alphapulse.engine.proactive.ProactiveEvidenceRuntime
+dev.daemonlogic.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.StopLogic
+dev.daemonlogic.alphapulse.domain.campaign.StagingComponent
+dev.daemonlogic.alphapulse.engine.proactive.ProactiveEvidenceRuntime
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config
  *
  * `TraderHostActivity` (the `:proactive_trader` dynamic feature reachable from the
  * app's trader tab) mounts [MainViewModel], which owns the paper-trade loop and the
- * single [com.aistudio.alphapulse.engine.ExecutionEngine.gateStaging] call. These
+ * single [dev.daemonlogic.alphapulse.engine.ExecutionEngine.gateStaging] call. These
  * scenarios construct that same view model, not a test-only harness: evidence is
  * written through the process store, the process tracker is dropped to simulate a
  * relaunch, and the reloaded verdict must be the value the shipped staging call acts on.

@@ -7,9 +7,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.aistudio.alphapulse.MainActivity
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.DecisionRecordEntity
+dev.daemonlogic.alphapulse.MainActivity
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After

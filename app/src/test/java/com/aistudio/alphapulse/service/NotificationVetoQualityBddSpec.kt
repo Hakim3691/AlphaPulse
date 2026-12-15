@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.service
 
-import com.aistudio.alphapulse.domain.quality.DataQualityEngine
-import com.aistudio.alphapulse.domain.quality.DataQualityInput
+dev.daemonlogic.alphapulse.domain.quality.DataQualityEngine
+dev.daemonlogic.alphapulse.domain.quality.DataQualityInput
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

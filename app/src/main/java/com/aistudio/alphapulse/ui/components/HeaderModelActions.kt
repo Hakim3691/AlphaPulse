@@ -34,12 +34,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.aistudio.alphapulse.data.model.ModelArtifacts
-import com.aistudio.alphapulse.data.model.ModelDownloadState
-import com.aistudio.alphapulse.data.model.ModelLoadStatus
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandCard
+dev.daemonlogic.alphapulse.data.model.ModelArtifacts
+dev.daemonlogic.alphapulse.data.model.ModelDownloadState
+dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandCard
 
 /** Green the quick action turns when its on-device artifact is verified. */
 private val ModelReadyGreen = Color(0xFF00E676)

@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.data.db
 
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

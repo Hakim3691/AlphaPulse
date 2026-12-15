@@ -1,13 +1,13 @@
 package dev.daemonlogic.alphapulse.data.local
 
 import android.content.Context
-import com.aistudio.alphapulse.engine.proactive.PaperTrialEvidenceStore
+dev.daemonlogic.alphapulse.engine.proactive.PaperTrialEvidenceStore
 
 /**
  * Durable storage for the §38 paper-trial evidence.
  *
  * A checksummed payload is written with `apply()`; the tracker validates it with
- * [com.aistudio.alphapulse.engine.proactive.PaperTrialEvidenceCodec] on read, so an
+ * [dev.daemonlogic.alphapulse.engine.proactive.PaperTrialEvidenceCodec] on read, so an
  * asynchronous or interrupted write that leaves a partial string is rejected and the
  * gate stays locked instead of reading a corrupted streak.
  *

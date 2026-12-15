@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.data.local
 
 import android.content.Context
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
 
 /**
  * C-60 — where the configured thresholds live between launches.

@@ -17,7 +17,7 @@ import javax.crypto.spec.SecretKeySpec
  * listen-key lifecycle.
  *
  * Security posture (Spec §3, Appendix B): credentials arrive as CharArrays copied from
- * [com.aistudio.alphapulse.engine.SessionSecurityManager]; the HMAC secret is converted to bytes in
+ * [dev.daemonlogic.alphapulse.engine.SessionSecurityManager]; the HMAC secret is converted to bytes in
  * a scratch buffer that is zeroized immediately after signing. The API key must transit
  * a header string (HttpURLConnection API limitation) and is never logged or persisted.
  * Every call returns a failure result instead of throwing, so the §33 guardrails can

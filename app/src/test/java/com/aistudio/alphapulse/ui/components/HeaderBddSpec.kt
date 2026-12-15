@@ -4,12 +4,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.engine.UniverseProvenance
-import com.aistudio.alphapulse.engine.UniverseStatus
-import com.aistudio.alphapulse.ui.LocalChromeMotionEnabled
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.engine.UniverseProvenance
+dev.daemonlogic.alphapulse.engine.UniverseStatus
+dev.daemonlogic.alphapulse.ui.LocalChromeMotionEnabled
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

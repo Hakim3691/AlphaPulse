@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
 
 /**
  * C-70 — only the screened universe may be traded.

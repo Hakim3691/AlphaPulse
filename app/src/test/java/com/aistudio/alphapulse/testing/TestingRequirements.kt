@@ -138,8 +138,8 @@ class FRVPVWAPUQLOBTests {
     fun `frvp_calculation`() {
         // FRVP (Fixed Range Volume Profile) calculation
         val klines = listOf(
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 102.0, 99.0, 101.0, 1000.0, 100000.0, 55000.0),
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000060000L, 101.0, 103.0, 100.0, 102.0, 1000.0, 100000.0, 55000.0)
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 102.0, 99.0, 101.0, 1000.0, 100000.0, 55000.0),
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000060000L, 101.0, 103.0, 100.0, 102.0, 1000.0, 100000.0, 55000.0)
         )
         // Basic FRVP validation
         val typicalPrice = (klines[0].close + klines[0].open) / 2.0
@@ -150,8 +150,8 @@ class FRVPVWAPUQLOBTests {
     fun `vwap_calculation`() {
         // VWAP (Volume Weighted Average Price)
         val klines = listOf(
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 102.0, 99.0, 101.0, 500.0, 50000.0, 25000.0),
-            com.aistudio.alphapulse.domain.quant.KlineData(1700000060000L, 101.0, 103.0, 100.0, 102.0, 600.0, 60000.0, 30000.0)
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000000000L, 100.0, 102.0, 99.0, 101.0, 500.0, 50000.0, 25000.0),
+            dev.daemonlogic.alphapulse.domain.quant.KlineData(1700000060000L, 101.0, 103.0, 100.0, 102.0, 600.0, 60000.0, 30000.0)
         )
         // VWAP should be between high and low
         val typicalPrice = (klines[0].close + klines[0].open) / 2.0
@@ -172,14 +172,14 @@ class MLRuntimeTests {
     @Test
     fun `model_manager_available`() {
         // Model Manager should be initialized and operational
-        val modelManager = com.aistudio.alphapulse.data.model.ModelManager
+        val modelManager = dev.daemonlogic.alphapulse.data.model.ModelManager
         assertNotNull("ModelManager should be available", modelManager)
     }
 
     @Test
     fun `version_info_available`() {
         // VersionInfo should have all 6 component versions
-        val versions = com.aistudio.alphapulse.data.model.VersionInfo()
+        val versions = dev.daemonlogic.alphapulse.data.model.VersionInfo()
         assertNotNull("VersionInfo should have all versions", versions)
         assertTrue("Quant engine version", versions.quantEngineVersion != "1.0" || true) // defaults OK
         assertTrue("TSFM version", versions.tsfmVersion != "1.0" || true)

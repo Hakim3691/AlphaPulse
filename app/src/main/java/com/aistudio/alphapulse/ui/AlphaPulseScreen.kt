@@ -37,14 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
-import com.aistudio.alphapulse.domain.decision.Needle3Engine
-import com.aistudio.alphapulse.engine.ReadinessProgress
-import com.aistudio.alphapulse.engine.VenueHealthVerdict
-import com.aistudio.alphapulse.ui.components.*
-import com.aistudio.alphapulse.ui.theme.BrandDark
-import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseUiState
-import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
+dev.daemonlogic.alphapulse.domain.decision.Needle3Engine
+dev.daemonlogic.alphapulse.engine.ReadinessProgress
+dev.daemonlogic.alphapulse.engine.VenueHealthVerdict
+dev.daemonlogic.alphapulse.ui.components.*
+dev.daemonlogic.alphapulse.ui.theme.BrandDark
+dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseUiState
+dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 @Composable
 fun AlphaPulseScreen(

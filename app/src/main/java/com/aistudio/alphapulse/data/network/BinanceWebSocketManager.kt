@@ -10,14 +10,14 @@ package dev.daemonlogic.alphapulse.data.network
  */
 
 import android.util.Log
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.TradeBufferDao
-import com.aistudio.alphapulse.data.db.TradeBufferEntity
-import com.aistudio.alphapulse.data.db.OrderBookDeltaEntity
-import com.aistudio.alphapulse.data.db.LiquidationHeatmapEntity
-import com.aistudio.alphapulse.domain.data.AggTradeEvent
-import com.aistudio.alphapulse.domain.data.LiquidationEvent as DomainLiquidationEvent
-import com.aistudio.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.TradeBufferDao
+dev.daemonlogic.alphapulse.data.db.TradeBufferEntity
+dev.daemonlogic.alphapulse.data.db.OrderBookDeltaEntity
+dev.daemonlogic.alphapulse.data.db.LiquidationHeatmapEntity
+dev.daemonlogic.alphapulse.domain.data.AggTradeEvent
+dev.daemonlogic.alphapulse.domain.data.LiquidationEvent as DomainLiquidationEvent
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -65,7 +65,7 @@ data class LocalLiquidationTelemetry(
  * Only [startStreaming] is open; no behaviour changed.
  */
 open class BinanceWebSocketManager(
-    private val database: com.aistudio.alphapulse.data.db.AppDatabase? = null
+    private val database: dev.daemonlogic.alphapulse.data.db.AppDatabase? = null
 ) {
 
     companion object {

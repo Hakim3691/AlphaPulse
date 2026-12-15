@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.MarketRegime
 
 data class OrderBookLevel(val price: Double, val size: Double)
 data class OrderBookSnapshot(

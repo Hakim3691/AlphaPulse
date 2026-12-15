@@ -34,11 +34,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.core.Formatters
-import com.aistudio.alphapulse.data.repository.DecisionLedgerRow
-import com.aistudio.alphapulse.domain.presentation.TokenizedReason
-import com.aistudio.alphapulse.domain.presentation.VerdictInForce
-import com.aistudio.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.repository.DecisionLedgerRow
+dev.daemonlogic.alphapulse.domain.presentation.TokenizedReason
+dev.daemonlogic.alphapulse.domain.presentation.VerdictInForce
+dev.daemonlogic.alphapulse.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

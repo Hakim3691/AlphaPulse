@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CandidatePath
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.PathDirection
-import com.aistudio.alphapulse.data.model.ZoneType
+dev.daemonlogic.alphapulse.data.model.CandidatePath
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.PathDirection
+dev.daemonlogic.alphapulse.data.model.ZoneType
 
 class PathEngine(private val featureEngine: FeatureEngine) {
 

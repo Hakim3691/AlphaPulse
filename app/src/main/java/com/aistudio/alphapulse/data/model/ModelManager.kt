@@ -10,14 +10,14 @@ package dev.daemonlogic.alphapulse.data.model
  */
 
 import android.content.Context
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.db.ModelRegistryDao
-import com.aistudio.alphapulse.data.db.ModelRegistryEntity
-import com.aistudio.alphapulse.data.db.PredictionDao
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.data.db.SessionDao
-import com.aistudio.alphapulse.data.db.SessionEntity
-import com.aistudio.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.ModelRegistryDao
+dev.daemonlogic.alphapulse.data.db.ModelRegistryEntity
+dev.daemonlogic.alphapulse.data.db.PredictionDao
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.data.db.SessionDao
+dev.daemonlogic.alphapulse.data.db.SessionEntity
+dev.daemonlogic.alphapulse.domain.quant.ModelState
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest

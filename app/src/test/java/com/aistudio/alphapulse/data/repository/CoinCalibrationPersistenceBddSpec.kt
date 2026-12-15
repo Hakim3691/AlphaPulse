@@ -3,14 +3,14 @@ package dev.daemonlogic.alphapulse.data.repository
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.data.db.AppDatabase
-import com.aistudio.alphapulse.data.network.BinanceWebSocketManager
-import com.aistudio.alphapulse.data.network.ResilientBinanceClient
-import com.aistudio.alphapulse.domain.ensemble.CalibrationHorizons
-import com.aistudio.alphapulse.domain.ensemble.CalibrationPlanSource
-import com.aistudio.alphapulse.domain.ml.TsfmInput
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecast
-import com.aistudio.alphapulse.domain.ml.onnx.TsfmForecaster
+dev.daemonlogic.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
+dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+dev.daemonlogic.alphapulse.domain.ensemble.CalibrationHorizons
+dev.daemonlogic.alphapulse.domain.ensemble.CalibrationPlanSource
+dev.daemonlogic.alphapulse.domain.ml.TsfmInput
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecast
+dev.daemonlogic.alphapulse.domain.ml.onnx.TsfmForecaster
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject

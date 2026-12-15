@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.domain.ml
 
-import com.aistudio.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.data.model.ChartPoint
 
 /** Kronos TSFM provider implementation (spec §15-16).
  *  Provides probabilistic price forecasts using the Kronos model.

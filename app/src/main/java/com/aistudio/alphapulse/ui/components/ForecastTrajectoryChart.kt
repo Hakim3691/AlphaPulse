@@ -28,8 +28,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.model.ChartPoint
-import com.aistudio.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.data.model.ChartPoint
+dev.daemonlogic.alphapulse.ui.theme.*
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -136,7 +136,7 @@ fun ForecastTrajectoryChart(
                 )
 
                 // Price label on right margin (strictly up to 5 decimals)
-                val label = com.aistudio.alphapulse.core.Formatters.formatRawPrice5Dec(priceAtY)
+                val label = dev.daemonlogic.alphapulse.core.Formatters.formatRawPrice5Dec(priceAtY)
 
                 drawContext.canvas.nativeCanvas.drawText(
                     label,

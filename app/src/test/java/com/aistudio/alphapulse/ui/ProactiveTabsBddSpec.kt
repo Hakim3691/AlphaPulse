@@ -8,13 +8,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.aistudio.alphapulse.data.model.AuditLogAction
-import com.aistudio.alphapulse.data.model.AuditLogEntry
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.domain.campaign.EvidenceLayer
-import com.aistudio.alphapulse.domain.campaign.LayeredEvidenceGate
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
-import com.aistudio.alphapulse.domain.campaign.ThresholdField
+dev.daemonlogic.alphapulse.data.model.AuditLogAction
+dev.daemonlogic.alphapulse.data.model.AuditLogEntry
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.domain.campaign.EvidenceLayer
+dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidenceGate
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdField
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

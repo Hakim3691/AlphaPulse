@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BacktestMetrics
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.model.BacktestMetrics
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

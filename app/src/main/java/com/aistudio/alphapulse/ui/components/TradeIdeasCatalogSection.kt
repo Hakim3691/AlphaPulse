@@ -33,18 +33,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.domain.catalogue.CatalogueBrowser
-import com.aistudio.alphapulse.domain.catalogue.CatalogueFilter
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.catalogue.baselineLabel
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.BrandAmber
-import com.aistudio.alphapulse.ui.theme.BrandBorder
-import com.aistudio.alphapulse.ui.theme.BrandCard
-import com.aistudio.alphapulse.ui.theme.BrandSurface
-import com.aistudio.alphapulse.ui.theme.TextPrimary
-import com.aistudio.alphapulse.ui.theme.TextSecondary
-import com.aistudio.alphapulse.ui.theme.TextTertiary
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueBrowser
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueFilter
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.baselineLabel
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.BrandAmber
+dev.daemonlogic.alphapulse.ui.theme.BrandBorder
+dev.daemonlogic.alphapulse.ui.theme.BrandCard
+dev.daemonlogic.alphapulse.ui.theme.BrandSurface
+dev.daemonlogic.alphapulse.ui.theme.TextPrimary
+dev.daemonlogic.alphapulse.ui.theme.TextSecondary
+dev.daemonlogic.alphapulse.ui.theme.TextTertiary
 
 /**
  * Phase 1 §3.1: the Trade Ideas Catalog, browsable by its four categories.

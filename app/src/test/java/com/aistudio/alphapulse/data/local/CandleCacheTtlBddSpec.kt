@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.data.local
 
-import com.aistudio.alphapulse.engine.UniverseScreener
+dev.daemonlogic.alphapulse.engine.UniverseScreener
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -6,12 +6,12 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.engine.UniverseProvenancePolicy
-import com.aistudio.alphapulse.ui.components.AlphaPulseHeader
-import com.aistudio.alphapulse.ui.components.VipHeaderState
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.engine.UniverseProvenancePolicy
+dev.daemonlogic.alphapulse.ui.components.AlphaPulseHeader
+dev.daemonlogic.alphapulse.ui.components.VipHeaderState
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

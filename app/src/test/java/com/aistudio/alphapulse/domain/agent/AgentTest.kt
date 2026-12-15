@@ -5,7 +5,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
-import com.aistudio.alphapulse.domain.decision.DecisionState
+dev.daemonlogic.alphapulse.domain.decision.DecisionState
 import kotlinx.coroutines.runBlocking
 
 /** Agent unit tests (spec section 30, unit group).

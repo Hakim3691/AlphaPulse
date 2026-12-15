@@ -3,7 +3,7 @@ package dev.daemonlogic.alphapulse.engine.proactive
 /**
  * One paper-trial tracker per app process.
  *
- * The gate lives in [com.aistudio.alphapulse.ui.MainViewModel], while the base-view
+ * The gate lives in [dev.daemonlogic.alphapulse.ui.MainViewModel], while the base-view
  * frame observations are produced by `MainActivity`. If each created its own tracker,
  * the frame producer would write to a different in-memory streak than the one the
  * staging gate reads. This runtime makes both callers share one tracker, which in turn

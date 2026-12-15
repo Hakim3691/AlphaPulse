@@ -9,8 +9,8 @@ package dev.daemonlogic.alphapulse.domain.quant
  * Spec Ref: §41 Institutional Explanation Panel, §59 AI Narrator Requirements
  */
 
-import com.aistudio.alphapulse.domain.quant.ModelState
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.domain.quant.ModelState
+dev.daemonlogic.alphapulse.core.Formatters
 import java.util.Locale
 
 object QuantNarrativeAgent {

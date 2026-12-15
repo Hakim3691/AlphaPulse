@@ -2,7 +2,7 @@ package dev.daemonlogic.alphapulse.data.local
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.aistudio.alphapulse.data.db.AppDatabase
+dev.daemonlogic.alphapulse.data.db.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

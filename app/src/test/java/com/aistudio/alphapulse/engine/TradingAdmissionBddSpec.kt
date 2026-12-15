@@ -1,7 +1,7 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.MarketRegime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,7 +95,7 @@ class TradingAdmissionBddSpec {
 
     @Test
     fun `given the trade loop when read then paper fills and replays are gated by admission`() {
-        val source = com.aistudio.alphapulse.ui.RepoFiles
+        val source = dev.daemonlogic.alphapulse.ui.RepoFiles
             .of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt")
             .readText()
 

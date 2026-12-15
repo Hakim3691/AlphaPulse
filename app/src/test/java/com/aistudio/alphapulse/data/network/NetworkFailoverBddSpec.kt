@@ -1,8 +1,8 @@
 package dev.daemonlogic.alphapulse.data.network
 
-import com.aistudio.alphapulse.domain.quant.DepthSnapshot
-import com.aistudio.alphapulse.domain.quant.DepthTier
-import com.aistudio.alphapulse.domain.data.TickerSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
+dev.daemonlogic.alphapulse.domain.quant.DepthTier
+dev.daemonlogic.alphapulse.domain.data.TickerSnapshot
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,7 +58,7 @@ class NetworkFailoverBddSpec {
     fun `given a FailoverExchangeProvider when started then it defaults to Binance`() {
         val provider = FailoverExchangeProvider()
 
-        assertEquals(com.aistudio.alphapulse.data.network.FailoverExchangeProvider.ProviderSource.BINANCE,
+        assertEquals(dev.daemonlogic.alphapulse.data.network.FailoverExchangeProvider.ProviderSource.BINANCE,
             provider.currentProvider.value)
     }
 

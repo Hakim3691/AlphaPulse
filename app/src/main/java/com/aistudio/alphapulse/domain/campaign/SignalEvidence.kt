@@ -47,7 +47,7 @@ object SignalEvidence {
      * A horizon must call its cone at least this often, as a percentage.
      *
      * Read from the one installed configuration on every access (C-60): this used to be a
-     * constant that [com.aistudio.alphapulse.domain.campaign.LayeredEvidence] and
+     * constant that [dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidence] and
      * [CampaignReadinessGate] each re-read, so tuning the bar meant editing three files.
      */
     val MIN_HIT_RATE_PCT: Double get() = Thresholds.current().floorPct

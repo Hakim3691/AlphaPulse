@@ -1,14 +1,14 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.InvalidationFamily
-import com.aistudio.alphapulse.data.model.InvalidationReason
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.engine.proactive.ProductionExecutionConfig
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.InvalidationFamily
+dev.daemonlogic.alphapulse.data.model.InvalidationReason
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.engine.proactive.ProductionExecutionConfig
 import kotlin.math.abs
 
 data class InvalidationResult(

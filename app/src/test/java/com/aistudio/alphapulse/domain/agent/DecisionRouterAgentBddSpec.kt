@@ -1,9 +1,9 @@
 package dev.daemonlogic.alphapulse.domain.agent
 
-import com.aistudio.alphapulse.domain.decision.DecisionInputs
-import com.aistudio.alphapulse.domain.decision.DecisionRouter
-import com.aistudio.alphapulse.domain.decision.DecisionState
-import com.aistudio.alphapulse.domain.decision.Needle3DecisionRouter
+dev.daemonlogic.alphapulse.domain.decision.DecisionInputs
+dev.daemonlogic.alphapulse.domain.decision.DecisionRouter
+dev.daemonlogic.alphapulse.domain.decision.DecisionState
+dev.daemonlogic.alphapulse.domain.decision.Needle3DecisionRouter
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

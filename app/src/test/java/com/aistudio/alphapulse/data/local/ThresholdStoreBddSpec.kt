@@ -2,7 +2,7 @@ package dev.daemonlogic.alphapulse.data.local
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.domain.campaign.ThresholdConfig
+dev.daemonlogic.alphapulse.domain.campaign.ThresholdConfig
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

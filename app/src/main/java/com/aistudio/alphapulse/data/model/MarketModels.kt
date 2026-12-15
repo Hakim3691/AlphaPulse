@@ -5,7 +5,7 @@ package dev.daemonlogic.alphapulse.data.model
  * ViewModel and Compose components).
  *
  * Quantitative-domain value objects (depth, pain-path, regime, ensemble
- * weights) live in `com.aistudio.alphapulse.domain.quant.QuantModels` so the
+ * weights) live in `dev.daemonlogic.alphapulse.domain.quant.QuantModels` so the
  * quant engine stays a pure Kotlin surface with zero Android dependencies.
  */
 

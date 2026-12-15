@@ -1,15 +1,15 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.domain.campaign.LayeredEvidenceVerdict
-import com.aistudio.alphapulse.domain.campaign.StagingPreconditionVerdict
-import com.aistudio.alphapulse.engine.proactive.PreLaunchVerdict
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.domain.campaign.LayeredEvidenceVerdict
+dev.daemonlogic.alphapulse.domain.campaign.StagingPreconditionVerdict
+dev.daemonlogic.alphapulse.engine.proactive.PreLaunchVerdict
 
 /** 
  * Phase 4 (Spec §36, §22, §25): the execution gate between the Campaign Library and

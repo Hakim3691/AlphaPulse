@@ -87,11 +87,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alphapulse.contract.ModuleInstallState
-import com.aistudio.alphapulse.ui.theme.BrandAccent
-import com.aistudio.alphapulse.ui.theme.OutlineVariant
-import com.aistudio.alphapulse.ui.theme.SecondaryContainerTone
-import com.aistudio.alphapulse.ui.theme.SlateTextMuted
-import com.aistudio.alphapulse.ui.theme.TextPrimary
+dev.daemonlogic.alphapulse.ui.theme.BrandAccent
+dev.daemonlogic.alphapulse.ui.theme.OutlineVariant
+dev.daemonlogic.alphapulse.ui.theme.SecondaryContainerTone
+dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
+dev.daemonlogic.alphapulse.ui.theme.TextPrimary
 
 /** The six-tab bar, with no entitlement logic: both hosts render the same thing. */
 @Composable

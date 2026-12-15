@@ -1,10 +1,10 @@
 package dev.daemonlogic.alphapulse.data.repository
 
-import com.aistudio.alphapulse.data.db.TradeIdeaDao
-import com.aistudio.alphapulse.data.db.toTradeIdea
-import com.aistudio.alphapulse.domain.catalogue.CatalogueCategory
-import com.aistudio.alphapulse.domain.catalogue.Regime
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.data.db.TradeIdeaDao
+dev.daemonlogic.alphapulse.data.db.toTradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueCategory
+dev.daemonlogic.alphapulse.domain.catalogue.Regime
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
 
 /**
  * D7: the query surface over the persisted Trade Ideas Catalog.

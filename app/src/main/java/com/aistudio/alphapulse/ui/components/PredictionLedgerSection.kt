@@ -31,14 +31,14 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aistudio.alphapulse.data.db.PredictionEntity
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedger
-import com.aistudio.alphapulse.domain.catalogue.CatalogueLedgerInfo
-import com.aistudio.alphapulse.domain.catalogue.TradeIdea
-import com.aistudio.alphapulse.domain.catalogue.TradeIdeasCatalog
-import com.aistudio.alphapulse.domain.presentation.HorizonGroups
-import com.aistudio.alphapulse.ui.theme.*
-import com.aistudio.alphapulse.core.Formatters
+dev.daemonlogic.alphapulse.data.db.PredictionEntity
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedger
+dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedgerInfo
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
+dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
+dev.daemonlogic.alphapulse.domain.presentation.HorizonGroups
+dev.daemonlogic.alphapulse.ui.theme.*
+dev.daemonlogic.alphapulse.core.Formatters
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import java.text.SimpleDateFormat

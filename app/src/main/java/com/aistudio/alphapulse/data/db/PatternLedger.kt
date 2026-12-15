@@ -7,7 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Update
-import com.aistudio.alphapulse.domain.pattern.PatternLedgerEntry
+dev.daemonlogic.alphapulse.domain.pattern.PatternLedgerEntry
 import kotlinx.coroutines.flow.Flow
 
 /**

@@ -2,7 +2,7 @@ package dev.daemonlogic.alphapulse.data.model
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.aistudio.alphapulse.domain.ensemble.EnsembleWeighting
+dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -152,7 +152,7 @@ class ModelDownloadBddSpec {
         assertEquals(5, EnsembleWeighting.activeModelCount(ready))
         assertEquals(
             1.0,
-            EnsembleWeighting.weightVector(com.aistudio.alphapulse.domain.quant.ModelState(), ready)
+            EnsembleWeighting.weightVector(dev.daemonlogic.alphapulse.domain.quant.ModelState(), ready)
                 .sumOf { it.weight },
             1e-9
         )

@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.ui
 
-import com.aistudio.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
 
 /**
  * C-63 — a mode switch either happens or refuses with the reason on screen.

@@ -1,17 +1,17 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BacktestMetrics
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.CandidatePath
-import com.aistudio.alphapulse.data.model.CoinCalibration
-import com.aistudio.alphapulse.data.model.CryptoAsset
-import com.aistudio.alphapulse.data.model.EvidenceFrame
-import com.aistudio.alphapulse.data.model.LevelMap
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.remote.BinanceFuturesClient
+dev.daemonlogic.alphapulse.data.model.BacktestMetrics
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.CandidatePath
+dev.daemonlogic.alphapulse.data.model.CoinCalibration
+dev.daemonlogic.alphapulse.data.model.CryptoAsset
+dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+dev.daemonlogic.alphapulse.data.model.LevelMap
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -296,7 +296,7 @@ class ReplayEngine(
         }
     }
 
-    private fun statusAfterFills(ladder: List<com.aistudio.alphapulse.data.model.LadderSlice>): CampaignState = when {
+    private fun statusAfterFills(ladder: List<dev.daemonlogic.alphapulse.data.model.LadderSlice>): CampaignState = when {
         ladder.none { it.isFilled } -> CampaignState.STAGED
         ladder.all { it.isFilled } -> CampaignState.ACTIVE
         else -> CampaignState.PARTIALLY_FILLED

@@ -1,6 +1,6 @@
 package dev.daemonlogic.alphapulse.ui.components
 
-import com.aistudio.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

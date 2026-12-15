@@ -1,21 +1,21 @@
 package dev.daemonlogic.alphapulse.engine
 
-import com.aistudio.alphapulse.data.model.BoardRole
-import com.aistudio.alphapulse.data.model.Campaign
-import com.aistudio.alphapulse.data.model.CampaignFamily
-import com.aistudio.alphapulse.data.model.CampaignState
-import com.aistudio.alphapulse.data.model.ExecutionMode
-import com.aistudio.alphapulse.data.model.LadderSlice
-import com.aistudio.alphapulse.data.model.MarketRegime
-import com.aistudio.alphapulse.data.model.OrderType
-import com.aistudio.alphapulse.data.model.RiskEnvelope
-import com.aistudio.alphapulse.data.model.StopLogic
-import com.aistudio.alphapulse.data.model.TakeProfitTarget
-import com.aistudio.alphapulse.data.model.VenueHealth
-import com.aistudio.alphapulse.data.remote.BinanceSignedClient
-import com.aistudio.alphapulse.ui.CampaignLiveView
-import com.aistudio.alphapulse.ui.LiveOrderStatus
-import com.aistudio.alphapulse.ui.LiveOrderViewState
+dev.daemonlogic.alphapulse.data.model.BoardRole
+dev.daemonlogic.alphapulse.data.model.Campaign
+dev.daemonlogic.alphapulse.data.model.CampaignFamily
+dev.daemonlogic.alphapulse.data.model.CampaignState
+dev.daemonlogic.alphapulse.data.model.ExecutionMode
+dev.daemonlogic.alphapulse.data.model.LadderSlice
+dev.daemonlogic.alphapulse.data.model.MarketRegime
+dev.daemonlogic.alphapulse.data.model.OrderType
+dev.daemonlogic.alphapulse.data.model.RiskEnvelope
+dev.daemonlogic.alphapulse.data.model.StopLogic
+dev.daemonlogic.alphapulse.data.model.TakeProfitTarget
+dev.daemonlogic.alphapulse.data.model.VenueHealth
+dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+dev.daemonlogic.alphapulse.ui.CampaignLiveView
+dev.daemonlogic.alphapulse.ui.LiveOrderStatus
+dev.daemonlogic.alphapulse.ui.LiveOrderViewState
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

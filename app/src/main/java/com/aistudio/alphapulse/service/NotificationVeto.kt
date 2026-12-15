@@ -86,7 +86,7 @@ object NotificationVeto {
     fun checkVeto(
         lobUncertainty: Float,
         modelDisagreement: Float,
-        quality: com.aistudio.alphapulse.domain.quality.DataQualityReport
+        quality: dev.daemonlogic.alphapulse.domain.quality.DataQualityReport
     ): Pair<Boolean, String?> {
         // Condition 1 is unchanged: both numbers must be extreme.
         if (lobUncertainty >= LOB_UNCERTAINTY_EXTREME_THRESHOLD &&
@@ -104,7 +104,7 @@ object NotificationVeto {
         // Condition 2: the quality report says the feed cannot be trusted for an alert.
         if (!quality.isFresh) {
             val reason = if (quality.issues.contains(
-                    com.aistudio.alphapulse.domain.quality.DataQualityIssue.NO_DATA
+                    dev.daemonlogic.alphapulse.domain.quality.DataQualityIssue.NO_DATA
                 )
             ) {
                 "Data freshness unknown - no market data received yet"
@@ -116,7 +116,7 @@ object NotificationVeto {
 
         // Condition 3: a model the decision depends on is missing.
         if (quality.issues.contains(
-                com.aistudio.alphapulse.domain.quality.DataQualityIssue.MODEL_MISSING
+                dev.daemonlogic.alphapulse.domain.quality.DataQualityIssue.MODEL_MISSING
             )
         ) {
             return Pair(true, "Required model unavailable")
