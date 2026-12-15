@@ -23,10 +23,14 @@ behaviour that is already decided.
    contract, both Kotlin source sets and the release R8 pass) → unit/Robolectric
    tests (API 33 and 34) → APK assembly with packaged-weights verification →
    published model-artifact contract → GitHub Release from the verified
-   artifacts. A pushed `v*` tag publishes a versioned release. Do not bypass,
+   artifacts. A pushed `v*` tag publishes a versioned release. **Release notes must be included** in the GitHub Release body (see CHANGELOG.md format for the expected structure). Do not bypass,
    weaken or skip a gate to make a red run green — fix the cause. The preflight
    gates exist because a run once passed every check and still produced no
    release; [`docs/ci-incidents.md`](docs/ci-incidents.md) records why.
+
+**Release note discipline**: Before pushing a `v*` tag, ensure the release notes are written following the Keep a Changelog format used in [`CHANGELOG.md`](./CHANGELOG.md). The release page for the tagged version should already contain the notes — if not, the CI check will flag it and the release will be blocked.
+
+---
 
 ## Finalized decisions are not up for silent reversal
 

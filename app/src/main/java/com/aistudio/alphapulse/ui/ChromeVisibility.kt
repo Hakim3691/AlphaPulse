@@ -41,8 +41,11 @@ val LocalChromeMotionEnabled = staticCompositionLocalOf { true }
 val LocalChromeVisibility = staticCompositionLocalOf<ChromeVisibilityState?> { null }
 
 object ChromeVisibilityDefaults {
-    /** Four seconds of no interaction, as in the reference chrome. */
-    const val IDLE_MILLIS = 4_000L
+    /** Five seconds of no interaction, as in the reference chrome. */
+    const val IDLE_MILLIS = 5_000L
+
+    /** After 2 minutes of no interaction, first touch anywhere shows the chrome. */
+    const val INACTIVE_MILLIS = 120_000L
 
     /** Touching this close to the top or bottom edge brings the chrome back. */
     val PROXIMITY = 48.dp
@@ -64,17 +67,25 @@ class ChromeVisibilityState {
      * `snapshotFlow`: the idle rule must also run in a plain unit test, where nothing
      * sends snapshot apply notifications and `snapshotFlow` would never re-emit.
      */
-    private val interaction = MutableStateFlow(0)
+    internal val interaction = MutableStateFlow(0)
+
+    /** Timestamp of the last user interaction, in milliseconds since epoch. */
+    internal val lastInteraction = mutableStateOf(System.currentTimeMillis())
+
+    /** 2 minutes of user inactivity after which the first touch reveals the chrome. */
+    internal val inactiveMillis = 120_000L
 
     /** Bring the chrome back and restart the idle window. */
     fun reveal() {
         visible = true
         interaction.value++
+        lastInteraction.value = System.currentTimeMillis()
     }
 
     /** Restart the idle window without forcing the chrome back on screen. */
     fun noteInteraction() {
         interaction.value++
+        lastInteraction.value = System.currentTimeMillis()
     }
 
     /** Pin the chrome (menu open, focus inside) or release it. */
@@ -91,6 +102,7 @@ class ChromeVisibilityState {
     /**
      * Hides the chrome after [idleMillis] without interaction, restarts the window on
      * every interaction, and never hides while pinned.
+     * After 2 minutes of inactivity, the first touch anywhere shows the chrome.
      */
     suspend fun monitorIdle(idleMillis: Long) {
         interaction.collectLatest {
@@ -103,6 +115,34 @@ class ChromeVisibilityState {
             // restarting the clock; releasing it bumps `interaction`.]
             if (!pinned) visible = false
         }
+    }
+
+    /**
+     * Returns true if the last interaction was more than [inactiveMillis] ago.
+     */
+    private fun hasBeenInactive(): Boolean =
+        System.currentTimeMillis() - lastInteraction.value > inactiveMillis
+
+    /**
+     * Resets the idle window when the user interacts after a period of inactivity.
+     * If the user has been inactive for more than 2 minutes, the first touch shows
+     * the chrome; otherwise it just restarts the idle window.
+     */
+    fun onUserTouch() {
+        if (hasBeenInactive()) {
+            visible = true
+        }
+        interaction.value++
+        lastInteraction.value = System.currentTimeMillis()
+    }
+
+    /**
+     * Checks whether the idle window should be considered expired based on pure
+     * idle time, independent of the 2-minute inactivity reveal.
+     */
+    fun isIdleExpired(): Boolean {
+        val elapsed = System.currentTimeMillis() - lastInteraction.value
+        return elapsed > inactiveMillis
     }
 }
 
@@ -120,8 +160,9 @@ fun isWithinEdgeProximity(y: Float, height: Float, proximity: Float): Boolean =
     y <= proximity || y >= height - proximity
 
 /**
- * Reveals the chrome when a press or pointer move reaches either edge. Installed on the
- * host's root so the strip is not a sibling that would steal touches from the content.
+ * Reveals the chrome when a press or pointer move reaches either edge, and always
+ * updates the interaction timer so the 2-minute inactivity logic works.
+ * Installed on the host's root so the strip is not a sibling that would steal touches from the content.
  */
 fun Modifier.chromeEdgeProximityReveal(
     state: ChromeVisibilityState,
@@ -132,10 +173,9 @@ fun Modifier.chromeEdgeProximityReveal(
             val event = awaitPointerEvent(PointerEventPass.Initial)
             if (event.type != PointerEventType.Press && event.type != PointerEventType.Move) continue
             val y = event.changes.firstOrNull()?.position?.y ?: continue
+            state.onUserTouch()
             if (isWithinEdgeProximity(y, size.height.toFloat(), proximity.toPx())) {
                 state.reveal()
-            } else {
-                state.noteInteraction()
             }
         }
     }

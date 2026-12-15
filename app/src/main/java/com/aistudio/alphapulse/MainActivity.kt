@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
                         onTraderTab = {},
                         onSelectTab = { }
                     ) { scrollState ->
-                        AlphaPulseScreen(viewModel = viewModel, scrollState = scrollState)
+                        AlphaPulseScreen(viewModel = viewModel, mainViewModel = workspaceViewModel, scrollState = scrollState)
                     }
                 }
             }

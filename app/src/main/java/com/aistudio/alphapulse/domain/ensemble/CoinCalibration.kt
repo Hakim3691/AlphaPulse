@@ -147,9 +147,9 @@ data class CoinCalibrationReport(
 object EnsembleCalibration {
 
     /** Days of history the pipeline evaluates by default. */
-    const val WINDOW_DAYS: Int = 30
+    const val WINDOW_DAYS: Int = 100
 
-    /** Origins scored per horizon; enough for a stable MAE without a 30-day scan. */
+    /** Origins scored per horizon; enough for a stable MAE without a 100-day scan. */
     const val MAX_EVALUATION_ORIGINS: Int = 32
 
     /** Bars of context a TSFM needs before its forecast is meaningful. */

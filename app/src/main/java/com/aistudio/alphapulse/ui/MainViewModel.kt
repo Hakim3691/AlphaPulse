@@ -164,10 +164,21 @@ data class MainUiState(
     val liveOrderRecords: Map<String, LiveOrderRecord> = emptyMap(),
     /** Client order ids the venue currently holds, as last reconciled. */
     val liveOpenClientIds: Set<String> = emptySet(),
+
+    /** C-102: advisories already shown on any tab, to avoid duplication. */
+    val shownAdvisories: Set<String> = emptySet(),
     /** Outcome of the most recent REST reconcile, so a stream gap stays visible. */
     val lastReconcile: ReconcileOutcome? = null
  )
 
+
+    /** C-102: mark advisories as shown to avoid duplication across tabs. */
+    fun markAdvisoriesShown(advisories: List<String>)
+    {
+        _uiState.value = _uiState.value.copy(
+            shownAdvisories = (_uiState.value.shownAdvisories + advisories.toSet()).toSet()
+        )
+    }
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /**

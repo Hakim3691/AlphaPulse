@@ -33,3 +33,7 @@ __pycache__/
 # New modules: never commit build output
 core_contract/build/
 proactive_trader/build/
+
+# Coco Super Intelligence skill install (local tooling, never committed)
+/.coco-src/
+/.claude/

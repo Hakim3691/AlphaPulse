@@ -60,6 +60,12 @@ the current release at a glance.
 - **Rollback strategy**:
   - [`.github/workflows/rollback.yml`](./.github/workflows/rollback.yml) rebuilds a verified tag at a higher versionCode, verifies both APKs and the pinned checkpoint, and publishes it as the latest release (C-26).
 - **Changelog automation**:
+
+### 🟢 Version 1.0.55
+- **System inset fix**: Reordered `Modifier` chain in `AlphaPulseHeader.kt` so `windowInsetsPadding(WindowInsets.statusBars)` comes before `fillMaxWidth()`, preventing overlap with phone status bar/date/time/battery labels.
+- **Advisory deduplication**: Added `shownAdvisories: Set<String>` to `MainUiState`; advisories now filter with `.filterNot { state.shownAdvisories.contains(it) }` and are marked as shown after display via `LaunchedEffect`, preventing duplication across tabs.
+- **30→100 day window**: Changed `const val WINDOW_DAYS: Int = 30` to `100` in `CoinCalibration.kt`; coin data now fetches the last 100 days instead of 30 for analysis. KDoc comment updated accordingly.
+- **Contract C-102**: Added `Advisories already shown on any tab are tracked to avoid duplication` row to `FINALIZED_CONTRACTS.md` with guard spec.
   - Release bodies are composed from [`CHANGELOG.md`](./CHANGELOG.md); they no longer publish a bare compare link.
 
 ### 🟢 Version 14.3

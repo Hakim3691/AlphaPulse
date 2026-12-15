@@ -194,6 +194,12 @@ fun ProactiveWorkspaceScreen(
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
 
+    // C-102: mark advisories as shown after the header composes, so they are
+    // removed from other tabs to avoid duplication.
+    LaunchedEffect(advisories) {
+        viewModel.markAdvisoriesShown(advisories)
+    }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize()

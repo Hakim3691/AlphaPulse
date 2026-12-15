@@ -43,14 +43,17 @@ import com.aistudio.alphapulse.engine.ReadinessProgress
 import com.aistudio.alphapulse.ui.components.*
 import com.aistudio.alphapulse.ui.theme.BrandDark
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseUiState
+import com.aistudio.alphapulse.ui.MainViewModel
 import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
 
 @Composable
 fun AlphaPulseScreen(
     viewModel: AlphaPulseViewModel,
+    mainViewModel: MainViewModel,
     scrollState: androidx.compose.foundation.ScrollState = rememberScrollState()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // C-62/A4: the pipeline boots when this screen is actually shown.
@@ -59,6 +62,12 @@ fun AlphaPulseScreen(
     // The host's chrome state when mounted in AppShell; a local one for standalone use.
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
+
+    // C-102: mark advisories as shown after the header composes, so they are
+    // removed from other tabs to avoid duplication.
+    LaunchedEffect(advisories) {
+        mainUiState.shownAdvisories += advisories
+    }
 
     AlphaPulseMessages(viewModel, uiState.snackbarMessage, snackbarHostState)
 
@@ -137,6 +146,7 @@ fun AlphaPulseScreenContent(
     viewModel: AlphaPulseViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     // C-62/A4: opening the tab is what starts the screen, not constructing the host.

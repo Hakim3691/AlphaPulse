@@ -146,8 +146,8 @@ fun AlphaPulseHeader(
 
     Box(
         modifier = Modifier
-            .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.statusBars)
+            .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 6.dp),
         contentAlignment = Alignment.TopCenter
     ) {
