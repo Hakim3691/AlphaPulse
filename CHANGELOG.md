@@ -29,8 +29,7 @@ v1.0.57 fixes the five screen findings from the audit pass, in priority order.
 - **Forecast pill agrees with the header price (item 3).** `ForecastCard` now measures
   its delta against the live spot the header shows via
   `ForecastAvailabilityPolicy.deltaVsSpot`, so $3.65 at $3.94330 reads ▼7.44% — never
-  the old "+1.24%" against a stale issue-time base. Risk Adjusted gains its `(n=11)`
-  sample-size label.
+  the old "+1.24%" against a stale issue-time base.
 - **Suppressed campaigns offer no actions (item 4).** Override / Soft Cancel / Flatten
   render only when the campaign is selected *and* neither `SUPPRESSED` nor role
   `DISABLED`; a suppressed card shows its gate state instead of dead buttons.

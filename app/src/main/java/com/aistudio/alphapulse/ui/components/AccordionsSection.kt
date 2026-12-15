@@ -111,14 +111,7 @@ fun AccordionsSection(
                     value = selectedCoin?.annualizedVol?.let { String.format(Locale.US, "%.1f%%", it * 100) } ?: "--",
                     color = TextPrimary
                 )
-                Text(
-                    text = "(n=11)",
-                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
-                        color = SlateTextMuted,
-                        fontSize = 8.sp
-                    ),
-                    modifier = Modifier.padding(top = 1.dp)
-                )
+                
             }
         }
 
