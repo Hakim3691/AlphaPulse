@@ -75,8 +75,8 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
             ) {
                 SectionTitle("VENUE & FEED TELEMETRY")
                 MetricRow(
-                    Metric("BINANCE PING", "${health.binancePingMs} ms", if (health.isLatencySpike) CrimsonBear else EmeraldBull),
-                    Metric("COINGLASS PING", "${health.coinglassPingMs} ms", if (health.isLatencySpike) CrimsonBear else EmeraldBull),
+                    Metric("BINANCE PING", pingLabel(health.binancePingMs), pingColor(health.binancePingMs, health.isLatencySpike)),
+                    Metric("COINGLASS PING", pingLabel(health.coinglassPingMs), pingColor(health.coinglassPingMs, health.isLatencySpike)),
                     Metric("BOOK SPREAD", String.format(Locale.US, "%.2f bps", health.spreadBps), CyanAccent)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -190,15 +190,16 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
             ) {
                 SectionTitle("SESSION")
                 HealthRow("Execution mode", state.executionMode.displayName.uppercase(), true)
+                val planOnlyMode = state.executionMode == ExecutionMode.PAPER || state.executionMode == ExecutionMode.SHADOW
                 HealthRow(
                     "In-memory API session",
                     if (state.isSessionActive) "ACTIVE (RAM)" else "LOCKED / NO KEY",
-                    state.isSessionActive
+                    isSessionPass(state.isSessionActive, planOnlyMode)
                 )
                 HealthRow(
                     "Real futures wallet",
                     state.liveWalletUsd?.let { String.format(Locale.US, "%.2f USDT", it) } ?: "PAPER WALLET",
-                    state.liveWalletUsd != null
+                    isWalletPass(state.liveWalletUsd != null, planOnlyMode)
                 )
             }
         }
@@ -238,6 +239,18 @@ private fun TelemetryHeader(health: VenueHealth, isLiveUniverse: Boolean) {
                     ),
                     modifier = Modifier.padding(top = 3.dp)
                 )
+                if (!health.isHealthy) {
+                    Text(
+                        text = "First cause: ${degradedCause(health)}",
+                        style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                            color = AmberWarning,
+                            fontSize = 9.sp
+                        ),
+                        modifier = Modifier
+                            .padding(top = 3.dp)
+                            .testTag("telemetry_degraded_cause")
+                    )
+                }
             }
             StatusPill(
                 label = when {
@@ -353,4 +366,34 @@ private fun StatusPill(label: String, tint: Color) {
             fontFamily = FontFamily.Monospace
         )
     }
+}
+
+/** v1.0.57 (item 2): the 9999 ms sentinel is "unreachable", never a measured latency. */
+private fun pingLabel(ms: Long): String =
+    if (ms >= HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS) "UNREACHABLE" else "$ms ms"
+
+private fun pingColor(ms: Long, spike: Boolean): Color = when {
+    ms >= HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS -> AmberWarning
+    spike -> CrimsonBear
+    else -> EmeraldBull
+}
+
+/** In PAPER/SHADOW a locked session (no live key) is the intended state, not a failure. */
+private fun isSessionPass(isActive: Boolean, planOnlyMode: Boolean): Boolean =
+    planOnlyMode || isActive
+
+/** In PAPER/SHADOW the paper wallet label is the intended state, not a missing wallet. */
+private fun isWalletPass(hasLiveWallet: Boolean, planOnlyMode: Boolean): Boolean =
+    planOnlyMode || hasLiveWallet
+
+/** First degraded cause, in check order, so the DEGRADED pill names its reason. */
+private fun degradedCause(health: VenueHealth): String {
+    val causes = buildList {
+        if (health.isFeedStale) add("Feed stale (${health.feedStalenessSec}s)")
+        if (health.isThermallyThrottled) add("Thermal throttling")
+        if (health.isLowPowerMode) add("Low-power mode")
+        if (health.isRamConstrained) add("Memory constrained (${health.availableRamMb} MB free)")
+        if (health.isLatencySpike) add("Binance latency spike (${health.binancePingMs} ms)")
+    }
+    return causes.firstOrNull() ?: "Healthy"
 }

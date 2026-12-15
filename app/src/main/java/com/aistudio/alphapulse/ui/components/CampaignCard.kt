@@ -330,7 +330,7 @@ fun CampaignCard(
             )
         }
 
-        if (isSelected) {
+        if (isSelected && campaign.state != CampaignState.SUPPRESSED && campaign.role != BoardRole.DISABLED) {
             Spacer(modifier = Modifier.height(10.dp))
             if (liveView != null) {
                 LiveOrdersBlock(view = liveView, onCancelLiveOrder = onCancelLiveOrder)

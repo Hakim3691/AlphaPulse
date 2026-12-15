@@ -93,7 +93,11 @@ fun RiskGuardrailsScreen(
     ) {
         // C-67: the workspace's gate cards are items of this list, not a fixed header
         // above a weighted box, so every control below them stays reachable on a phone.
-        leading?.let { header -> item { header() } }
+        leading?.let { header ->
+            item {
+                Box(modifier = Modifier.testTag("guardrails_leading_block")) { header() }
+            }
+        }
 
         // Section Header
         item {
@@ -110,7 +114,8 @@ fun RiskGuardrailsScreen(
                         fontWeight = FontWeight.Bold,
                         color = CyanAccent,
                         letterSpacing = 0.5.sp
-                    )
+                    ),
+                    modifier = Modifier.testTag("guardrails_risk_envelope_header")
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -135,7 +140,8 @@ fun RiskGuardrailsScreen(
                         fontWeight = FontWeight.Bold,
                         color = SlateTextSecondary,
                         fontSize = 10.sp
-                    )
+                    ),
+                    modifier = Modifier.testTag("guardrails_risk_allocation_header")
                 )
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -245,13 +251,14 @@ fun RiskGuardrailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "WALLET & RISK PARAMETERS",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SlateTextSecondary,
-                            fontSize = 10.sp
-                        )
-                    )
+                    text = "WALLET & RISK PARAMETERS",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = SlateTextSecondary,
+                        fontSize = 10.sp
+                    ),
+                    modifier = Modifier.testTag("guardrails_wallet_risk_params")
+                )
                     Text(
                         text = if (executionMode == ExecutionMode.CAPPED_LIVE || executionMode == ExecutionMode.SCALED_LIVE)
                             "LIVE WALLET" else "PAPER WALLET",
@@ -367,13 +374,14 @@ fun RiskGuardrailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "PRE-FLIGHT HARDWARE DIAGNOSTICS",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SlateTextSecondary,
-                            fontSize = 10.sp
-                        )
-                    )
+                    text = "PRE-FLIGHT HARDWARE DIAGNOSTICS",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = SlateTextSecondary,
+                        fontSize = 10.sp
+                    ),
+                    modifier = Modifier.testTag("guardrails_preflight_header")
+                )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -474,13 +482,14 @@ fun RiskGuardrailsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "SESSION API KEY MANAGER (ZERO PERSISTENCE)",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = SlateTextSecondary,
-                            fontSize = 10.sp
-                        )
-                    )
+                    text = "SESSION API KEY MANAGER (ZERO PERSISTENCE)",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = SlateTextSecondary,
+                        fontSize = 10.sp
+                    ),
+                    modifier = Modifier.testTag("guardrails_session_api_manager")
+                )
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))

@@ -24,6 +24,20 @@ data class ForecastAvailability(
 
 object ForecastAvailabilityPolicy {
 
+    /**
+     * v1.0.57 audit fix (item 3): compute the delta pill against the LIVE spot
+     * that the header shows, not the spot stored at issue time. A target issued
+     * at $3.90, now quoted vs $3.94, must not print "+1.24%" on a $3.65 card —
+     * the header price and the pill price are the same number now.
+     *
+     * @return null when either price is non-finite or the live spot is not positive,
+     *  so the caller can withhold the pill instead of printing NaN or a zero-divisor.
+     */
+    fun deltaVsSpot(predictedPrice: Double, spotPrice: Double): Double? {
+        if (!predictedPrice.isFinite() || !spotPrice.isFinite() || spotPrice <= 0.0) return null
+        return (predictedPrice - spotPrice) / spotPrice * 100.0
+    }
+
     /** The sentence the ensemble and trajectory panels show instead of a zero forecast. */
     const val NO_LIVE_PRICE_REASON =
         "No live price for this coin — forecasts and cones are withheld until the venue feed returns."

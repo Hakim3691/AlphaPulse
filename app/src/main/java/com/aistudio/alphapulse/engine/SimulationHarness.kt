@@ -84,6 +84,16 @@ class SimulationHarness {
     val regimeCoverage: Map<MarketRegime, List<SimulationScenario>>
         get() = availableScenarios.groupBy { it.regime }
 
+    /**
+     * v1.0.57 audit fix (item 5): a one-line legend mapping every regime to its
+     * scenarios, printed under the coverage line so the eight cards read as a
+     * 4-regime x 2 matrix instead of eight unrelated replays.
+     */
+    fun regimeLegend(): String =
+        regimeCoverage.entries.joinToString(" · ") { (regime, list) ->
+            "${regime.label}: ${list.joinToString(", ") { it.name }}"
+        }
+
     fun coverageLabel(): String {
         val covered = regimeCoverage.count { it.value.isNotEmpty() }
         val total = MarketRegime.entries.size

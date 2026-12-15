@@ -146,6 +146,17 @@ fun SimulationScreen(
                     )
                 }
 
+                if (!replayView.showsValues) {
+                    Text(
+                        text = "No replay measured — run Replay History to populate these metrics.",
+                        color = SlateTextMuted,
+                        fontSize = 9.sp,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .testTag("replay_benchmark_empty")
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(10.dp))
 
                 MetricItem(
@@ -154,7 +165,7 @@ fun SimulationScreen(
                         ReplayPresentation.percent(metrics.capturedMoveBeforeConfirmationPct)
                     } else "\u2014",
                     explanation = "Edge metric: validates proactive staging enters ahead of crowd",
-                    valueColor = EmeraldBull
+                    valueColor = if (replayView.showsValues) EmeraldBull else SlateTextMuted
                 )
                 MetricItem(
                     title = "Avg Invalidation Speed",
@@ -162,7 +173,7 @@ fun SimulationScreen(
                         ReplayPresentation.seconds(metrics.averageInvalidationSpeedSec)
                     } else "\u2014",
                     explanation = "Speed cutting bad ideas before adverse momentum expands",
-                    valueColor = CyanAccent
+                    valueColor = if (replayView.showsValues) CyanAccent else SlateTextMuted
                 )
                 MetricItem(
                     title = "Order Miss Rate",
@@ -170,7 +181,7 @@ fun SimulationScreen(
                         ReplayPresentation.percent(metrics.orderMissRatePct)
                     } else "\u2014",
                     explanation = "Passive limit orders missed due to frontrunning or fast cancels",
-                    valueColor = SlateTextPrimary
+                    valueColor = SlateTextMuted
                 )
                 MetricItem(
                     title = "Max Adverse Excursion (MAE)",
@@ -178,7 +189,7 @@ fun SimulationScreen(
                         ReplayPresentation.percent(metrics.maxAdverseExcursionPct)
                     } else "\u2014",
                     explanation = "Max unrealized heat absorbed across active campaign slices",
-                    valueColor = AmberWarning
+                    valueColor = if (replayView.showsValues) AmberWarning else SlateTextMuted
                 )
                 MetricItem(
                     title = "False Positive Invalidation Rate",
@@ -209,6 +220,15 @@ fun SimulationScreen(
                     )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Replay parameters: 1h candles · persisted kline history · deterministic seed per scenario. " +
+                        "History replays the selected coin only.",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = SlateTextMuted,
+                        fontSize = 9.sp
+                    ),
+                    modifier = Modifier.testTag("replay_parameters")
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { onRunReplay(false) },
@@ -367,6 +387,16 @@ fun SimulationScreen(
                 ),
                 modifier = Modifier.testTag("scenario_coverage")
             )
+            Text(
+                text = harness.regimeLegend(),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    color = SlateTextMuted,
+                    fontSize = 9.sp
+                ),
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .testTag("scenario_regime_legend")
+            )
         }
 
         items(scenarios, key = { it.id }) { scenario ->
@@ -407,8 +437,8 @@ fun SimulationScreen(
                             .height(30.dp)
                             .testTag("scenario_replay_${scenario.id}"),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isSelected) CyanAccent else Color(0xFF1E293B),
-                            contentColor = if (isSelected) Color.Black else CyanAccent
+                            containerColor = Color(0xFF1E293B),
+                            contentColor = CyanAccent
                         )
                     ) {
                         Icon(
@@ -417,11 +447,20 @@ fun SimulationScreen(
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Replay", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(if (isSelected) "Replay ✓" else "Replay", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = scenario.regime.label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        color = CyanAccent,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    modifier = Modifier.testTag("scenario_regime_${scenario.id}")
+                )
 
                 Text(
                     text = scenario.description,
@@ -446,6 +485,8 @@ fun SimulationScreen(
 
 @Composable
 private fun MetricItem(title: String, value: String, explanation: String, valueColor: Color) {
+    // v1.0.57 audit fix (item 2): dashes are placeholders, not measurements. Never
+    // paint a placeholder emerald/amber — mute it so the empty state reads as empty.
     Column(
         modifier = Modifier
             .fillMaxWidth()

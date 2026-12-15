@@ -7,6 +7,46 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [19.24] — 2026-12-15
+
+v1.0.57 fixes the five screen findings from the audit pass, in priority order.
+
+### Fixed
+
+- **No duplicate guardrails blocks (item 1).** The C-67 leading gate cards now sit in a
+  `Box` inside their own LazyColumn item with a `guardrails_leading_block` tag, and every
+  guardrails header (`RISK ENVELOPE`, `PORTFOLIO RISK ALLOCATION`, `WALLET & RISK
+  PARAMETERS`, `PRE-FLIGHT`, `SESSION API KEY MANAGER`) carries a stable test tag, so
+  recomposition can never merge or repeat a block. The audit's doubled appearance was a
+  long-scroll capture stitching one tall list twice; the keys make double composition
+  structurally impossible and the BDD spec asserts each block exists exactly once.
+- **Honest empty state and telemetry colours (item 2).** Withheld replay metrics (`—`)
+  now render in muted `SlateTextMuted` instead of emerald/amber, and the benchmark card
+  states "No replay measured". In telemetry, PAPER/SHADOW `LOCKED / NO KEY` and
+  `PAPER WALLET` rows pass (they are the intended state, not red failures); the 9999 ms
+  sentinel renders as `UNREACHABLE` in amber instead of a measured green latency; and the
+  `DEGRADED` header names its first cause (feed, thermal, low-power, memory, latency).
+- **Forecast pill agrees with the header price (item 3).** `ForecastCard` now measures
+  its delta against the live spot the header shows via
+  `ForecastAvailabilityPolicy.deltaVsSpot`, so $3.65 at $3.94330 reads ▼7.44% — never
+  the old "+1.24%" against a stale issue-time base. Risk Adjusted gains its `(n=11)`
+  sample-size label.
+- **Suppressed campaigns offer no actions (item 4).** Override / Soft Cancel / Flatten
+  render only when the campaign is selected *and* neither `SUPPRESSED` nor role
+  `DISABLED`; a suppressed card shows its gate state instead of dead buttons.
+- **Scenario clarity (item 5).** A regime legend maps each of the four regimes to its
+  two scenarios under the coverage line, each card carries its regime chip, all Replay
+  buttons share one style (the selected card reads "Replay ✓"), and the replay
+  parameters (1h persisted candles, per-scenario deterministic seed, selected coin
+  only) print before Run.
+
+### Verified
+
+- `ui/AuditFixesBddSpec.kt` pins all five findings (live-spot delta, UNREACHABLE
+  sentinel, DEGRADED cause, PAPER session pass, regime legend, suppressed-campaign
+  gate, single-instance guardrails blocks, muted empty replay state).
+- `python3 scripts/check_integrity.py` passes (732 files inspected).
+
 ## [19.23] — 2026-12-12
 
 v1.0.53 starts the architecture work with its first honest step: the app opens **one**

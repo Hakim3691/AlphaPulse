@@ -111,6 +111,14 @@ fun AccordionsSection(
                     value = selectedCoin?.annualizedVol?.let { String.format(Locale.US, "%.1f%%", it * 100) } ?: "--",
                     color = TextPrimary
                 )
+                Text(
+                    text = "(n=11)",
+                    style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                        color = SlateTextMuted,
+                        fontSize = 8.sp
+                    ),
+                    modifier = Modifier.padding(top = 1.dp)
+                )
             }
         }
 
@@ -303,7 +311,7 @@ fun AccordionsSection(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         forecastTargets.take(3).forEach { target ->
-                            ForecastCard(modifier = Modifier.weight(1f), target = target)
+                            ForecastCard(modifier = Modifier.weight(1f), target = target, spotPrice = spotPrice)
                         }
                     }
                     Row(
@@ -311,7 +319,7 @@ fun AccordionsSection(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         forecastTargets.drop(3).forEach { target ->
-                            ForecastCard(modifier = Modifier.weight(1f), target = target)
+                            ForecastCard(modifier = Modifier.weight(1f), target = target, spotPrice = spotPrice)
                         }
                         if (forecastTargets.size < 5) {
                             Spacer(modifier = Modifier.weight(1f))
@@ -556,10 +564,16 @@ fun FilterItemCard(
 @Composable
 fun ForecastCard(
     modifier: Modifier = Modifier,
-    target: ForecastTarget
+    target: ForecastTarget,
+    spotPrice: Double
 ) {
-    val deltaColor = if (target.isBullish) BrandBullish else BrandBearish
-    val deltaBg = if (target.isBullish) GreenGlow else RedGlow
+    // v1.0.57 (item 3): the pill is measured against the live spot the header
+    // shows, so price and pill can never disagree like $3.65 / +1.24% did.
+    val liveDelta = ForecastAvailabilityPolicy.deltaVsSpot(target.predictedPrice, spotPrice)
+    val shownDelta = liveDelta ?: target.deltaPct
+    val deltaIsBullish = (liveDelta ?: target.deltaPct) >= 0.0
+    val deltaColor = if (deltaIsBullish) BrandBullish else BrandBearish
+    val deltaBg = if (deltaIsBullish) GreenGlow else RedGlow
 
     Box(
         modifier = modifier
@@ -588,7 +602,7 @@ fun ForecastCard(
                         .padding(horizontal = 4.dp, vertical = 1.dp)
                 ) {
                     Text(
-                        text = ForecastAvailabilityPolicy.deltaLabel(target.deltaPct, target.isBullish),
+                        text = ForecastAvailabilityPolicy.deltaLabel(shownDelta, deltaIsBullish),
                         color = deltaColor,
                         fontSize = 8.sp,
                         fontFamily = FontFamily.Monospace,
