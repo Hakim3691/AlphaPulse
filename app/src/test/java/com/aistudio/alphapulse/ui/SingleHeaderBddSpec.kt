@@ -187,7 +187,7 @@ class SingleHeaderBddSpec {
     @Test
     fun `given the header source when read then the chip prints the provenance label rather than the gate`() {
         val headerFile = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/AlphaPulseHeader.kt"
         ).readText()
 
         assertTrue(
@@ -222,7 +222,7 @@ class SingleHeaderBddSpec {
 
         // Both hosts mount the one header, and the workspace the one tab bar.
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
         assertTrue(workspace.contains("AlphaPulseHeader("))
         assertTrue(workspace.contains("AlphaPulseTabBar("))
@@ -231,7 +231,7 @@ class SingleHeaderBddSpec {
             workspace.contains("private fun ProactiveBottomBar")
         )
 
-        val shell = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AppShell.kt").readText()
+        val shell = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AppShell.kt").readText()
         assertTrue(shell.contains("AlphaPulseNavBar("))
         assertFalse(
             "The shell must not build its own NavigationBar",
@@ -240,11 +240,11 @@ class SingleHeaderBddSpec {
 
         // The quick actions live on the weights card now.
         val cards = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/TopWorkspaceCards.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/TopWorkspaceCards.kt"
         ).readText()
         assertTrue(cards.contains("HeaderModelActions("))
         val headerFile = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/AlphaPulseHeader.kt"
         ).readText()
         assertFalse(
             "The header itself must not mount the model icons",

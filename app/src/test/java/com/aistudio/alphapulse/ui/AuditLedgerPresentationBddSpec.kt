@@ -96,7 +96,7 @@ class AuditLedgerPresentationBddSpec {
         )
         assertEquals("BOARD_4", AuditLedgerPresentation.displayBoard(entries[3]))
         val source = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveAuditTab.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveAuditTab.kt"
         ).readText()
         assertTrue(
             "The audit tab must render a pinned table, not one card per row",

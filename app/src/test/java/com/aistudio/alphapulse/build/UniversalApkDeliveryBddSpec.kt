@@ -269,7 +269,7 @@ class UniversalApkDeliveryBddSpec {
                     append("Lcom/alphapulse/proactive/TraderHostActivity;")
                     append('\u0000')
                 }
-                append("Lcom/aistudio/alphapulse/MainActivity;")
+                append("Ldev.daemonlogic.alphapulse/MainActivity;")
                 append('\u0000')
             }
             zip.write(dex.toByteArray())

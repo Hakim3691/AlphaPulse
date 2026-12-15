@@ -77,7 +77,7 @@ class ReplayPresentationBddSpec {
     @Test
     fun `given the replay screen when read then it renders the notice and formatted values`() {
         val source = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/screens/SimulationScreen.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/screens/SimulationScreen.kt"
         ).readText()
 
         assertTrue("The screen must accept the replay notice", source.contains("replayNotice"))

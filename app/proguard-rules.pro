@@ -28,7 +28,7 @@
 
 # The Cactus Needle 3 engine is invoked through JNI: the native side resolves the
 # declaring class and each external method by name, so both must survive renaming.
--keep class com.aistudio.alphapulse.domain.decision.Needle3Jni { *; }
+-keep class dev.daemonlogic.alphapulse.domain.decision.Needle3Jni { *; }
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
 
 # Keep annotations (Room/Moshi read them at runtime where generated code asks).

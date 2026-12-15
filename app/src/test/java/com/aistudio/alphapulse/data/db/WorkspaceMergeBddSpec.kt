@@ -65,7 +65,7 @@ class WorkspaceMergeBddSpec {
 
     @Test
     fun `given the database when its schema is read then it is version fifteen and owns every workspace table`() {
-        val source = repoFile("app/src/main/java/com/aistudio/alphapulse/data/db/AppDatabase.kt")
+        val source = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/data/db/AppDatabase.kt")
             .readText()
 
         assertTrue("The schema must be version 15: C-101", source.contains("version = 15,"))

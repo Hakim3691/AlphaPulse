@@ -309,10 +309,10 @@ class ProactiveTabsBddSpec {
     @Test
     fun `given the embedded AlphaPulse tab when its source is read then it renders the analysis body without a second scaffold header or inset set`() {
         val screen = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt"
         ).readText()
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertTrue(
@@ -360,7 +360,7 @@ class ProactiveTabsBddSpec {
             "proactive_trader/src/main/java/com/alphapulse/proactive/TraderHostActivity.kt"
         ).readText()
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertTrue(
@@ -381,7 +381,7 @@ class ProactiveTabsBddSpec {
         )
         assertTrue(
             "The one shared tab bar renders the contract's tab order",
-            repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseNavBar.kt")
+            repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseNavBar.kt")
                 .readText().contains("ProactiveMsWorkspaceState.TAB_ORDER")
         )
 

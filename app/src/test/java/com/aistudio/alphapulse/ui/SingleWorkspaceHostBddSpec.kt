@@ -21,7 +21,7 @@ class SingleWorkspaceHostBddSpec {
 
     @Test
     fun `given the app root when the module is installed then it mounts the workspace in this activity`() {
-        val activity = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/MainActivity.kt").readText()
+        val activity = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/MainActivity.kt").readText()
 
         assertTrue(
             "MainActivity must mount the one workspace",
@@ -41,7 +41,7 @@ class SingleWorkspaceHostBddSpec {
 
     @Test
     fun `given the shared navigation when a workspace tab is tapped then no second activity is launched`() {
-        val activity = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/MainActivity.kt").readText()
+        val activity = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/MainActivity.kt").readText()
 
         assertFalse(
             "A tab tap must not launch a second host: tab state is local state now",
@@ -56,7 +56,7 @@ class SingleWorkspaceHostBddSpec {
     @Test
     fun `given the workspace when read then it mirrors one coin source and never closes a tab switch with a reselection`() {
         val workspace = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertFalse(
@@ -73,7 +73,7 @@ class SingleWorkspaceHostBddSpec {
     @Test
     fun `given the workspace tabs when a tab is switched then each tab keeps its own saveable state`() {
         val workspace = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertTrue(
@@ -93,10 +93,10 @@ class SingleWorkspaceHostBddSpec {
     @Test
     fun `given a Dashboard launch when the host is constructed then the screening pipeline does not start until the AlphaPulse tab is shown`() {
         val alphaPulse = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
         ).readText()
         val screen = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt"
         ).readText()
 
         val initBlock = alphaPulse
@@ -115,7 +115,7 @@ class SingleWorkspaceHostBddSpec {
 
     @Test
     fun `given the campaign engine when the universe is reapplied then the inspected campaign is kept by id`() {
-        val engine = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt").readText()
+        val engine = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt").readText()
 
         assertTrue(
             "A refresh must not reset the operator's campaign selection",

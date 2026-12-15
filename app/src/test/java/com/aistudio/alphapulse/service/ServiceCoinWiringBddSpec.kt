@@ -20,7 +20,7 @@ class ServiceCoinWiringBddSpec {
     @Test
     fun `given a selected coin when the service is started then the symbol travels as the intent extra`() {
         val service = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/service/AlphaPulseService.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/service/AlphaPulseService.kt"
         ).readText()
 
         assertTrue(
@@ -36,7 +36,7 @@ class ServiceCoinWiringBddSpec {
     @Test
     fun `given the activity boots the service when the view model restores a selection then the coin is wired through`() {
         val activity = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/MainActivity.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/MainActivity.kt"
         ).readText()
 
         assertTrue(

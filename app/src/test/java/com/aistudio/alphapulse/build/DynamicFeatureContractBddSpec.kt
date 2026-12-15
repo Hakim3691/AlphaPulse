@@ -70,7 +70,7 @@ class DynamicFeatureContractBddSpec {
             "proactive_trader/src/main/java/com/alphapulse/proactive/TraderHostActivity.kt"
         ).readText()
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         // C-22 replaced the earlier six-label list: `Analysis` is retired, `AlphaPulse` and
@@ -87,7 +87,7 @@ class DynamicFeatureContractBddSpec {
         )
         assertTrue(
             "The shared tab bar must render the canonical tab order",
-            repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseNavBar.kt")
+            repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseNavBar.kt")
                 .readText().contains("ProactiveMsWorkspaceState.TAB_ORDER")
         )
         assertFalse(

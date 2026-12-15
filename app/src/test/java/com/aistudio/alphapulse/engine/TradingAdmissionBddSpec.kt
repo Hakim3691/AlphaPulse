@@ -96,7 +96,7 @@ class TradingAdmissionBddSpec {
     @Test
     fun `given the trade loop when read then paper fills and replays are gated by admission`() {
         val source = dev.daemonlogic.alphapulse.ui.RepoFiles
-            .of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt")
+            .of("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt")
             .readText()
 
         assertTrue(

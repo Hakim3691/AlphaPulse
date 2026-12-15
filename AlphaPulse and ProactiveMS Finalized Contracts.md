@@ -12,7 +12,7 @@ contract, the ledger, the calibration pipeline, the universe screener, campaign 
 ## How a finalized contract is enforced
 
 1. Each contract names one or more **guard specs** (`*BddSpec.kt` / `*Test.kt`
-   under `app/src/test/java/com/aistudio/alphapulse/`) whose Given/When/Then
+   under `app/src/test/java/dev.daemonlogic.alphapulse/`) whose Given/When/Then
    scenarios assert it.
 2. `build/FinalizedContractGuardBddSpec.kt` reads this file and fails the build if a
    contract row disappears, if a guard spec it names is missing or has no scenario,

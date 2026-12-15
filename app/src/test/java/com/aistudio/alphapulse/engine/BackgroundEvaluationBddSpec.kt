@@ -109,7 +109,7 @@ class BackgroundEvaluationBddSpec {
         // hand the worker back, or the service keeps ticking a body whose scope, state
         // and repository belong to a destroyed screen.
         val source = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
         ).readText()
         val onCleared = source.substringAfter("override fun onCleared()")
             .substringBefore("\n    }")

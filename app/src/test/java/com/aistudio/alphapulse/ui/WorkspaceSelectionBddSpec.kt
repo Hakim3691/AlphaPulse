@@ -74,13 +74,13 @@ class WorkspaceSelectionBddSpec {
     @Test
     fun `given the workspace wiring when read then the selection store is the one coin source`() {
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
         val engine = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt"
         ).readText()
         val alphaPulse = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
         ).readText()
 
         // AlphaPulse publishes what its institutional screen selected.

@@ -8,7 +8,7 @@ behaviour that is already decided.
 ## The process (in this order, every time)
 
 1. **BDD scenario first.** Add or extend a `*BddSpec.kt` under
-   `app/src/test/java/com/aistudio/alphapulse/` written as
+   `app/src/test/java/dev.daemonlogic.alphapulse/` written as
    *given … when … then …*. Run it and watch it fail for the right reason before
    writing the implementation. A bug fix gets a scenario that reproduces the bug.
 2. **Implement minimally.** No unrelated refactors, no new abstractions, no UI or

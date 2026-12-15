@@ -123,7 +123,7 @@ class EmergencyControlsBddSpec {
     @Test
     fun `given the shipped workspace when read then the orphan intercept is mounted and the kill switch is confirmed`() {
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertTrue(
@@ -144,7 +144,7 @@ class EmergencyControlsBddSpec {
         )
 
         val header = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/AlphaPulseHeader.kt"
         ).readText()
         assertTrue(header.contains("KILL-SWITCH · ARMED"))
         assertTrue(header.contains("KILL-SWITCH · ENGAGED"))

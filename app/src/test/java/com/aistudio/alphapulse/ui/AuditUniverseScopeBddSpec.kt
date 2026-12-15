@@ -91,7 +91,7 @@ class AuditUniverseScopeBddSpec {
     @Test
     fun `given the audit tab when read then it renders only the scoped rows`() {
         val source = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveAuditTab.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveAuditTab.kt"
         ).readText()
 
         assertTrue(

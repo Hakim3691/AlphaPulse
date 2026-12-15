@@ -137,7 +137,7 @@ class ProactiveAuditLedgerWriteBddSpec {
     @Test
     fun `given the engine invalidates a board when the live delta loop runs then it calls the audit writer`() {
         val source = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt"
         ).readText()
 
         assertTrue(

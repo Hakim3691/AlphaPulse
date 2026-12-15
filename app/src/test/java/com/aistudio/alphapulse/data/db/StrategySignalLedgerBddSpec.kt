@@ -108,7 +108,7 @@ class StrategySignalLedgerBddSpec {
     @Test
     fun `given the database when its version is read then the strategy ledger table is part of schema twelve`() {
         val database = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/db/AppDatabase.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/db/AppDatabase.kt"
         ).readText()
 
         assertTrue(

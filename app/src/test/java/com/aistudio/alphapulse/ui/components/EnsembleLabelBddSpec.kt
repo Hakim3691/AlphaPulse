@@ -18,7 +18,7 @@ class EnsembleLabelBddSpec {
     @Test
     fun `given the weights card when read then each chip wraps its label and names it for accessibility`() {
         val source = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/TopWorkspaceCards.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/TopWorkspaceCards.kt"
         ).readText()
         val chip = source.substringAfter("private fun EnsembleWeightChip(")
             .substringBefore("fun formatPrice")

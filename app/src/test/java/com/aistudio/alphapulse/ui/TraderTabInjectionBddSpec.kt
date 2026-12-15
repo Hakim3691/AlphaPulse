@@ -55,7 +55,7 @@ class TraderTabInjectionBddSpec {
         // D6 structural guarantee: the core screen is a content slot. If it ever
         // gained an install-state parameter the module could alter its layout, which
         // the immutable core rule forbids.
-        val screen = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt").readText()
+        val screen = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt").readText()
         listOf(
             "ModuleInstallState",
             "SimulatedTraderManager",
@@ -68,8 +68,8 @@ class TraderTabInjectionBddSpec {
             )
         }
 
-        val shell = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AppShell.kt").readText()
-        val navBar = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseNavBar.kt")
+        val shell = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AppShell.kt").readText()
+        val navBar = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseNavBar.kt")
             .readText()
         assertTrue(
             "The shell must mount the shared bar that renders the trader entry",
@@ -84,8 +84,8 @@ class TraderTabInjectionBddSpec {
 
     @Test
     fun `given no entitlement when the bottom bar is built then it offers one VIP call to action and no floating trader button`() {
-        val shell = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AppShell.kt").readText()
-        val navBar = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseNavBar.kt")
+        val shell = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AppShell.kt").readText()
+        val navBar = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseNavBar.kt")
             .readText()
 
         // Directive §3 / C-57: one bar entry before entitlement, then the same slot

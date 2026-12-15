@@ -148,7 +148,7 @@ class UnifiedUniverseScreenerBddSpec {
         // thresholds and `daysPassedAll > 0` as the persistence rule: one historical
         // pass admitted a coin that §65 says must pass eight of the last ten sessions.
         // This scenario keeps the app's only screening path on the pinned gate.
-        val repository = repoFile("app/src/main/java/com/aistudio/alphapulse/data/repository/AlphaPulseRepository.kt")
+        val repository = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/data/repository/AlphaPulseRepository.kt")
             .readText()
 
         assertTrue(

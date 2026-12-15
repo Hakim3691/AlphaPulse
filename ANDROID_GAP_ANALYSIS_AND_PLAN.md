@@ -49,7 +49,7 @@ These are the exact items the PRD says were compromises in the SPA that the Andr
 - **Data quality engine** (§35), **prediction state machine** (§34), **model versioning** (§55), **confidence decomposition** (§33), **model health + disagreement** (§31–32): absent.
 - **Battery/mode profiles** (§46), **offline mode** (§36), **WorkManager** jobs (§25), **model manager/registry** (§47–48, A.9): absent.
 - **Multi-format export** (CSV/JSON/Parquet/Share; user-initiated; §38): CSV-only, append-only.
-- **Package hygiene:** code lives in `com.example.*` while `applicationId` is `com.aistudio.alphapulse.kxmpzq`; research docs reference `com.aistudio.alphapulse.*`. Naming should be normalized before the entity/schema migration (moving entities later doubles migration cost).
+- **Package hygiene:** code lives in `com.example.*` while `applicationId` is `dev.daemonlogic.alphapulse`; research docs reference `dev.daemonlogic.alphapulse.*`. Naming should be normalized before the entity/schema migration (moving entities later doubles migration cost).
 - **Observability screen** (§56), **notification engine with veto** (§57–58): absent.
 
 ---
@@ -61,7 +61,7 @@ Ordered by the spec's own release strategy, with each phase gated by verificatio
 ### Phase 0 — Foundation hardening (prerequisite, small)
 Non-demo work that everything else depends on.
 
-1. **Package normalization** — `com.example.*` → `com.aistudio.alphapulse.*` (keep `applicationId`; update CI workflow, manifest, Room schemas).
+1. **Package normalization** — `com.example.*` → `dev.daemonlogic.alphapulse.*` (keep `applicationId`; update CI workflow, manifest, Room schemas).
 2. **Deterministic core extraction** — move `QuantMath` + screening math into a pure `domain/` module with zero Android imports, so the quantitative suites of §52 can be plain JVM unit tests. The math is currently coupled only through `DepthTier/Kline` — mostly done, seal it.
 3. **DI / composition seam** — introduce a small manual container (no Hilt required) so network, DB, engine, and service are injected rather than constructed ad-hoc in `ViewModel`/`Service`. Required for R2+ multi-exchange swap and for Robolectric integration tests.
 4. **Test scaffolding** — set up JUnit5/Robolectric fixtures, fixture Binance JSON payloads, `MockWebServer` + `MockWebSocketListener`.
@@ -134,5 +134,5 @@ Close the gaps the docs themselves declare part of parity.
 **Recommended first milestone:** Phases 0 + 1 together — they turn the existing port from a "portfolio demo" into a stable platform where every subsequent engine change is verifiable by tests that already exist (spec §52's mandatory suites are mostly blocked today by `QuantMath` residing in the Android module and by having no DI seam).
 
 **Two decisions to confirm before implementation:**
-1. Package rename `com.example` → `com.aistudio.alphapulse` now (cheap) or accept the mismatch long-term? Recommended: now.
+1. Package rename `com.example` → `dev.daemonlogic.alphapulse` now (cheap) or accept the mismatch long-term? Recommended: now.
 2. Keep auto-save CSV (README V14.3 behavior) vs. spec §38 "user-initiated unless explicitly configured otherwise"? Recommended: setting, default on.

@@ -169,14 +169,14 @@ class ScreenedUniverseCacheBddSpec {
 
     @Test
     fun `given the swap when the source is read then it runs in one transaction and the repository no longer clears first`() {
-        val daos = repoFile("app/src/main/java/com/aistudio/alphapulse/data/db/Daos.kt").readText()
+        val daos = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/data/db/Daos.kt").readText()
         assertTrue(
             "The swap must be a single @Transaction, or a failed insert leaves an empty cache",
             Regex("""@Transaction\s+suspend fun replaceAll""").containsMatchIn(daos)
         )
 
         val repository = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/repository/AlphaPulseRepository.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/repository/AlphaPulseRepository.kt"
         ).readText()
         assertFalse(
             "The screening path must not clear the cache before its replacement is ready",
@@ -276,7 +276,7 @@ class ScreenedUniverseCacheBddSpec {
         // Before this, both empty-with-no-cache cases were silent: the dropdown came up
         // empty and the app said nothing at all about why.
         val viewModel = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
         ).readText()
 
         assertTrue(

@@ -18,8 +18,8 @@ still covers all 64 baseline sections plus the unified bridge extensions (`Contr
 | **Partial** | Core behaviour exists, but a listed sub-requirement is missing. |
 | **Gap** | Not implemented yet. Tracked in the row itself. |
 
-Paths are relative to `app/src/main/java/com/aistudio/alphapulse/` unless stated
-otherwise. Test paths are relative to `app/src/test/java/com/aistudio/alphapulse/`.
+Paths are relative to `app/src/main/java/dev.daemonlogic.alphapulse/` unless stated
+otherwise. Test paths are relative to `app/src/test/java/dev.daemonlogic.alphapulse/`.
 
 | § | Requirement | Status | Implementation | Tests |
 | :-- | :--- | :--- | :--- | :--- |

@@ -8,12 +8,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.alphapulse.billing.SimulatedTraderManager
-import com.aistudio.alphapulse.engine.OrphanInterceptDialog
-import com.aistudio.alphapulse.engine.OrphanInterceptLifecycle
-import com.aistudio.alphapulse.ui.MainViewModel
-import com.aistudio.alphapulse.ui.ProactiveMsTab
-import com.aistudio.alphapulse.ui.mountProactiveWorkspace
-import com.aistudio.alphapulse.ui.viewmodel.AlphaPulseViewModel
+import dev.daemonlogic.alphapulse.engine.OrphanInterceptDialog
+import dev.daemonlogic.alphapulse.engine.OrphanInterceptLifecycle
+import dev.daemonlogic.alphapulse.ui.MainViewModel
+import dev.daemonlogic.alphapulse.ui.ProactiveMsTab
+import dev.daemonlogic.alphapulse.ui.mountProactiveWorkspace
+import dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseViewModel
 import kotlinx.coroutines.launch
 
 /**
@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
  *
  * Three things this host must do, because it is the only shipped screen that mounts
  * the engine (each has its own BDD spec):
- *  - render the canonical [com.aistudio.alphapulse.ui.ProactiveMsWorkspaceState.TAB_ORDER]
+ *  - render the canonical [dev.daemonlogic.alphapulse.ui.ProactiveMsWorkspaceState.TAB_ORDER]
  *    workspace with one shared symbol (`ProactiveTabsBddSpec`);
  *  - observe the activity lifecycle and forward `ON_STOP` to the §3 policy
  *    (`OrphanInterceptReachabilityBddSpec`);

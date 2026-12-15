@@ -84,7 +84,7 @@ class GuardrailsReachabilityBddSpec {
     @Test
     fun `given the workspace source when read then the guardrails tab uses one scroll container with the gate cards inside it`() {
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
         val tab = workspace.substringAfter("private fun ProactiveGuardrailsTab")
             .substringBefore("@Composable")
@@ -99,7 +99,7 @@ class GuardrailsReachabilityBddSpec {
         )
 
         val screen = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/screens/RiskGuardrailsScreen.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/screens/RiskGuardrailsScreen.kt"
         ).readText()
         assertTrue("The guardrails root must be a LazyColumn", screen.contains("LazyColumn("))
         assertTrue(

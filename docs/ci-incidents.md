@@ -7,7 +7,7 @@ release job, or any step that decides whether an APK exists.
 The registry row for the guarantees below is **C-28** in
 [`FINALIZED_CONTRACTS.md`](../FINALIZED_CONTRACTS.md). The checks are
 `scripts/check_ci_preflight.py` (runs first, no Gradle) and
-`app/src/test/java/com/aistudio/alphapulse/build/CiGateIntegrityBddSpec.kt`
+`app/src/test/java/dev.daemonlogic.alphapulse/build/CiGateIntegrityBddSpec.kt`
 (runs with the suite).
 
 ---

@@ -80,9 +80,9 @@ class GuardrailThresholdParityBddSpec {
 
     @Test
     fun `given the production sources when read then no call site keeps its own cooldown literal`() {
-        val engine = repoFile("app/src/main/java/com/aistudio/alphapulse/engine/InvalidationEngine.kt")
+        val engine = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/engine/InvalidationEngine.kt")
             .readText()
-        val viewModel = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt")
+        val viewModel = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt")
             .readText()
 
         assertFalse(

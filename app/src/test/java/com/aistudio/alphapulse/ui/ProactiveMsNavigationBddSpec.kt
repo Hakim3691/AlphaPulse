@@ -101,7 +101,7 @@ class ProactiveMsNavigationBddSpec {
 
         assertFalse(
             "The workspace must not mount a second screener tab",
-            repoFile("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt")
+            repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt")
                 .readText()
                 .contains("ProactiveMsTab.SCREENER")
         )
@@ -112,10 +112,10 @@ class ProactiveMsNavigationBddSpec {
         // The rest of the tabs work from the screened universe, so AlphaPulse's selection
         // must reach the engine, not only the workspace's own label.
         val workspace = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
         val mainViewModel = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt"
         ).readText()
 
         assertTrue(
@@ -134,7 +134,7 @@ class ProactiveMsNavigationBddSpec {
         // The merge that added the ProactiveMS boards put "LIVE CAMPAIGNS & ORDERS" under
         // the AlphaPulse ledgers and was described as rolled back while it was still there.
         // This is the rollback, asserted: AlphaPulse renders AlphaPulse only (C-22).
-        val screen = repoFile("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt").readText()
+        val screen = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt").readText()
         assertFalse(
             "AlphaPulseScreen must not mount the ProactiveMS campaign workspace",
             screen.contains("CampaignWorkspaceSection")
@@ -144,7 +144,7 @@ class ProactiveMsNavigationBddSpec {
             screen.contains("campaignViewModel")
         )
 
-        val activity = repoFile("app/src/main/java/com/aistudio/alphapulse/MainActivity.kt").readText()
+        val activity = repoFile("app/src/main/java/dev.daemonlogic.alphapulse/MainActivity.kt").readText()
         assertFalse(
             "MainActivity must not hand the campaign view model to the AlphaPulse screen",
             activity.contains("campaignViewModel")

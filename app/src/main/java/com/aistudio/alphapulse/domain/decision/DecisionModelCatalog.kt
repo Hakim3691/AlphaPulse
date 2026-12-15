@@ -112,7 +112,7 @@ object DecisionModelCatalog {
      * the ABI being built (see `app/src/main/cpp/CMakeLists.txt`), so
      * [bundledAtBuildTime] is true and the downloader never offers them. Every digest
      * below is the published LFS object id, re-checked in
-     * `app/src/test/java/com/aistudio/alphapulse/domain/decision/VendoredEngineArtifactBddSpec.kt`
+     * `app/src/test/java/dev.daemonlogic.alphapulse/domain/decision/VendoredEngineArtifactBddSpec.kt`
      * and by `scripts/check_integrity.py` on every commit.
      */
     val NEEDLE3_ENGINE: List<DecisionModelSpec> = listOf(

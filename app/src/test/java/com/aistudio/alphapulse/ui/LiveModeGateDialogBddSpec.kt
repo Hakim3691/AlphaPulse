@@ -66,7 +66,7 @@ class LiveModeGateDialogBddSpec {
     @Test
     fun `given the refused mode when the host wiring is read then the dialog is rendered with the Guardrails action`() {
         val workspace = RepoFiles.of(
-            "app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt"
         ).readText()
 
         assertTrue(

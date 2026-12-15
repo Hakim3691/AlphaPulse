@@ -139,7 +139,7 @@ class AssetSelectionBddSpec {
     @Test
     fun `given the production selection path when it is read then it clears through the boundary instead of copying four prices`() {
         val viewModel = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/viewmodel/AlphaPulseViewModel.kt"
         ).readText()
 
         assertTrue(

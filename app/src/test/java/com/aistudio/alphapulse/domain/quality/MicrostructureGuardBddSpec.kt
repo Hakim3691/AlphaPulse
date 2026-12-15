@@ -138,10 +138,10 @@ class MicrostructureGuardBddSpec {
     @Test
     fun `given the production evaluation and stream paths when read then neither defaults the bid share to one half`() {
         val repository = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/repository/AlphaPulseRepository.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/repository/AlphaPulseRepository.kt"
         ).readText()
         val stream = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/network/BinanceWebSocketManager.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/network/BinanceWebSocketManager.kt"
         ).readText()
 
         assertFalse(
@@ -164,7 +164,7 @@ class MicrostructureGuardBddSpec {
         // frame. Both were unread once the guard judged the book, so both were a second
         // opinion with no reader — and a second place for the two to disagree.
         val stream = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/network/BinanceWebSocketManager.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/network/BinanceWebSocketManager.kt"
         ).readText()
 
         assertFalse(

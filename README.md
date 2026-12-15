@@ -199,7 +199,7 @@ python3 scripts/check_integrity.py
 
 # Execute the real published ONNX graphs (downloads the pinned artifacts)
 VERIFY_ARTIFACT_NETWORK=true ./gradlew :app:testDebugUnitTest \
-  --tests "com.aistudio.alphapulse.domain.ml.onnx.OnnxModelParityTest"
+  --tests "dev.daemonlogic.alphapulse.domain.ml.onnx.OnnxModelParityTest"
 
 # Assemble Debug APK (the arm64-v8a APK under app/build/outputs/apk/debug/)
 ./gradlew :app:assembleDebug
@@ -212,5 +212,5 @@ VERIFY_ARTIFACT_NETWORK=true ./gradlew :app:testDebugUnitTest \
 
 ## 📄 License & Project Identity
 * **App Name**: AlphaPulse
-* **Package / Application ID**: `com.aistudio.alphapulse.kxmpzq`
+* **Package / Application ID**: `dev.daemonlogic.alphapulse`
 * **Version**: Pro Quant v14.4

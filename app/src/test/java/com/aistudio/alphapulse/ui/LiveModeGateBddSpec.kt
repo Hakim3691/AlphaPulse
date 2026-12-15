@@ -118,8 +118,8 @@ class LiveModeGateBddSpec {
 
     @Test
     fun `given the view model when a refused mode is selected then the refusal reaches the UI state`() {
-        val engine = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt").readText()
-        val workspace = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt").readText()
+        val engine = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt").readText()
+        val workspace = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt").readText()
 
         assertTrue("the view model must render the refusal it computed", engine.contains("modeRefusal"))
         assertTrue(
@@ -130,8 +130,8 @@ class LiveModeGateBddSpec {
 
     @Test
     fun `given venue advisories when the workspace renders then they ride the header ticker and no banner is mounted`() {
-        val workspace = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt").readText()
-        val header = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/components/AlphaPulseHeader.kt").readText()
+        val workspace = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt").readText()
+        val header = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/components/AlphaPulseHeader.kt").readText()
 
         assertTrue(
             "C-63: the workspace must not mount a mode banner",
@@ -149,7 +149,7 @@ class LiveModeGateBddSpec {
 
     @Test
     fun `given a persisted live mode without a session when the engine boots then it records that it fell back`() {
-        val engine = RepoFiles.of("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt").readText()
+        val engine = RepoFiles.of("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt").readText()
 
         assertTrue(
             "The persisted mode must be restored through the gate, never trusted blindly",

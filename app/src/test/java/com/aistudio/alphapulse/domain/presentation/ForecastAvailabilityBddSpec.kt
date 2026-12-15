@@ -55,13 +55,13 @@ class ForecastAvailabilityBddSpec {
     @Test
     fun `given the shipped sources when read then the repository and UI both use the availability rule`() {
         val repository = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/data/repository/AlphaPulseRepository.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/data/repository/AlphaPulseRepository.kt"
         ).readText()
         val accordions = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/components/AccordionsSection.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/components/AccordionsSection.kt"
         ).readText()
         val screen = repoFile(
-            "app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt"
+            "app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt"
         ).readText()
 
         assertTrue(

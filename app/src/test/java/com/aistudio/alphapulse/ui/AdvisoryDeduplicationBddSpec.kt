@@ -51,8 +51,8 @@ class AdvisoryDeduplicationBddSpec {
 
     @Test
     fun `given advisory surfaces when they read the verdict then each filters against shown advisories`() {
-        val workspace = source("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt")
-        val screen = source("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt")
+        val workspace = source("app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt")
+        val screen = source("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt")
 
         assertTrue(
             "ProactiveWorkspaceScreen must filter the verdict advisories against shownAdvisories (C-102):\n$workspace",
@@ -74,9 +74,9 @@ class AdvisoryDeduplicationBddSpec {
 
     @Test
     fun `given an advisory surface when it shows advisories then it records them as shown`() {
-        val workspace = source("app/src/main/java/com/aistudio/alphapulse/ui/ProactiveWorkspace.kt")
-        val screen = source("app/src/main/java/com/aistudio/alphapulse/ui/AlphaPulseScreen.kt")
-        val viewModel = source("app/src/main/java/com/aistudio/alphapulse/ui/MainViewModel.kt")
+        val workspace = source("app/src/main/java/dev.daemonlogic.alphapulse/ui/ProactiveWorkspace.kt")
+        val screen = source("app/src/main/java/dev.daemonlogic.alphapulse/ui/AlphaPulseScreen.kt")
+        val viewModel = source("app/src/main/java/dev.daemonlogic.alphapulse/ui/MainViewModel.kt")
 
         assertTrue(
             "The workspace must record the advisories it just showed (C-102)",

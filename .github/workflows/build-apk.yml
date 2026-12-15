@@ -1138,14 +1138,14 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest --continue -Ptest.api.level=33 -DverifyArtifactNetwork=true --stacktrace \
-            --tests "com.aistudio.alphapulse.data.model.ModelArtifactSourceContractTest" \
+            --tests "dev.daemonlogic.alphapulse.data.model.ModelArtifactSourceContractTest" \
             --stacktrace
 
       - name: Execute published ONNX graphs (real inference)
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest --continue -Ptest.api.level=33 -DverifyArtifactNetwork=true -DverifyLargeModel=true --stacktrace \
-            --tests "com.aistudio.alphapulse.domain.ml.onnx.OnnxModelParityTest" \
+            --tests "dev.daemonlogic.alphapulse.domain.ml.onnx.OnnxModelParityTest" \
             --stacktrace
 
       # A skipped parity case still exits 0, so assert the graphs really ran.
