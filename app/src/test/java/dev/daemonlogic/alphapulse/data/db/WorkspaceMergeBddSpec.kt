@@ -68,7 +68,7 @@ class WorkspaceMergeBddSpec {
         val source = repoFile("app/src/main/java/dev/daemonlogic/alphapulse/data/db/AppDatabase.kt")
             .readText()
 
-        assertTrue("The schema must be version 15: C-101", source.contains("version = 15,"))
+        assertTrue("The schema must be version 16: C-101 + v1.1.0", source.contains("version = 16,"))
         // The table names themselves live in WorkspaceSchema, so this file must register
         // the four entities: Room creates their tables from that one definition.
         for (entity in listOf("AssetEntity", "CampaignEntity", "AuditTrailEntity", "CandleEntity")) {
@@ -83,6 +83,12 @@ class WorkspaceMergeBddSpec {
         )
         assertEquals(14, AppDatabase.MIGRATION_14_15.startVersion)
         assertEquals(15, AppDatabase.MIGRATION_14_15.endVersion)
+        assertTrue(
+            "The 15 -> 16 migration must be registered, not only declared",
+            source.contains("MIGRATION_14_15, MIGRATION_15_16")
+        )
+        assertEquals(15, AppDatabase.MIGRATION_15_16.startVersion)
+        assertEquals(16, AppDatabase.MIGRATION_15_16.endVersion)
     }
 
     @Test
@@ -120,7 +126,7 @@ class WorkspaceMergeBddSpec {
             val upgraded = openAtCurrentVersion(addMigrations = true)
             val raw = upgraded.openHelper.writableDatabase
 
-            assertEquals(15, queryInt(raw, "PRAGMA user_version"))
+            assertEquals(16, queryInt(raw, "PRAGMA user_version"))
             assertEquals(
                 "The verdict written before the upgrade must survive it",
                 1,
@@ -355,7 +361,8 @@ class WorkspaceMergeBddSpec {
                 AppDatabase.MIGRATION_11_12,
                 AppDatabase.MIGRATION_12_13,
                 AppDatabase.MIGRATION_13_14,
-                AppDatabase.MIGRATION_14_15
+                AppDatabase.MIGRATION_14_15,
+                AppDatabase.MIGRATION_15_16
             )
         }
         return builder.build()

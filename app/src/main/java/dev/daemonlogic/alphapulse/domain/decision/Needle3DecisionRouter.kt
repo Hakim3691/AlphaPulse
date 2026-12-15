@@ -52,7 +52,7 @@ class Needle3DecisionRouter(
     private val maxNewTokens: Int = Needle3Engine.DEFAULT_ROUTING_MAX_NEW_TOKENS
 ) : DecisionRouter {
 
-    override var lastReason: String = "Needle 3 decision router: not called yet"
+    override var lastReason: String = "AI Decision Engine router: not called yet"
         private set
 
     override var decisionConfidence: Double = 0.0
@@ -75,7 +75,7 @@ class Needle3DecisionRouter(
         if (weightsPath.isNullOrBlank()) {
             return fallbackTo(
                 inputs,
-                "Needle 3 has no mounted checkpoint, so the decision stays deterministic."
+                "AI Decision Engine has no mounted checkpoint, so the decision stays deterministic."
             )
         }
 
@@ -90,7 +90,7 @@ class Needle3DecisionRouter(
             // what actually failed instead of only that the engine is mounted.
             is Needle3Result.Unavailable -> return fallbackTo(
                 inputs,
-                "Needle 3 could not run (${describe(result.status)}), " +
+                "AI Decision Engine could not run (${describe(result.status)}), " +
                     "so the decision stays deterministic."
             )
         }
@@ -98,7 +98,7 @@ class Needle3DecisionRouter(
         val turn = NeedleRouteTurn.parse(answer.rawJson)
             ?: return fallbackTo(
                 inputs,
-                "Needle 3 answered with text that is not the promised routing JSON, " +
+                "AI Decision Engine answered with text that is not the promised routing JSON, " +
                     "so the route was refused."
             )
 
@@ -107,7 +107,7 @@ class Needle3DecisionRouter(
         if (turn.ungroundedFields.isNotEmpty()) {
             return fallbackTo(
                 inputs,
-                "Needle 3 could not ground ${turn.ungroundedFields.joinToString()}, " +
+                "AI Decision Engine could not ground ${turn.ungroundedFields.joinToString()}, " +
                     "so the route was refused."
             )
         }
@@ -117,14 +117,14 @@ class Needle3DecisionRouter(
             val withheld = turn.suppressedCalls.joinToString().ifBlank { "no tool" }
             return fallbackTo(
                 inputs,
-                "Needle 3 withheld its route ($withheld), so the decision stays deterministic."
+                "AI Decision Engine withheld its route ($withheld), so the decision stays deterministic."
             )
         }
 
         if (turn.functionCalls.size > 1) {
             return fallbackTo(
                 inputs,
-                "Needle 3 returned ${turn.functionCalls.size} routes " +
+                "AI Decision Engine returned ${turn.functionCalls.size} routes " +
                     "(${turn.functionCalls.joinToString()}); a decision must be exactly one, " +
                     "so the deterministic rules answer."
             )
@@ -134,7 +134,7 @@ class Needle3DecisionRouter(
         val state = ROUTE_TO_STATE[toolName]
             ?: return fallbackTo(
                 inputs,
-                "Needle 3 chose '$toolName', which is not one of the six decision tools, " +
+                "AI Decision Engine chose '$toolName', which is not one of the six decision tools, " +
                     "so the route was refused."
             )
 
@@ -142,7 +142,7 @@ class Needle3DecisionRouter(
         if (confidence != null && confidence < confidenceThreshold) {
             return fallbackTo(
                 inputs,
-                "Needle 3 chose '$toolName' at confidence " +
+                "AI Decision Engine chose '$toolName' at confidence " +
                     "${"%.2f".format(confidence)}, below the " +
                     "${"%.2f".format(confidenceThreshold)} act threshold, so the " +
                     "deterministic rules answer."
@@ -155,7 +155,7 @@ class Needle3DecisionRouter(
         decisionConfidence = (confidence ?: UNSCORED_CONFIDENCE).coerceIn(0.0, 1.0)
         decisionSource = DecisionSource.NEEDLE3
         lastReason = buildString {
-            append("Needle 3: ")
+            append("AI Decision Engine: ")
             append(toolName)
             append(
                 if (confidence == null) {

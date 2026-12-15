@@ -1,0 +1,75 @@
+package dev.daemonlogic.alphapulse.domain.adaptive
+
+/**
+ * v1.1.0 adaptive layer configuration.
+ *
+ * One typed object owns every threshold, learning rate, lookback window, model id
+ * and RAM cap used by the adaptive engines, so no consumer keeps a live hardcoded
+ * copy. Values are chosen for the ~4 GB Android budget: the in-app engines
+ * (regime, liquidity, meta-labeler) stay in a few MB; only the optional external
+ * DeBERTa checkpoint is user-downloaded and has its own ~90 MB ceiling.
+ *
+ * Spec Ref: v1.1.0 adaptive architecture
+ */
+object AdaptiveConfig {
+
+    // ---- AI Decision Engine / two-stage meta-labeling -----------------------
+    /** Base probability that a proposed direction must clear to act. */
+    const val ACT_THRESHOLD: Double = 0.70
+
+    /** Added to [ACT_THRESHOLD] while the Market Regime Engine reads high_vol_chop. */
+    const val HIGH_VOL_CHOP_PENALTY: Double = 0.05
+
+    /** Online logistic step for the meta-labeler. */
+    const val META_LABELER_LEARNING_RATE: Double = 0.30
+
+    /** L2 decay applied to the meta-labeler weights on every update. */
+    const val META_LABELER_WEIGHT_DECAY: Double = 0.0005
+
+    /** Strict cap on the meta-labeler outcome window (ADWIN drift detector). */
+    const val META_LABELER_MEMORY_CAP: Int = 512
+
+    /** Error-rate shift across the window halves that declares drift. */
+    const val META_LABELER_DRIFT_TOLERANCE: Double = 0.20
+
+    /** Minimum outcomes before a drift check is trusted. */
+    const val META_LABELER_DRIFT_MIN_SAMPLES: Int = 32
+
+    /** Outcomes needed before the calibrator leaves its cold-start passthrough. */
+    const val META_LABELER_COLD_START_SAMPLES: Int = 16
+
+    /** Feature width of the meta-labeler: sign, raw confidence and eight context terms. */
+    const val META_LABELER_FEATURE_COUNT: Int = 10
+
+    // ---- Dynamic ensemble weighter (Multiplicative Weights Update) ----------
+    /** Floor every active ensemble member keeps after an MWU step. */
+    const val ENSEMBLE_MIN_WEIGHT: Double = 0.05
+
+    /** Learning rate of the multiplicative weights update. */
+    const val ENSEMBLE_LEARNING_RATE: Double = 0.25
+
+    // ---- Market Regime Engine (hmmlearn GaussianHMM equivalent) -------------
+    const val REGIME_LOOKBACK_BARS: Int = 60
+    const val REGIME_STATES: Int = 3
+    const val REGIME_REFIT_EVERY_BARS: Int = 15
+
+    // ---- News Catalyst Engine (optional DeBERTa-v3-xsmall checkpoint) -------
+    const val NEWS_CATALYST_MODEL_ID: String = "news_catalyst"
+    const val NEWS_NEUTRAL_SENTIMENT: Double = 0.0
+    const val NEWS_MACRO_SEVERITY_THRESHOLD: Double = 0.70
+    const val NEWS_SENTIMENT_VETO_THRESHOLD: Double = -0.60
+    const val NEWS_KEYWORD_WEIGHT: Double = 0.85
+
+    // ---- Liquidity Execution Engine (DeepLOB packaged module) ---------------
+    const val LIQUIDITY_MODEL_ID: String = "liquidity_execution"
+    const val REGIME_MODEL_ID: String = "market_regime"
+    const val L2_IMBALANCE_THRESHOLD: Double = 0.20
+    const val L2_SWEEP_RISK_THRESHOLD: Double = 0.65
+    const val L2_MIN_BOOK_LEVELS: Int = 10
+
+    // ---- RAM ceilings (MiB) within the ~4 GB device budget ------------------
+    const val REGIME_RAM_CAP_MB: Int = 2
+    const val LIQUIDITY_RAM_CAP_MB: Int = 2
+    const val META_LABELER_RAM_CAP_MB: Int = 3
+    const val NEWS_RAM_CAP_MB: Int = 90
+}

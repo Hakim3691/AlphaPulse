@@ -7,6 +7,64 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+## [1.1.0] — 2026-12-15
+
+v1.1.0 is the adaptive intelligence release: the five ensemble engines and three
+decision engines get user-facing names, the decision path gains a Stage 2
+meta-labeler, a 3-state market regime model, a news macro-risk veto, DeepLOB-style
+liquidity execution modes and online Multiplicative Weights weighting.
+
+### Added
+
+- **AI Decision Engine (item 1–2).** The decision card header, source line and
+  reason prefix now name the `AI Decision Engine` instead of `Needle 3`; when the
+  model cannot act the card names the `Deterministic Fallback`. Every gated verdict
+  shows the `0.70` act threshold and the calibrated probability.
+- **Market Regime Engine (item 3).** A 3-state Gaussian HMM over rolling log
+  returns classifies `mean_reverting`, `trending` or `high_vol_chop`. States are
+  ranked by emission variance after every refit so labels never swap.
+- **News Catalyst Engine (item 4).** The optional DeBERTa-v3-xsmall checkpoint
+  (Hugging Face `agentlans/deberta-v3-xsmall-tweet-sentiment`, pinned size and
+  SHA-256 in `ModelArtifacts.NEWS_CATALYST`) scores sentiment and macro risk. When
+  not downloaded it reports `Not Downloaded` with neutral `0.0` sentiment and no
+  veto; the model card pill and header icon show the Ready / Not Downloaded state
+  and start the verified download.
+- **Liquidity Execution Engine (item 5).** The L2 book yields a micro-pressure
+  class (`bid_absorption`, `ask_pressure`, `neutral`) and an execution mode
+  (`PASSIVE_MAKER`, `CROSS_SPREAD`, `DELAY_ENTRY`); shallow or sweep-prone books
+  delay entry.
+- **Dynamic ensemble weighter (item 6).** `EnsembleWeighting.applyMultiplicativeWeightsUpdate`
+  updates the active W1–W5 shares from squared error with a `0.05` floor and a
+  fixed-point normalisation to ΣW = 1.000; unmounted TSFM shares stay excluded.
+- **Two-stage meta-labeling (item 7–8).** `DecisionMetaLabeler` calibrates a
+  Needle 3 proposal from ten context features with a bounded 512-outcome memory,
+  drift reset and cold-start passthrough. The gate blocks below the `0.70` act
+  threshold (plus `0.05` in `high_vol_chop`), blocks hold/no-direction verdicts,
+  and vetoes any directional trade while macro news risk is extreme.
+- **One typed configuration (item 9).** `AdaptiveConfig.kt` and
+  `adaptive_config.py` own every threshold, learning rate, lookback and RAM cap.
+- **State persistence (item 10).** `AdaptiveStateStore` writes a compact
+  `alpha_adaptive_state.txt` holding W1–W5 weights, regime emissions and
+  meta-labeler parameters, and restores it on the next cycle.
+- **Decision audit schema (item 11).** `DecisionRecordEntity` gains `newsVeto`,
+  `newsSentiment`, `regimeState` and `executionMode`, with a Room 15 → 16
+  migration. CSV, JSON and Parquet exports carry the four new columns; missing
+  verdicts keep eight empty cells.
+- **Python deliverables (item 12).** `tools/adaptive/alpha_adaptive_layer.py`,
+  `news_catalyst_engine.py`, `liquidity_execution_engine.py` and
+  `bootstrap_from_replay.py` implement the same adaptive behaviour with optional
+  `hmmlearn`, `river`, `transformers` and `torch` imports and deterministic
+  fallbacks. The replay bootstrap walks a CSV prequentially and saves warmed state.
+- **UI labels and telemetry (items 13–14).** W1–W5 read `Momentum Engine`,
+  `Context Engine`, `Anomaly Engine`, `Price Pattern Engine` and `Trajectory
+  Engine`; compact pills on the ensemble card show `Market Regime Engine`,
+  `News Catalyst Engine` (Ready / Not Downloaded) and `Liquidity Execution Engine`.
+- **Tests and capacity (item 15).** New `AdaptiveEngineBddSpec` covers regime
+  stability, news veto, liquidity modes, MWU floor/normalisation, meta-labeler
+  calibration/drift/memory cap, gating and state round-trip. Per-engine RAM caps
+  (`2/2/3/90` MB) keep the layer inside the ~4 GB device budget and the app stays
+  arm64-v8a only.
+
 ## [19.24] — 2026-12-15
 
 v1.0.57 fixes the five screen findings from the audit pass, in priority order.

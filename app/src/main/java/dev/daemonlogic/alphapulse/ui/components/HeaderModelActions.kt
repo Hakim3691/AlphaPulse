@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material3.CircularProgressIndicator
@@ -72,6 +73,15 @@ fun HeaderModelActions(
             label = "TimesFM-3.0",
             tag = "timesfm",
             onDownload = { onDownloadModel(ModelArtifacts.TIMESFM.modelId) }
+        )
+        // v1.1.0: News Catalyst Engine (DeBERTa-v3-xsmall) is an optional download.
+        HeaderModelIcon(
+            state = modelStates[ModelArtifacts.NEWS_CATALYST.modelId]
+                ?: ModelDownloadState(ModelArtifacts.NEWS_CATALYST.modelId),
+            icon = Icons.Rounded.Article,
+            label = "News Catalyst",
+            tag = "news_catalyst",
+            onDownload = { onDownloadModel(ModelArtifacts.NEWS_CATALYST.modelId) }
         )
     }
 }

@@ -17,9 +17,13 @@ import java.util.Locale
  *    verdict and never an invented default.
  *  * A verdict with no calibrated number reads [UNSCORED], because `0.00` would
  *    claim a calibrated probability of zero when there simply is none.
- *  * Reasons are quoted and escaped, because they routinely contain commas
- *    ("Needle 3 has no mounted checkpoint, so ...") which would otherwise split
- *    one field into several and shift every later column.
+ *   * Reasons are quoted and escaped, because they routinely contain commas
+ * ("AI Decision Engine has no mounted checkpoint, so ...") which would otherwise split
+ * one field into several and shift every later column.
+ *
+ * v1.1.0 adds four adaptive-engine cells: `News Veto`, `News Sentiment`,
+ * `Regime State` and `Execution Mode`. They are empty for a missing verdict,
+ * exactly like the original four.
  *
  * Spec Ref: §21 Prediction Audit Ledger, §29 Quantitative Decision Router, §38 Export System
  */
@@ -28,8 +32,8 @@ internal object DecisionAuditJoin {
     /** Written instead of a confidence when the router had no calibrated number. */
     const val UNSCORED: String = "UNSCORED"
 
-    /** Four empty cells: the row keeps its column count without borrowing a verdict. */
-    private const val EMPTY_CELLS: String = "\"\",\"\",\"\",\"\""
+    /** Eight empty cells: the row keeps its column count without borrowing a verdict. */
+    private const val EMPTY_CELLS: String = "\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\""
 
     /** Stable id for one symbol's verdict at one instant, so a re-evaluation replaces it. */
     fun idOf(symbol: String, issuedTimestamp: Long): String = "decision-$symbol-$issuedTimestamp"
@@ -58,11 +62,42 @@ internal object DecisionAuditJoin {
         }
     }
 
-    /** The four decision columns, quoted so a comma in a reason cannot shift them. */
+    /** The macro-risk veto cell, or empty when no verdict was recorded. */
+    fun newsVetoCell(record: DecisionRecordEntity?): String {
+        if (record == null) return ""
+        return if (record.newsVeto) "true" else "false"
+    }
+
+    /** News Catalyst sentiment rounded to two decimals, or empty without a verdict. */
+    fun newsSentimentCell(record: DecisionRecordEntity?): String {
+        if (record == null) return ""
+        return String.format(Locale.US, "%.2f", record.newsSentiment)
+    }
+
+    /** The four adaptive-engine cells, quoted so they cannot shift later columns. */
+    fun contextCells(record: DecisionRecordEntity?): String {
+        if (record == null) return "\"\",\"\",\"\",\"\""
+        return listOf(
+            newsVetoCell(record),
+            newsSentimentCell(record),
+            record.regimeState,
+            record.executionMode
+        ).joinToString(",") { cell(it) }
+    }
+
+    /** The eight decision columns, quoted so a comma in a reason cannot shift them. */
     fun csvCells(record: DecisionRecordEntity?): String {
         if (record == null) return EMPTY_CELLS
-        return listOf(record.state, confidenceCell(record), record.source, record.reason)
-            .joinToString(",") { cell(it) }
+        return listOf(
+            record.state,
+            confidenceCell(record),
+            record.source,
+            record.reason,
+            newsVetoCell(record),
+            newsSentimentCell(record),
+            record.regimeState,
+            record.executionMode
+        ).joinToString(",") { cell(it) }
     }
 
     /** The reason on one line, for the line-per-record pseudo-Parquet export. */

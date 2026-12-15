@@ -24,9 +24,22 @@ import dev.daemonlogic.alphapulse.domain.agent.MarketStateInput
 import dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
 import dev.daemonlogic.alphapulse.domain.presentation.ForecastAvailabilityPolicy
 import dev.daemonlogic.alphapulse.domain.presentation.PainPathPrior
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveDecisionEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveStateStore
+import dev.daemonlogic.alphapulse.domain.adaptive.DecisionMetaLabeler
+import dev.daemonlogic.alphapulse.domain.adaptive.DecisionProposal
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.MarketRegimeEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.MarketRegimeState
+import dev.daemonlogic.alphapulse.domain.adaptive.MetaFeatures
+import dev.daemonlogic.alphapulse.domain.adaptive.NewsCatalystEngine
 import dev.daemonlogic.alphapulse.domain.decision.CoinCalibrationOrchestrator
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
 import dev.daemonlogic.alphapulse.domain.decision.DecisionRouter
+import dev.daemonlogic.alphapulse.domain.decision.DecisionSource
+import dev.daemonlogic.alphapulse.domain.decision.DecisionState
+import dev.daemonlogic.alphapulse.domain.decision.DeterministicDecisionRouter
 import dev.daemonlogic.alphapulse.domain.decision.Needle3DecisionRouter
 import dev.daemonlogic.alphapulse.domain.decision.decisionInputsFor
 import dev.daemonlogic.alphapulse.domain.ensemble.CoinCalibrationPipeline
@@ -229,7 +242,7 @@ class AlphaPulseRepository(
 
     /** Open/close ONNX sessions to match the models currently mounted in the dock. */
     suspend fun syncMountedTsfmModels(modelIds: List<String>) =
-        tsfmForecaster.syncMountedModels(modelIds)
+        tsfmForecaster.syncMountedModels(EnsembleWeighting.mountedExtraIds(modelIds))
 
     /**
      * Calibrate the ensemble for one asset over the last 30 days (§20).
@@ -402,6 +415,13 @@ class AlphaPulseRepository(
      * next cycle with no re-wiring.
      */
     private val decisionRouter: DecisionRouter by lazy { decisionRouterProvider() }
+
+    /** v1.1.0: adaptive engines and their online state. */
+    private val regimeEngine = MarketRegimeEngine()
+    private val metaLabeler = DecisionMetaLabeler()
+    private var adaptiveStateRestored = false
+    private var lastMetaFeatures: MetaFeatures? = null
+    private var lastMetaSignal: DecisionState? = null
 
     /** Supplies the regime conviction the router's snapshot needs. */
     private val marketStateAgent = MarketStateAgent()
@@ -879,8 +899,11 @@ class AlphaPulseRepository(
     suspend fun executeAssetEvaluation(
         symbol: String,
         modelState: ModelState,
-        activeExtraModels: Collection<String> = emptyList()
+        activeExtraModels: Collection<String> = emptyList(),
+        /** v1.1.0: optional headlines for the News Catalyst Engine. */
+        newsHeadlines: List<String> = emptyList()
     ): AssetEvaluationResult = withContext(Dispatchers.IO) {
+        restoreAdaptiveState(modelState)
         // Reset rolling memory if asset switched
         if (initializedWeightsForSymbol != symbol) {
             kurtosisHistory.clear()
@@ -1421,12 +1444,77 @@ class AlphaPulseRepository(
             dataAvailable = currentSpot > 0.0 && klines.isNotEmpty(),
             catalogueCandidates = catalogueCandidates.map { it.name }
         )
-        val decision = DecisionReport(
+        // v1.1.0 adaptive layer: Market Regime Engine over rolling log returns,
+        // Liquidity Execution Engine over the L2 book, and the optional News
+        // Catalyst Engine (graceful Not Downloaded -> neutral 0.0, no veto).
+        val regimeReturns = regimeEngine.logReturnsFrom(klines.map { it.close })
+            .takeLast(AdaptiveConfig.REGIME_LOOKBACK_BARS)
+        val regimeState = if (regimeReturns.isNotEmpty()) {
+            regimeEngine.fit(regimeReturns)
+        } else {
+            regimeEngine.current
+        }
+        val liquidity = LiquidityExecutionEngine.assess(
+            bids = depthSnapshot?.bids ?: emptyList(),
+            asks = depthSnapshot?.asks ?: emptyList()
+        )
+        val newsModelReady = runCatching {
+            ModelDownloadStore.isReady(NewsCatalystEngine.MODEL_ID)
+        }.getOrDefault(false)
+        val news = NewsCatalystEngine.evaluate(newsHeadlines, modelReady = newsModelReady)
+
+        val proposal = DecisionProposal(
             state = decisionRouter.router(decisionInputs),
             confidence = decisionRouter.decisionConfidence,
             reason = decisionRouter.lastReason,
             source = decisionRouter.decisionSource
         )
+        val fallbackRouter = DeterministicDecisionRouter()
+        val fallbackProposal = DecisionProposal(
+            state = fallbackRouter.router(decisionInputs),
+            confidence = fallbackRouter.decisionConfidence,
+            reason = fallbackRouter.lastReason,
+            source = DecisionSource.DETERMINISTIC
+        )
+        val metaFeatures = MetaFeatures(
+            needleActionSign = AdaptiveDecisionEngine.signOf(proposal.state),
+            needleRawConf = proposal.confidence.coerceIn(0.0, 1.0),
+            ensembleAlignment = (1.0 - decisionInputs.modelDisagreement).coerceIn(0.0, 1.0),
+            coneWidthPct = (1.0 - alphaMetrics.confidence).coerceIn(0.0, 1.0),
+            lobPain = ltfPathData.spreadSkew.coerceIn(0.0, 1.0),
+            dispersion = decisionInputs.modelDisagreement.coerceIn(0.0, 1.0),
+            microPressureScore = liquidity.pressureScore,
+            newsSentiment = news.sentiment,
+            isTrending = if (regimeState == MarketRegimeState.TRENDING) 1.0 else 0.0,
+            isChop = if (regimeState == MarketRegimeState.HIGH_VOL_CHOP) 1.0 else 0.0
+        )
+        val adaptive = AdaptiveDecisionEngine.evaluate(
+            proposal = proposal,
+            features = metaFeatures,
+            metaLabeler = metaLabeler,
+            regime = regimeState,
+            newsVeto = news.macroRiskVeto,
+            executionMode = liquidity.executionMode,
+            fallback = fallbackProposal
+        )
+        val decision = DecisionReport(
+            state = adaptive.state,
+            confidence = adaptive.confidence,
+            reason = adaptive.reason,
+            source = adaptive.source,
+            newsVeto = adaptive.newsVeto,
+            regimeState = adaptive.regimeState,
+            executionMode = adaptive.executionMode
+        )
+        // Remember the features of a directional call so the meta-labeler can
+        // learn from the realized move when that prediction settles.
+        if (AdaptiveDecisionEngine.isDirectional(adaptive.state)) {
+            lastMetaFeatures = metaFeatures
+            lastMetaSignal = adaptive.state
+        } else {
+            lastMetaFeatures = null
+            lastMetaSignal = null
+        }
 
         // §21/§29: the verdict belongs in the audit ledger, not only on the screen.
         // One row per evaluated snapshot, stamped with the same `now` the predictions
@@ -1441,7 +1529,11 @@ class AlphaPulseRepository(
             confidence = decision.confidence,
             source = decision.source.name,
             referenceHorizon = DECISION_REFERENCE_HORIZON,
-            reason = decision.reason
+            reason = decision.reason,
+            newsVeto = decision.newsVeto,
+            newsSentiment = news.sentiment,
+            regimeState = decision.regimeState,
+            executionMode = decision.executionMode
         )
         // C-29: a cycle that repeats the verdict at the top of the log is the same verdict.
         // Without this, a quiet coin's NEUTRAL answer wrote a row every ten seconds and the
@@ -1636,6 +1728,18 @@ class AlphaPulseRepository(
                     muW5 = item.muW5,
                     step = stepCount
                 )
+
+                // v1.1.0: Multiplicative Weights Update reweights the active engines
+                // by their squared forecast error, floored at the minimum share and
+                // normalised back to ΣW = 1.000.
+                val squaredErrors = mapOf(
+                    EnsembleWeighting.MOMENTUM_ID to squared(item.muK - muRealized),
+                    EnsembleWeighting.TRANSFORMER_ID to squared(item.muP - muRealized),
+                    EnsembleWeighting.ALPHA_ID to squared(item.muAlpha - muRealized),
+                    EnsembleWeighting.CHRONOS_ID to squared(item.muW4 - muRealized),
+                    EnsembleWeighting.TIMESFM_ID to squared(item.muW5 - muRealized)
+                )
+                EnsembleWeighting.applyMultiplicativeWeightsUpdate(modelState, squaredErrors)
             }
 
             // Widen the cone after a breach, tighten it after a hit (§20).
@@ -1658,6 +1762,52 @@ class AlphaPulseRepository(
                 learningAction = learningAction
             )
             database.predictionDao().update(updated)
+        }
+
+        // v1.1.0: one Stage 2 meta-label update per settlement batch, scored by
+        // whether the realized move agreed with the direction that was acted on.
+        val features = lastMetaFeatures
+        val signal = lastMetaSignal
+        if (features != null && signal != null && pendingList.isNotEmpty()) {
+            val reference = pendingList.last()
+            val move = currentSpot - reference.basePrice
+            if (move != 0.0) {
+                val long = AdaptiveDecisionEngine.signOf(signal) > 0.0
+                metaLabeler.learn(features, success = if (long) move > 0.0 else move < 0.0)
+                lastMetaFeatures = null
+                lastMetaSignal = null
+            }
+        }
+        persistAdaptiveState(modelState)
+    }
+
+    private fun squared(value: Double): Double = if (value.isFinite()) value * value else 0.0
+
+    /** Restore the adaptive engines' compact state file once per repository. */
+    private fun restoreAdaptiveState(modelState: ModelState) {
+        if (adaptiveStateRestored) return
+        adaptiveStateRestored = true
+        val dir = cacheDir ?: return
+        runCatching {
+            AdaptiveStateStore.restore(
+                File(dir, AdaptiveStateStore.FILE_NAME),
+                modelState,
+                regimeEngine,
+                metaLabeler
+            )
+        }
+    }
+
+    /** Persist weights, regime emissions and meta-labeler state after a settlement. */
+    private fun persistAdaptiveState(modelState: ModelState) {
+        val dir = cacheDir ?: return
+        runCatching {
+            AdaptiveStateStore.save(
+                File(dir, AdaptiveStateStore.FILE_NAME),
+                modelState,
+                regimeEngine,
+                metaLabeler
+            )
         }
     }
 
@@ -2041,7 +2191,7 @@ class AlphaPulseRepository(
         val decisions = DecisionAuditJoin.indexOf(database.decisionRecordDao().getAllDecisionRecords())
         val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.US)
         val sb = StringBuilder()
-        sb.append("Prediction ID,Symbol,Horizon,Model Core,Model Provider,Issued Time,Target Time,Predicted Price,Realized Price,Error %,Cone Status,Learning Action,Decision,Decision Confidence,Decision Source,Decision Reason\n")
+        sb.append("Prediction ID,Symbol,Horizon,Model Core,Model Provider,Issued Time,Target Time,Predicted Price,Realized Price,Error %,Cone Status,Learning Action,Decision,Decision Confidence,Decision Source,Decision Reason,News Veto,News Sentiment,Regime State,Execution Mode\n")
         for (item in all) {
             val realizedStr = if (item.settled && item.realizedPrice != null) Formatters.formatRawPrice5Dec(item.realizedPrice) else ""
             val errorStr = if (item.settled && item.errorPct != null) String.format(Locale.US, "%.2f", item.errorPct) else ""
@@ -2083,6 +2233,16 @@ class AlphaPulseRepository(
             )
             obj.put("decisionSource", decision?.source ?: JSONObject.NULL)
             obj.put("decisionReason", decision?.reason ?: JSONObject.NULL)
+            obj.put(
+                "newsVeto",
+                if (decision != null) decision.newsVeto else JSONObject.NULL
+            )
+            obj.put(
+                "newsSentiment",
+                if (decision != null) decision.newsSentiment else JSONObject.NULL
+            )
+            obj.put("regimeState", decision?.regimeState?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
+            obj.put("executionMode", decision?.executionMode?.takeIf { it.isNotBlank() } ?: JSONObject.NULL)
             jsonArray.put(obj)
         }
         return@withContext jsonArray.toString()
@@ -2095,7 +2255,7 @@ class AlphaPulseRepository(
         val decisions = DecisionAuditJoin.indexOf(database.decisionRecordDao().getAllDecisionRecords())
         val timeFmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
         // Parquet header
-        lines.add("prediction_id,symbol,horizon,model_type,issued_timestamp,target_timestamp,predicted_price,realized_price,error_pct,cone_status,learning_action,decision_state,decision_confidence,decision_source,decision_reason")
+        lines.add("prediction_id,symbol,horizon,model_type,issued_timestamp,target_timestamp,predicted_price,realized_price,error_pct,cone_status,learning_action,decision_state,decision_confidence,decision_source,decision_reason,news_veto,news_sentiment,regime_state,execution_mode")
         for (item in all) {
             val realizedStr = if (item.settled && item.realizedPrice != null) Formatters.formatRawPrice5Dec(item.realizedPrice) else ""
             val errorStr = if (item.settled && item.errorPct != null) String.format(Locale.US, "%.2f", item.errorPct) else ""
@@ -2104,7 +2264,9 @@ class AlphaPulseRepository(
             lines.add(
                 "${item.id},${item.symbol},${item.horizonLabel},${item.modelType},${item.modelProvider},${timeFmt.format(Date(item.issuedTimestamp))},${timeFmt.format(Date(item.targetTimestamp))},${Formatters.formatRawPrice5Dec(item.predictedPrice)},$realizedStr,$errorStr,$coneStr,${item.learningAction}," +
                     "${decision?.state ?: ""},${DecisionAuditJoin.confidenceCell(decision)}," +
-                    "${decision?.source ?: ""},${DecisionAuditJoin.singleLineReason(decision)}"
+                    "${decision?.source ?: ""},${DecisionAuditJoin.singleLineReason(decision)}," +
+                    "${DecisionAuditJoin.newsVetoCell(decision)},${DecisionAuditJoin.newsSentimentCell(decision)}," +
+                    "${decision?.regimeState ?: ""},${decision?.executionMode ?: ""}"
             )
         }
         return@withContext lines.joinToString("\n")

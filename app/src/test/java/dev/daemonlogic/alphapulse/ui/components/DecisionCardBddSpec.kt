@@ -38,7 +38,8 @@ class DecisionCardBddSpec {
         state = DecisionState.LONG,
         confidence = 0.88,
         // No digits in the reason: the confidence assertion below must count one node.
-        reason = "Needle 3: decide_long - both forecasts positive"
+        reason = "Needle 3: decide_long - both forecasts positive",
+        source = dev.daemonlogic.alphapulse.domain.decision.DecisionSource.NEEDLE3
     )
 
     private fun deterministicNeutral() = DecisionReport(
@@ -109,5 +110,40 @@ class DecisionCardBddSpec {
         assertEquals("CONF 0.88", DecisionCardText.confidenceOf(needleLong()))
         assertEquals(DecisionCardText.UNSCORED, DecisionCardText.confidenceOf(deterministicNeutral()))
         assertEquals("CONF --", DecisionCardText.confidenceOf(null))
+    }
+
+    @Test
+    fun `given a calibrated verdict when the card renders then the AI Decision Engine header act gate and source are visible`() {
+        compose.setContent { DecisionCard(decision = needleLong()) }
+
+        compose.onAllNodesWithText(DecisionCardText.HEADER, substring = true).assertCountEquals(1)
+        compose.onAllNodesWithText("ACT 0.70", substring = true).assertCountEquals(1)
+        compose.onAllNodesWithText(DecisionCardText.SOURCE_NEEDLE3, substring = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `given a deterministic fallback when the card renders then the fallback is named and the macro veto is shown`() {
+        val vetoed = DecisionReport(
+            state = DecisionState.NEUTRAL,
+            confidence = 0.0,
+            reason = "Deterministic Fallback: trade vetoed by News Catalyst Engine macro risk veto.",
+            source = dev.daemonlogic.alphapulse.domain.decision.DecisionSource.DETERMINISTIC,
+            newsVeto = true,
+            regimeState = "high_vol_chop",
+            executionMode = "DELAY_ENTRY"
+        )
+        compose.setContent { DecisionCard(decision = vetoed) }
+
+        compose.onAllNodesWithText(DecisionCardText.SOURCE_FALLBACK, substring = true).assertCountEquals(1)
+        compose.onAllNodesWithText(DecisionCardText.NEWS_VETO, substring = true).assertCountEquals(1)
+        compose.onAllNodesWithText("REGIME high_vol_chop", substring = true).assertCountEquals(1)
+        compose.onAllNodesWithText("EXEC DELAY_ENTRY", substring = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun `given no evaluation when source and threshold text are built then they never invent a verdict`() {
+        assertEquals("SOURCE: --", DecisionCardText.sourceOf(null))
+        assertEquals("ACT 0.70", DecisionCardText.thresholdOf())
+        assertEquals("", DecisionCardText.contextOf(null))
     }
 }

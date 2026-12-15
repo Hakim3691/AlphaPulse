@@ -6,12 +6,12 @@ package dev.daemonlogic.alphapulse.ui.components
  * §29 produces one of six decision states, with a calibrated confidence and the
  * router's own reason. The workspace showed the forecasts and the ensemble weights
  * but never the verdict, so a user could not tell what the engine actually
- * concluded - nor whether Cactus Needle 3 answered or the deterministic rules did.
- * This card closes that gap: the state, its confidence, and the reason the router
- * recorded.
+ * concluded - nor whether the AI Decision Engine answered or the deterministic
+ * rules did. This card closes that gap: the state, its confidence, the act
+ * threshold, the source, and the reason the router recorded.
  *
  * A confidence of 0.0 is not a weak belief, it is the absence of a calibrated
- * number: the deterministic rules answered, or LoRA weights made Needle 3 withhold
+ * number: the deterministic rules answered, or LoRA weights made the model withhold
  * its confidence head. It reads as UNSCORED rather than as a flattering 0.00.
  *
  * Spec Ref: §29 Quantitative Decision Router, §39 User Interface, §40 Primary Dashboard
@@ -38,8 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
+import dev.daemonlogic.alphapulse.domain.decision.DecisionSource
 import dev.daemonlogic.alphapulse.domain.decision.DecisionState
+import dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
 import dev.daemonlogic.alphapulse.domain.presentation.NeutralExplanation
 import dev.daemonlogic.alphapulse.ui.theme.BrandAccent
 import dev.daemonlogic.alphapulse.ui.theme.BrandAmber
@@ -69,6 +72,7 @@ fun DecisionCard(
     modifier: Modifier = Modifier
 ) {
     val tint = DecisionCardText.tintOf(decision)
+    val context = DecisionCardText.contextOf(decision)
 
     Box(
         modifier = modifier
@@ -86,7 +90,7 @@ fun DecisionCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "TRADE DECISION",
+                    text = DecisionCardText.HEADER,
                     color = TextTertiary,
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
@@ -121,6 +125,52 @@ fun DecisionCard(
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = DecisionCardText.sourceOf(decision),
+                    color = if (decision?.source == DecisionSource.DETERMINISTIC) BrandAmber else TextTertiary,
+                    fontSize = 7.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = DecisionCardText.thresholdOf(),
+                    color = TextTertiary,
+                    fontSize = 7.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            if (context.isNotEmpty()) {
+                Text(
+                    text = context,
+                    color = TextTertiary,
+                    fontSize = 7.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("decision_context")
+                )
+            }
+
+            if (decision?.newsVeto == true) {
+                Text(
+                    text = DecisionCardText.NEWS_VETO,
+                    color = BrandBearish,
+                    fontSize = 8.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("news_veto")
+                )
+            }
 
             // D2: a NEUTRAL badge is not self-explanatory. The root cause is
             // rendered beneath it so "flat" can never be mistaken for "no data".
@@ -169,9 +219,13 @@ fun DecisionCard(
  */
 internal object DecisionCardText {
 
+    const val HEADER: String = "AI DECISION ENGINE"
     const val AWAITING_TITLE: String = "AWAITING FIRST EVALUATION"
     const val AWAITING_REASON: String = "No decision has been produced for this asset yet."
     const val UNSCORED: String = "UNSCORED"
+    const val NEWS_VETO: String = "VETOED BY MACRO NEWS RISK"
+    const val SOURCE_NEEDLE3: String = "SOURCE: AI Decision Engine"
+    const val SOURCE_FALLBACK: String = "SOURCE: Deterministic Fallback"
 
     /** The state as words: `STRONG_LONG` reads as `STRONG LONG`. */
     fun titleOf(decision: DecisionReport?): String =
@@ -189,6 +243,27 @@ internal object DecisionCardText {
 
     fun reasonOf(decision: DecisionReport?): String =
         decision?.reason?.takeIf { it.isNotBlank() } ?: AWAITING_REASON
+
+    /** Which engine answered this bar. */
+    fun sourceOf(decision: DecisionReport?): String = when {
+        decision == null -> "SOURCE: --"
+        decision.source == DecisionSource.NEEDLE3 -> SOURCE_NEEDLE3
+        else -> SOURCE_FALLBACK
+    }
+
+    /** The base act threshold the AI Decision Engine gates on. */
+    fun thresholdOf(): String =
+        String.format(Locale.US, "ACT %.2f", AdaptiveConfig.ACT_THRESHOLD)
+
+    /** Regime and execution context when the adaptive engines reported one. */
+    fun contextOf(decision: DecisionReport?): String {
+        if (decision == null) return ""
+        val parts = buildList {
+            decision.regimeState.takeIf { it.isNotBlank() }?.let { add("REGIME $it") }
+            decision.executionMode.takeIf { it.isNotBlank() }?.let { add("EXEC $it") }
+        }
+        return parts.joinToString(" · ")
+    }
 
     fun tintOf(decision: DecisionReport?): Color = when (decision?.state) {
         DecisionState.STRONG_LONG, DecisionState.LONG -> BrandBullish

@@ -1,7 +1,9 @@
 package dev.daemonlogic.alphapulse.domain.ensemble
 
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
 import dev.daemonlogic.alphapulse.domain.quant.ModelState
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.max as kotlinMax
 import java.lang.Math
 import java.lang.Math.sqrt
@@ -84,20 +86,26 @@ object EnsembleWeighting {
 
     const val CHRONOS_ID = "chronos"
     const val TIMESFM_ID = "timesfm"
+    const val MOMENTUM_ID = "momentum"
+    const val TRANSFORMER_ID = "transformer"
+    const val ALPHA_ID = "alpha-residual"
 
-    private const val MOMENTUM_ID = "momentum"
-    private const val TRANSFORMER_ID = "transformer"
-    private const val ALPHA_ID = "alpha-residual"
+    /** Non-technical, mobile-friendly engine names (v1.1.0). */
+    const val AI_DECISION_ENGINE = "AI Decision Engine"
+    const val DETERMINISTIC_FALLBACK = "Deterministic Fallback"
+    const val MARKET_REGIME_ENGINE = "Market Regime Engine"
+    const val NEWS_CATALYST_ENGINE = "News Catalyst Engine"
+    const val LIQUIDITY_EXECUTION_ENGINE = "Liquidity Execution Engine"
 
     private val CORE_MEMBERS = listOf(
-        EnsembleMember(MOMENTUM_ID, "W1", "Momentum-LSTM", "M1(t)"),
-        EnsembleMember(TRANSFORMER_ID, "W2", "Transformer-Hybrid", "M2(t)"),
-        EnsembleMember(ALPHA_ID, "W3", "Alpha-Residual", "M3(t)")
+        EnsembleMember(MOMENTUM_ID, "W1", "Momentum Engine", "M1(t)"),
+        EnsembleMember(TRANSFORMER_ID, "W2", "Context Engine", "M2(t)"),
+        EnsembleMember(ALPHA_ID, "W3", "Anomaly Engine", "M3(t)")
     )
 
     private val MOUNTED_MEMBERS = listOf(
-        EnsembleMember(CHRONOS_ID, "W4", "Chronos-3 TSFM", "M4(t)"),
-        EnsembleMember(TIMESFM_ID, "W5", "TimesFM-3.0 TSFM", "M5(t)")
+        EnsembleMember(CHRONOS_ID, "W4", "Price Pattern Engine", "M4(t)"),
+        EnsembleMember(TIMESFM_ID, "W5", "Trajectory Engine", "M5(t)")
     )
 
     /** Mounted TSFM ids in canonical W4/W5 order, tolerant of case and duplicates. */
@@ -238,6 +246,90 @@ object EnsembleWeighting {
             state.weight5 = shareW5 / total
             state.mode = "Live SGD Active"
         }
+    }
+
+    /**
+     * Online Multiplicative Weights Update (v1.1.0).
+     *
+     * Replaces the static W1–W5 split after every closed bar/trade: each active
+     * member is multiplied by `exp(-learningRate * squaredError)`, floored at
+     * [AdaptiveConfig.ENSEMBLE_MIN_WEIGHT] and normalised so the active members
+     * always sum to 1.000. A member with no recorded error is not rewarded or
+     * punished, and an unmounted TSFM member keeps a zero share.
+     *
+     * @param squaredErrors per-member squared forecast error keyed by member id
+     *   (`momentum`, `transformer`, `alpha-residual`, `chronos`, `timesfm`)
+     */
+    fun applyMultiplicativeWeightsUpdate(
+        state: ModelState,
+        squaredErrors: Map<String, Double>,
+        learningRate: Double = AdaptiveConfig.ENSEMBLE_LEARNING_RATE,
+        minWeight: Double = AdaptiveConfig.ENSEMBLE_MIN_WEIGHT
+    ) {
+        val mounted = buildList {
+            if (state.weight4 > 0.0) add(CHRONOS_ID)
+            if (state.weight5 > 0.0) add(TIMESFM_ID)
+        }
+        val members = activeMembers(mounted)
+        if (members.isEmpty()) return
+
+        val current = DoubleArray(members.size)
+        val scaled = DoubleArray(members.size)
+        for ((index, member) in members.withIndex()) {
+            val share = abs(weightOf(state, member.id))
+            current[index] = share
+            val error = squaredErrors[member.id]
+                ?.takeIf { it.isFinite() }
+                ?.coerceAtLeast(0.0)
+                ?: 0.0
+            val base = if (share > 0.0) share else minWeight
+            scaled[index] = base * exp(-learningRate * error)
+        }
+
+        val normalised = normaliseWithFloor(scaled, minWeight)
+        for ((index, member) in members.withIndex()) {
+            when (member.id) {
+                MOMENTUM_ID -> state.weightK = normalised[index]
+                TRANSFORMER_ID -> state.weightP = normalised[index]
+                ALPHA_ID -> state.weightAlpha = normalised[index]
+                CHRONOS_ID -> state.weight4 = normalised[index]
+                TIMESFM_ID -> state.weight5 = normalised[index]
+            }
+        }
+        state.mode = "Adaptive MWU Active"
+    }
+
+    /** Normalise shares to 1.000 while nobody falls below [floor]. */
+    private fun normaliseWithFloor(values: DoubleArray, floor: Double): DoubleArray {
+        if (values.isEmpty()) return values
+        val effectiveFloor = floor.coerceIn(0.0, 1.0 / values.size)
+        var weights = values.map { kotlinMax(it, 0.0) }.toDoubleArray()
+        var total = weights.sum()
+        if (total <= 0.0) {
+            weights = DoubleArray(values.size) { 1.0 / values.size }
+            total = 1.0
+        }
+        for (index in weights.indices) weights[index] /= total
+
+        repeat(32) {
+            val clamped = BooleanArray(weights.size)
+            var deficit = 0.0
+            for (index in weights.indices) {
+                if (weights[index] < effectiveFloor) {
+                    deficit += effectiveFloor - weights[index]
+                    weights[index] = effectiveFloor
+                    clamped[index] = true
+                }
+            }
+            if (deficit <= 1e-12) return weights
+            var free = 0.0
+            for (index in weights.indices) if (!clamped[index]) free += weights[index]
+            if (free <= 1e-12) return weights
+            for (index in weights.indices) {
+                if (!clamped[index]) weights[index] -= deficit * (weights[index] / free)
+            }
+        }
+        return weights
     }
 
     fun factorLabel(modelCount: Int): String = when (modelCount) {

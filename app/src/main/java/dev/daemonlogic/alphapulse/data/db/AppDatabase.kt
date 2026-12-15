@@ -36,7 +36,7 @@ import dev.daemonlogic.alphapulse.data.local.CandleEntity
         StrategySignalLedgerEntity::class,
         // C-101: the workspace tables the retired `proactive_ms_db` used to own.
         AssetEntity::class, CampaignEntity::class, AuditTrailEntity::class, CandleEntity::class],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -246,6 +246,38 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /**
+         * v1.1.0: the adaptive engines' verdict context joins `decision_records`.
+         * Every column is added only when absent, so a fixture stepped back to 15
+         * upgrades cleanly and a re-run is a no-op.
+         */
+        internal val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "decision_records", "newsVeto", "INTEGER NOT NULL DEFAULT 0")
+                addColumnIfMissing(db, "decision_records", "newsSentiment", "REAL NOT NULL DEFAULT 0.0")
+                addColumnIfMissing(db, "decision_records", "regimeState", "TEXT NOT NULL DEFAULT ''")
+                addColumnIfMissing(db, "decision_records", "executionMode", "TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        private fun addColumnIfMissing(
+            db: SupportSQLiteDatabase,
+            table: String,
+            column: String,
+            definition: String
+        ) {
+            var present = false
+            db.query("PRAGMA table_info(`$table`)").use { cursor ->
+                val name = cursor.getColumnIndex("name")
+                while (cursor.moveToNext()) {
+                    if (name >= 0 && cursor.getString(name) == column) present = true
+                }
+            }
+            if (!present) {
+                db.execSQL("ALTER TABLE `$table` ADD COLUMN `$column` $definition")
+            }
+        }
+
+        /**
          * A fresh install creates the catalogue table empty, so the published rows
          * are inserted here. Both paths share [CatalogueSchema.seedStatements], so a
          * fresh install and an upgrade can never hold different catalogues.
@@ -265,7 +297,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ).addMigrations(
                     MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
                     MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
-                    MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15
+                    MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16
                 )
                     .addCallback(CATALOGUE_SEED)
                     .fallbackToDestructiveMigration().build()

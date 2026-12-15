@@ -81,7 +81,13 @@ data class DecisionReport(
     val confidence: Double,
     val reason: String,
     /** Which router answered; carried into the audit ledger, never used to gate. */
-    val source: DecisionSource = DecisionSource.DETERMINISTIC
+    val source: DecisionSource = DecisionSource.DETERMINISTIC,
+    /** True when the News Catalyst Engine raised an active macro-risk veto. */
+    val newsVeto: Boolean = false,
+    /** Market Regime Engine classification for the evaluation bar (v1.1.0). */
+    val regimeState: String = "",
+    /** Liquidity Execution Engine recommendation for the evaluation bar (v1.1.0). */
+    val executionMode: String = ""
 ) {
     /** True when [confidence] is a calibrated probability rather than an absence of one. */
     val isCalibrated: Boolean get() = confidence > 0.0

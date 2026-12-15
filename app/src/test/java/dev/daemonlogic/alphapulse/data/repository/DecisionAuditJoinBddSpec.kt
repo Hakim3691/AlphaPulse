@@ -72,8 +72,14 @@ class DecisionAuditJoinBddSpec {
         val missing = DecisionAuditJoin.lookup(index, "BTCUSDT", issued)
 
         assertNull("A different symbol must never lend its verdict", missing)
-        assertEquals("\"\",\"\",\"\",\"\"", DecisionAuditJoin.csvCells(missing))
+        assertEquals(
+            "\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"",
+            DecisionAuditJoin.csvCells(missing)
+        )
         assertEquals("", DecisionAuditJoin.confidenceCell(missing))
+        assertEquals("", DecisionAuditJoin.newsVetoCell(missing))
+        assertEquals("", DecisionAuditJoin.newsSentimentCell(missing))
+        assertEquals("\"\",\"\",\"\",\"\"", DecisionAuditJoin.contextCells(missing))
     }
 
     @Test
@@ -98,7 +104,8 @@ class DecisionAuditJoinBddSpec {
         val routed = record(confidence = 0.7234, source = "NEEDLE3", state = "STRONG_LONG")
 
         assertEquals(
-            "\"STRONG_LONG\",\"0.72\",\"NEEDLE3\",\"Needle 3: decide_long (confidence 88%)\"",
+            "\"STRONG_LONG\",\"0.72\",\"NEEDLE3\",\"Needle 3: decide_long (confidence 88%)\"," +
+                "\"false\",\"0.00\",\"\",\"\"",
             DecisionAuditJoin.csvCells(routed)
         )
     }
@@ -112,8 +119,36 @@ class DecisionAuditJoinBddSpec {
 
         assertEquals(
             "\"LONG\",\"0.88\",\"DETERMINISTIC\"," +
-                "\"Needle 3 said \"\"not sure\"\", so the rules answered, again\"",
+                "\"Needle 3 said \"\"not sure\"\", so the rules answered, again\"," +
+                "\"false\",\"0.00\",\"\",\"\"",
             DecisionAuditJoin.csvCells(quoted)
+        )
+    }
+
+    @Test
+    fun `given adaptive context when exported then veto sentiment regime and execution mode are recorded`() {
+        val adaptive = record(
+            source = "NEEDLE3",
+            state = "SHORT",
+            confidence = 0.77,
+            reason = "AI Decision Engine: decide_short"
+        ).copy(
+            newsVeto = true,
+            newsSentiment = -0.64,
+            regimeState = "high_vol_chop",
+            executionMode = "DELAY_ENTRY"
+        )
+
+        assertEquals("true", DecisionAuditJoin.newsVetoCell(adaptive))
+        assertEquals("-0.64", DecisionAuditJoin.newsSentimentCell(adaptive))
+        assertEquals(
+            "\"true\",\"-0.64\",\"high_vol_chop\",\"DELAY_ENTRY\"",
+            DecisionAuditJoin.contextCells(adaptive)
+        )
+        assertEquals(
+            "\"SHORT\",\"0.77\",\"NEEDLE3\",\"AI Decision Engine: decide_short\"," +
+                "\"true\",\"-0.64\",\"high_vol_chop\",\"DELAY_ENTRY\"",
+            DecisionAuditJoin.csvCells(adaptive)
         )
     }
 

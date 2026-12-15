@@ -112,7 +112,24 @@ object ModelArtifacts {
         sha256 = "c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38"
     )
 
-    val ALL: List<ModelArtifactSource> = listOf(CHRONOS, TIMESFM, NEEDLE3)
+    /**
+     * News Catalyst Engine (v1.1.0) — the optional Hugging Face DeBERTa-v3-xsmall
+     * tweet-sentiment checkpoint. When the user has not downloaded it the engine
+     * reports `Not Downloaded` and contributes a neutral 0.0 sentiment with no veto.
+     * Size and digest are pinned to the published `model.safetensors` blob.
+     */
+    val NEWS_CATALYST = ModelArtifactSource(
+        modelId = "news_catalyst",
+        displayName = "News Catalyst Engine",
+        microcopy = "DeBERTa-v3-xsmall news sentiment",
+        repoId = "agentlans/deberta-v3-xsmall-tweet-sentiment",
+        filePath = "model.safetensors",
+        sizeBytes = 283_345_892L,
+        sha256 = "6d409f4c47a59f5d02804567f6dd515ad4bf7f73442f253b41e6d1bb795d1243",
+        upstreamUrl = "https://huggingface.co/agentlans/deberta-v3-xsmall-tweet-sentiment"
+    )
+
+    val ALL: List<ModelArtifactSource> = listOf(CHRONOS, TIMESFM, NEEDLE3, NEWS_CATALYST)
 
     fun byId(modelId: String): ModelArtifactSource? =
         ALL.firstOrNull { it.modelId.equals(modelId, ignoreCase = true) }

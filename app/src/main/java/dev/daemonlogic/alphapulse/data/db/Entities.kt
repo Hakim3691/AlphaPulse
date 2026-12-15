@@ -201,7 +201,19 @@ data class DecisionRecordEntity(
     /** Horizon whose ensemble legs the router scored. */
     val referenceHorizon: String,
     /** The router's own reason, recorded verbatim (§29 forbids an unrecorded override). */
-    val reason: String
+    val reason: String,
+    /** v1.1.0: true when the News Catalyst Engine vetoed this bar on macro risk. */
+    @ColumnInfo(defaultValue = "0")
+    val newsVeto: Boolean = false,
+    /** v1.1.0: News Catalyst sentiment in [-1,1]; 0.0 when the model is Not Downloaded. */
+    @ColumnInfo(defaultValue = "0.0")
+    val newsSentiment: Double = 0.0,
+    /** v1.1.0: Market Regime Engine classification for the bar. */
+    @ColumnInfo(defaultValue = "''")
+    val regimeState: String = "",
+    /** v1.1.0: Liquidity Execution Engine recommendation for the bar. */
+    @ColumnInfo(defaultValue = "''")
+    val executionMode: String = ""
 )
 
 /*** Remaining entities ***/

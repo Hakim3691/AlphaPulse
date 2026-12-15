@@ -34,7 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.daemonlogic.alphapulse.data.model.ModelArtifacts
 import dev.daemonlogic.alphapulse.data.model.ModelDownloadState
+import dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
+import dev.daemonlogic.alphapulse.domain.adaptive.NewsCatalystEngine
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
 import dev.daemonlogic.alphapulse.domain.presentation.NeutralAttribution
 import dev.daemonlogic.alphapulse.domain.presentation.StrategyConflicts
@@ -482,6 +485,41 @@ fun MlEnsembleWeightsCard(
                 }
             }
 
+            // v1.1.0: auxiliary engines beside the five weighted members. The News
+            // Catalyst pill doubles as the DeBERTa download status (Ready / Not Downloaded).
+            val newsState = modelStates[ModelArtifacts.NEWS_CATALYST.modelId]
+            val newsReady = newsState?.status == ModelLoadStatus.READY
+            val newsDownloading = newsState?.status == ModelLoadStatus.DOWNLOADING
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AdaptiveEnginePill(
+                    modifier = Modifier.weight(1f),
+                    label = EnsembleWeighting.MARKET_REGIME_ENGINE,
+                    status = "Ready",
+                    accent = BrandNeural,
+                    tag = "engine_pill_regime"
+                )
+                AdaptiveEnginePill(
+                    modifier = Modifier.weight(1f),
+                    label = EnsembleWeighting.NEWS_CATALYST_ENGINE,
+                    status = NewsCatalystEngine.statusOf(newsReady),
+                    accent = if (newsReady) BrandBullish else BrandAmber,
+                    tag = "engine_pill_news_catalyst",
+                    onClick = if (newsReady || newsDownloading) null else ({
+                        onDownloadModel(ModelArtifacts.NEWS_CATALYST.modelId)
+                    })
+                )
+                AdaptiveEnginePill(
+                    modifier = Modifier.weight(1f),
+                    label = EnsembleWeighting.LIQUIDITY_EXECUTION_ENGINE,
+                    status = "Ready",
+                    accent = BrandAccent,
+                    tag = "engine_pill_liquidity_execution"
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -556,6 +594,45 @@ private fun EnsembleWeightChip(
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
             fontSize = 11.sp
+        )
+    }
+}
+
+@Composable
+private fun AdaptiveEnginePill(
+    modifier: Modifier,
+    label: String,
+    status: String,
+    accent: Color,
+    tag: String,
+    onClick: (() -> Unit)? = null
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(5.dp))
+            .background(BrandCard)
+            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(5.dp))
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .testTag(tag)
+            .padding(horizontal = 5.dp, vertical = 3.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        Text(
+            text = label,
+            color = TextSecondary,
+            fontSize = 7.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = status,
+            color = accent,
+            fontSize = 7.sp,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1
         )
     }
 }

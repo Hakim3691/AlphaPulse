@@ -79,7 +79,7 @@ class Needle3DecisionRouterBddSpec {
             "Reason must keep the model's derivation: ${router.lastReason}",
             router.lastReason.contains("both forecasts positive")
         )
-        assertTrue(router.lastReason.startsWith("Needle 3:"))
+        assertTrue(router.lastReason.startsWith("AI Decision Engine:"))
     }
 
     @Test
