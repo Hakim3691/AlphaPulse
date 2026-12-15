@@ -1,7 +1,7 @@
 # Pull Request
 
 <!--
-This template is enforced. `app/src/test/java/dev.daemonlogic.alphapulse/build/FinalizedContractGuardBddSpec.kt`
+This template is enforced. `app/src/test/java/dev/daemonlogic/alphapulse/build/FinalizedContractGuardBddSpec.kt`
 fails the build when the required checklist items below are deleted, and
 `scripts/check_integrity.py` re-checks the same markers. Removing an item is a
 regression, not a cleanup.

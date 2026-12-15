@@ -6,7 +6,7 @@ Cross-references:
 1. Unified ProactiveMS and AlphaPulse Specification.md (195 lines, 26 sections)
 2. AlphaPulse and ProactiveMS Spec Traceability Matrix.md (§1-§72)
 3. AlphaPulse and ProactiveMS Finalized Contracts.md (C-01-C-22)
-4. Actual test files under app/src/test/java/dev.daemonlogic.alphapulse/
+4. Actual test files under app/src/test/java/dev/daemonlogic/alphapulse/
 
 Outputs:
 - Comprehensive coverage report per section
@@ -276,7 +276,7 @@ def main():
     
     # Get all test files
     test_files = get_all_test_files()
-    print(f"Found {len(test_files)} test files under app/src/test/java/dev.daemonlogic.alphapulse/")
+    print(f"Found {len(test_files)} test files under app/src/test/java/dev/daemonlogic/alphapulse/")
     print()
     
     # Extract referenced files from all docs

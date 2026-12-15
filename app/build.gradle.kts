@@ -336,7 +336,7 @@ val androidClassExcludes = listOf(
   "**/*_Factory*.*",
   "**/*_Impl*.*",
   "**/Manifest*.*",
-  "**/dev.daemonlogic.alphapulse/databinding/**"
+  "**/dev/daemonlogic/alphapulse/databinding/**"
 )
 
 /**
@@ -399,9 +399,9 @@ tasks.register<JacocoCoverageVerification>("jacocoCoverageGate") {
   classDirectories.setFrom(
     fileTree("build/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes") {
       exclude(androidClassExcludes)
-      include("**/dev.daemonlogic.alphapulse/domain/**")
-      include("**/dev.daemonlogic.alphapulse/service/**")
-      include("**/dev.daemonlogic.alphapulse/release/**")
+      include("**/dev/daemonlogic/alphapulse/domain/**")
+      include("**/dev/daemonlogic/alphapulse/service/**")
+      include("**/dev/daemonlogic/alphapulse/release/**")
     }
   )
   sourceDirectories.setFrom(fileTree("src/main/java"))
