@@ -72,6 +72,8 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
         // C-74: a field this feed did not measure prints an em dash, never a number.
         val takerAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_TAKER)
         val oiAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
+        val lobAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_LOB_IMPBALANCE)
+        val deltaAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_ROLLING_VOLUME_DELTA)
         // C-88: four SpaceBetween chips printed over the title at phone width. The strip is
         // a two-row grid with measured spacing, so every reading stays legible.
         Column(
@@ -106,6 +108,30 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
                     tint = when {
                         !oiAvailable -> SlateTextMuted
                         evidence.oiDelta1hPct >= 0.0 -> EmeraldBull
+                        else -> CrimsonBear
+                    }
+                )
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "LOB Pain",
+                    value = if (lobAvailable) {
+                        String.format(Locale.US, "%.2f%%", evidence.lobImbalancePct)
+                    } else "\u2014",
+                    tint = when {
+                        !lobAvailable -> SlateTextMuted
+                        evidence.lobImbalancePct >= 0.5 -> EmeraldBull
+                        else -> CrimsonBear
+                    }
+                )
+                EvidenceChip(
+                    modifier = Modifier.weight(1f),
+                    label = "Δ Vol",
+                    value = if (deltaAvailable) {
+                        String.format(Locale.US, "%.2f%%", evidence.rollingVolumeDeltaPct)
+                    } else "\u2014",
+                    tint = when {
+                        !deltaAvailable -> SlateTextMuted
+                        evidence.rollingVolumeDeltaPct >= 0.0 -> EmeraldBull
                         else -> CrimsonBear
                     }
                 )

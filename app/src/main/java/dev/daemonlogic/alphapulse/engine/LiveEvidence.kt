@@ -60,6 +60,8 @@ object LiveEvidence {
     const val FIELD_OI_1H = "OI_DELTA_1H"
     const val FIELD_TAKER = "TAKER_BUY_RATIO"
     const val FIELD_BASIS = "BASIS_DELTA_BPS"
+    const val FIELD_LOB_IMPBALANCE = "LOB_IMBALANCE_PCT"
+    const val FIELD_ROLLING_VOLUME_DELTA = "ROLLING_VOLUME_DELTA_PCT"
 
     /** Neutral placeholder used where the frame's type is not nullable. */
     const val NEUTRAL_TAKER_RATIO = 0.5
@@ -100,7 +102,9 @@ object LiveEvidence {
     fun assemble(
         asset: CryptoAsset,
         samples: List<OiSample>,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        lobImbalancePct: Double = 0.0,
+        rollingVolumeDeltaPct: Double = 0.0
     ): EvidenceFrame {
         val oiDelta = oiDelta1hPct(samples, nowMs)
         val unavailable = linkedSetOf<String>()
@@ -124,6 +128,8 @@ object LiveEvidence {
             fundingRateChangePct = Math.round(asset.fundingRatePct * 10000.0) / 10000.0,
             basisDeltaBps = 0.0,
             takerBuyRatio = NEUTRAL_TAKER_RATIO,
+            lobImbalancePct = lobImbalancePct,
+            rollingVolumeDeltaPct = rollingVolumeDeltaPct,
             acceptanceQuality = acceptanceQuality,
             rejectionQuality = rejectionQuality,
             trapProbabilityPct = trapProb,

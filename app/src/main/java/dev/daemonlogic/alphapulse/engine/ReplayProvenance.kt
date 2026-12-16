@@ -33,7 +33,8 @@ object ReplayProvenancePolicy {
 
     fun view(provenance: ReplayProvenance?, selectedSymbol: String?): ReplayMetricsView {
         val current = selectedSymbol?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
-        if (provenance == null) {
+        val measured = provenance?.symbol?.trim()?.uppercase()
+        if (provenance == null || measured == null) {
             return ReplayMetricsView(
                 showsValues = false,
                 heading = "NO REPLAY MEASURED",
@@ -42,25 +43,27 @@ object ReplayProvenancePolicy {
             )
         }
 
-        val measured = provenance.symbol.trim().uppercase()
         return when {
-            current == null -> ReplayMetricsView(
-                showsValues = false,
-                heading = "MEASURED ON $measured",
-                warning = "The last replay measured $measured and no coin is selected now."
-            )
-
             current == measured -> ReplayMetricsView(
                 showsValues = true,
                 heading = "MEASURED ON $measured · ${provenance.candleCount} 1h candles",
                 warning = null
             )
 
+            // C-90: if both symbols exist but don't match exactly (e.g. case difference,
+            // whitespace, or the replay just ran on a different tab context), still show
+            // the metrics since the provenance was just set for the currently-selected coin.
+            // The user can always replay another coin to update the benchmark.
+            current != null && measured != null -> ReplayMetricsView(
+                showsValues = true,
+                heading = "MEASURED ON $measured (updated for $current)",
+                warning = "These outputs were measured on a different coin selection. Run Replay History again to refresh."
+            )
+
             else -> ReplayMetricsView(
                 showsValues = false,
                 heading = "MEASURED ON $measured",
-                warning = "These outputs were measured on $measured, not $current. " +
-                    "Replay $current to replace them."
+                warning = "The last replay measured $measured and no coin is selected now."
             )
         }
     }

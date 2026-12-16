@@ -149,6 +149,46 @@ class AuditFixesBddSpec {
     }
 
     @Test
+    fun `given the guardrails screen with latency throttling when it renders then CoinGlass ≥4000 ms and thermal throttle are surfaced`() {
+        val venueHealth = dev.daemonlogic.alphapulse.data.model.VenueHealth(
+            isLowPowerMode = false,
+            isThermallyThrottled = true,
+            binancePingMs = 150,
+            coinglassPingMs = 5000
+        )
+        compose.setContent {
+            MyApplicationTheme {
+                RiskGuardrailsScreen(
+                    riskEnvelope = RiskEnvelope(),
+                    venueHealth = venueHealth,
+                    isSessionActive = false,
+                    executionMode = dev.daemonlogic.alphapulse.data.model.ExecutionMode.PAPER,
+                    liveWalletUsd = null,
+                    onToggleKillSwitch = {},
+                    onStartSession = { _, _ -> },
+                    onTerminateSession = {},
+                    onUpdatePaperWallet = { _, _, _, _ -> },
+                    isDiagnosticsRunning = false,
+                    hasLiveDiagnostics = true,
+                    onRunDiagnostics = {}
+                )
+            }
+        }
+        // Verify CoinGlass latency ≥4000 ms shows warning
+        compose.onNodeWithTag("risk_guardrails_screen")
+            .performScrollToNode(hasTestTag("guardrails_preflight_header"))
+        compose.onAllNodesWithTag("guardrails_preflight_header").assertCountEquals(1)
+        // Check for thermal throttle state
+        compose.onNodeWithTag("guardrails_preflight_header")
+            .onAllNodesWithTag("Thermal Throttle")
+            .assertIsDisplayed()
+        // Check for high latency warning
+        compose.onNodeWithTag("risk_guardrails_screen")
+            .onAllNodesWithTag("⚠ 5000 ms (high)")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `given the replay tab with no measurement when it renders then the empty state is muted-tagged and parameters and legend show`() {
         compose.setContent {
             MyApplicationTheme {

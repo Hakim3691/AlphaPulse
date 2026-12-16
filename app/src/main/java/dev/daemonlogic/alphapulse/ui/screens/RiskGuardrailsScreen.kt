@@ -144,7 +144,7 @@ fun RiskGuardrailsScreen(
                     modifier = Modifier.testTag("guardrails_risk_allocation_header")
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -171,7 +171,7 @@ fun RiskGuardrailsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 // Kill Switch Action Card
                 Row(
@@ -292,7 +292,7 @@ fun RiskGuardrailsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -334,7 +334,7 @@ fun RiskGuardrailsScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
                     onClick = {
@@ -434,32 +434,45 @@ fun RiskGuardrailsScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
+                // Binance Futures Gateway Latency
                 DiagnosticRow(
                     icon = Icons.Default.Speed,
                     label = "Binance Futures Gateway Latency",
-                    statusText = if (isDiagnosticsRunning) "Sampling…" else "${venueHealth.binancePingMs} ms",
-                    isPass = !venueHealth.isLatencySpike
+                    statusText = if (isDiagnosticsRunning) "Sampling…" else {
+                        val latency = venueHealth.binancePingMs
+                        // C-82: surface latency ≥4000 ms as a warning
+                        if (latency >= 4000) "⚠ ${latency} ms (high)" else "${latency} ms"
+                    },
+                    isPass = latency < 4000
                 )
+                // CoinGlass Derivatives API Latency
                 DiagnosticRow(
                     icon = Icons.Default.Speed,
                     label = "CoinGlass Derivatives API Latency",
-                    statusText = if (isDiagnosticsRunning) "Sampling…" else "${venueHealth.coinglassPingMs} ms",
-                    isPass = !venueHealth.isLatencySpike
+                    statusText = if (isDiagnosticsRunning) "Sampling…" else {
+                        val latency = venueHealth.coinglassPingMs
+                        // C-82: surface latency ≥4000 ms as a warning
+                        if (latency >= 4000) "⚠ ${latency} ms (high)" else "${latency} ms"
+                    },
+                    isPass = latency < 4000
                 )
+                // Device Memory (RAM) Allocation
                 DiagnosticRow(
                     icon = Icons.Default.Memory,
                     label = "Device Memory (RAM) Allocation",
                     statusText = if (isDiagnosticsRunning) "Sampling…" else "${venueHealth.availableRamMb} MB Available",
-                    isPass = !venueHealth.isRamConstrained
+                    isPass = venueHealth.availableRamMb >= 256
                 )
+                // Thermal State & Low Power Mode
                 DiagnosticRow(
                     icon = Icons.Default.CheckCircle,
                     label = "Thermal State & Low Power Mode",
                     statusText = when {
                         isDiagnosticsRunning -> "Sampling…"
-                        venueHealth.isLowPowerMode || venueHealth.isThermallyThrottled -> "Throttled"
+                        venueHealth.isLowPowerMode -> "Low Power Mode"
+                        venueHealth.isThermallyThrottled -> "Thermal Throttle"
                         else -> "Nominal"
                     },
                     isPass = !venueHealth.isLowPowerMode && !venueHealth.isThermallyThrottled
@@ -514,7 +527,7 @@ fun RiskGuardrailsScreen(
                     style = MaterialTheme.typography.labelSmall.copy(color = SlateTextMuted, fontSize = 9.sp)
                 )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 if (!isSessionActive) {
                     OutlinedTextField(
@@ -538,7 +551,7 @@ fun RiskGuardrailsScreen(
                         modifier = Modifier.fillMaxWidth().testTag("api_secret_input")
                     )
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
                         onClick = {
@@ -575,7 +588,7 @@ fun RiskGuardrailsScreen(
             }
         }
 
-        item { Spacer(modifier = Modifier.height(16.dp)) }
+        item { Spacer(modifier = Modifier.height(8.dp)) }
     }
 }
 

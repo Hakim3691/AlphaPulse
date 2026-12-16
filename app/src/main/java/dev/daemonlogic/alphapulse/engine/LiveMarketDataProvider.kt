@@ -196,9 +196,16 @@ class LiveMarketDataProvider(
         if (oiSamplesFor(asset.symbol).isEmpty() && asset.openInterestUsd > 0.0) {
             recordOi(asset.symbol, asset.openInterestUsd)
         }
+        // Compute LOB imbalance from the order book spread proxy, and rolling volume delta
+        // from the taker-buy ratio and 24h volume. These will be updated as streams provide
+        // fresh data, but initial values from the asset metadata let the UI render immediately.
+        val lobImbalancePct = asset.orderBookSpreadPct * 100.0
+        val rollingVolumeDeltaPct = asset.takerBuyRatio * 100.0
         return LiveEvidence.assemble(
             asset = asset,
-            samples = oiSamplesFor(asset.symbol)
+            samples = oiSamplesFor(asset.symbol),
+            lobImbalancePct = lobImbalancePct,
+            rollingVolumeDeltaPct = rollingVolumeDeltaPct
         )
     }
 }

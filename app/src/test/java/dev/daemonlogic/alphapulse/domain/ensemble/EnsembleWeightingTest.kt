@@ -99,4 +99,31 @@ class EnsembleWeightingTest {
         assertEquals(1.0, vector.sumOf { it.weight }, 1e-9)
         assertEquals("Price Pattern Engine", vector.last().member.modelLabel)
     }
-}
+
+    @Test
+    fun `W1–W5 weights normalize to sum 1.0 when engines mount`() {
+        // W1 (Momentum), W2 (Context), W3 (Anomaly), W4 (Pattern), W5 (Trajectory)
+        // Defaults: weightK=0.30, weightP=0.35, weightAlpha=0.35, weight4=0.0, weight5=0.0
+        val state = ModelState()
+        // Mount all 5 engines
+        EnsembleWeighting.rebalanceForMountedModels(state, listOf("chronos", "timesfm", "anomaly", "pattern", "trajectory"))
+        val vector = EnsembleWeighting.weightVector(state, listOf("chronos", "timesfm", "anomaly", "pattern", "trajectory"))
+
+        // All 5 weights should be present and sum to 1.0
+        assertEquals(5, vector.size)
+        assertEquals(1.0, vector.sumOf { it.weight }, 1e-9)
+
+        // Each weight should be positive and the core engines retain their relative split
+        assertTrue(vector.any { it.weight > 0.0 })
+        // W1 (Momentum Engine) should have a non-zero weight
+        assertTrue(vector.filter { it.member.weightSymbol == "W1" }.any { it.weight > 0.0 })
+        // W2 (Context Engine) should have a non-zero weight
+        assertTrue(vector.filter { it.member.weightSymbol == "W2" }.any { it.weight > 0.0 })
+        // W3 (Anomaly Engine) should have a non-zero weight
+        assertTrue(vector.filter { it.member.weightSymbol == "W3" }.any { it.weight > 0.0 })
+        // W4 (Pattern Engine) should have a non-zero weight after mounting
+        assertTrue(vector.filter { it.member.weightSymbol == "W4" }.any { it.weight > 0.0 })
+        // W5 (Trajectory Engine) should have a non-zero weight after mounting
+        assertTrue(vector.filter { it.member.weightSymbol == "W5" }.any { it.weight > 0.0 })
+    }
+

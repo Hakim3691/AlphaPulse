@@ -121,6 +121,8 @@ data class EvidenceFrame(
     val acceptanceQuality: Double,  // 0.0 to 1.0
     val rejectionQuality: Double,   // 0.0 to 1.0
     val trapProbabilityPct: Int,    // 0 to 100
+    val lobImbalancePct: Double,    // Order Book imbalance / LOB Pain metric
+    val rollingVolumeDeltaPct: Double,  // Rolling volume delta
     val liquidationContext: LiquidationContext = LiquidationContext.EMPTY,
     val recentImpulseQuality: String,
     /**

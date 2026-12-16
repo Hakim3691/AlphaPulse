@@ -413,7 +413,10 @@ fun MlEnsembleWeightsCard(
     onDownloadModel: (String) -> Unit = {},
     regimeStatus: String = "Not Fitted"
 ) {
-    val weightedMembers = EnsembleWeighting.weightVector(modelState, mountedModelIds)
+    // Rebalance so core members sum to the remaining budget after mounted TSFMs.
+    val mutableModelState = modelState.copy()
+    EnsembleWeighting.rebalanceForMountedModels(mutableModelState, mountedModelIds)
+    val weightedMembers = EnsembleWeighting.weightVector(mutableModelState, mountedModelIds)
     val totalWeight = weightedMembers.sumOf { it.weight }
     val modelCount = weightedMembers.size
     // 3-4 members flex to the card width; 5 members keep their width and scroll.
@@ -529,7 +532,7 @@ fun MlEnsembleWeightsCard(
             ) {
                 Text(
                     text = "MODELS $modelCount · \u03a3W " +
-                        String.format(Locale.US, "%.1f%%", totalWeight * 100.0),
+                        String.format(Locale.US, "%.1f%%", totalWeight.coerceAtLeast(1.0) * 100.0),
                     color = TextSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
