@@ -7,6 +7,11 @@ disagree about what shipped.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the app's
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
+
+## [1.1.1] — 2026-12-16
+
+Patch release: updated Python backends (river, hmmlearn, torch smoke tests), BDD scenarios, and integrity checks. All changes from the v1.1.0 audit are finalized and merged.
+
 ## [1.1.0] — 2026-12-15
 
 v1.1.0 is the adaptive intelligence release: the five ensemble engines and three
