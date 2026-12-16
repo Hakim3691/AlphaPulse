@@ -87,7 +87,9 @@ data class DecisionReport(
     /** Market Regime Engine classification for the evaluation bar (v1.1.0). */
     val regimeState: String = "",
     /** Liquidity Execution Engine recommendation for the evaluation bar (v1.1.0). */
-    val executionMode: String = ""
+    val executionMode: String = "",
+    /** True only when the Market Regime Engine has completed a valid fit. */
+    val regimeFitted: Boolean = false
 ) {
     /** True when [confidence] is a calibrated probability rather than an absence of one. */
     val isCalibrated: Boolean get() = confidence > 0.0

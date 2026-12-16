@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.daemonlogic.alphapulse.data.model.ExecutionMode
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
+import dev.daemonlogic.alphapulse.domain.adaptive.ModelHealthTelemetry
+import dev.daemonlogic.alphapulse.domain.adaptive.SourceType
 import dev.daemonlogic.alphapulse.engine.HardwareDiagnosticsProvider
 import dev.daemonlogic.alphapulse.ui.theme.AmberWarning
 import dev.daemonlogic.alphapulse.ui.theme.CardBackground
@@ -135,6 +139,28 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                     if (health.isLowPowerMode || health.isThermallyThrottled) "THROTTLED" else "NOMINAL",
                     !health.isLowPowerMode && !health.isThermallyThrottled
                 )
+            }
+        }
+
+        item {
+            val modelHealth by ModelHealthTelemetry.entries.collectAsState()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(CardBackground, RoundedCornerShape(10.dp))
+                    .border(1.dp, CardBorder, RoundedCornerShape(10.dp))
+                    .padding(12.dp)
+                    .testTag("telemetry_model_health")
+            ) {
+                SectionTitle("MODEL HEALTH · ${ModelHealthTelemetry.ABI}")
+                ModelHealthTelemetry.snapshot().forEach { base ->
+                    val row = modelHealth[base.id] ?: base
+                    HealthRow(
+                        label = "${row.label} · ${row.engine}",
+                        value = "${row.sourceType.label.uppercase(Locale.US)} · ${row.status}",
+                        isPass = row.sourceType == SourceType.MODEL
+                    )
+                }
             }
         }
 

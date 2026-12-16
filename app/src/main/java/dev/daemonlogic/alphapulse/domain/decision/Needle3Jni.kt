@@ -14,7 +14,11 @@ package dev.daemonlogic.alphapulse.domain.decision
  * caller is told the engine's own words.
  *
  * The functions are declared but never implemented in Kotlin: the native library
- * `libalphapulse_needle.so` provides them. They live behind
+ * `libalphapulse_needle.so` provides them. JNI resolves each one by the exact
+ * `Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_<method>` symbol in
+ * `app/src/main/cpp/needle_jni.cpp`; the package rename from the retired
+ * `com.aistudio.alphapulse` namespace must keep both sides in lockstep.
+ * They live behind
  * [Needle3NativeBridge] so the pure-Kotlin run path can be unit tested with a
  * fake, because a JVM test cannot load an Android `.so`.
  *

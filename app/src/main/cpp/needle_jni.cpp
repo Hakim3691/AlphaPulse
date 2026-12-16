@@ -120,7 +120,7 @@ extern "C" {
  * published engine instead of just saying "unavailable".
  */
 JNIEXPORT jstring JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_abi(JNIEnv* env, jobject /* this */) {
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_abi(JNIEnv* env, jobject /* this */) {
 #if defined(__aarch64__)
     return to_jstring(env, "arm64-v8a");
 #elif defined(__arm__)
@@ -134,7 +134,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_abi(JNIEnv* env, jobject
 
 /** True when this build linked the Cactus static engine. */
 JNIEXPORT jboolean JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_engineLinked(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_engineLinked(
     JNIEnv* /* env */, jobject /* this */) {
 #if ALPHAPULSE_NEEDLE_ENGINE_BUNDLED
     return JNI_TRUE;
@@ -150,7 +150,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_engineLinked(
  *         failure; the reason is then available from [lastError].
  */
 JNIEXPORT jint JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_loadWeights(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_loadWeights(
     JNIEnv* env, jobject /* this */, jstring path) {
 #if !ALPHAPULSE_NEEDLE_ENGINE_BUNDLED
     remember_error(
@@ -221,7 +221,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_loadWeights(
  * @return the prefix length in tokens on success, negative on failure.
  */
 JNIEXPORT jint JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_begin(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_begin(
     JNIEnv* env, jobject /* this */, jstring system_prompt, jstring tools_json) {
 #if !ALPHAPULSE_NEEDLE_ENGINE_BUNDLED
     remember_error("This build has no Cactus engine for the device ABI.");
@@ -262,7 +262,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_begin(
  *         reason is then available from [lastError].
  */
 JNIEXPORT jbyteArray JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_complete(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_complete(
     JNIEnv* env, jobject /* this */, jstring input, jint max_new_tokens) {
 #if !ALPHAPULSE_NEEDLE_ENGINE_BUNDLED
     remember_error("This build has no Cactus engine for the device ABI.");
@@ -320,7 +320,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_complete(
 
 /** The reason for the most recent failure, in plain words. */
 JNIEXPORT jstring JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_lastError(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_lastError(
     JNIEnv* env, jobject /* this */) {
     std::lock_guard<std::mutex> guard(g_engine_mutex);
     return to_jstring(env, g_last_error.c_str());
@@ -328,7 +328,7 @@ Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_lastError(
 
 /** Clears the engine's conversation state, keeping the loaded checkpoint. */
 JNIEXPORT void JNICALL
-Java_com_aistudio_alphapulse_domain_decision_Needle3Jni_reset(
+Java_dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_reset(
     JNIEnv* /* env */, jobject /* this */) {
 #if ALPHAPULSE_NEEDLE_ENGINE_BUNDLED
     std::lock_guard<std::mutex> guard(g_engine_mutex);

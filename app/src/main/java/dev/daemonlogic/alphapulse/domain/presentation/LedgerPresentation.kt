@@ -170,7 +170,7 @@ object NeutralAttribution {
             headline = "NO DIRECTION \u2014 NO MODEL ROUTE",
             why = reason.replaceFirstChar { it.uppercase(Locale.US) } +
                 ". The deterministic rules ran instead of guessing a direction.",
-            nextStep = "The next evaluation re-runs Needle 3; a route that clears the " +
+            nextStep = "The next evaluation re-runs AI Decision Engine; a route that clears the " +
                 String.format(Locale.US, "%.2f", TokenizedReason.GATE_THRESHOLD) +
                 " gate prints a directional call."
         )

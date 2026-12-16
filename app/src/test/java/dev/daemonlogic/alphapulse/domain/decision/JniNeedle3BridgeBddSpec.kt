@@ -74,4 +74,41 @@ class JniNeedle3BridgeBddSpec {
             java.lang.reflect.Modifier.isPublic(Needle3Jni::class.java.modifiers)
         )
     }
+
+    @Test
+    fun `given the renamed package when the c bridge is read then every exported symbol targets dev daemonlogic alphapulse`() {
+        // Root cause of the arm64-v8a "no Cactus engine" failure: the C exports
+        // still carried the retired com_aistudio_alphapulse package, so JNI could
+        // not resolve any method and the bridge reported engineLinked = false on
+        // a OnePlus 10 Pro that is arm64-v8a.
+        val source = listOf(
+            java.io.File("src/main/cpp/needle_jni.cpp"),
+            java.io.File("app/src/main/cpp/needle_jni.cpp")
+        ).firstOrNull { it.isFile }?.readText()
+            ?: throw AssertionError("needle_jni.cpp is missing")
+
+        val exported = Regex("""Java_([A-Za-z0-9_]+)\(""")
+            .findAll(source)
+            .map { it.groupValues[1] }
+            .toSet()
+        val expected = setOf(
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_abi",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_engineLinked",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_loadWeights",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_begin",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_complete",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_lastError",
+            "dev_daemonlogic_alphapulse_domain_decision_Needle3Jni_reset"
+        )
+
+        assertEquals(
+            "Every JNI export must match the dev.daemonlogic.alphapulse package",
+            expected,
+            exported
+        )
+        assertFalse(
+            "The retired com.aistudio package must not survive in a JNI symbol",
+            source.contains("Java_com_aistudio_alphapulse")
+        )
+    }
 }

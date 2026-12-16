@@ -61,6 +61,14 @@ class NeutralExplanationBddSpec {
             "The next step must name the gate it has to clear: ${explanation.nextStep}",
             explanation.nextStep.contains("0.70")
         )
+        assertTrue(
+            "The next step must name the AI Decision Engine: ${explanation.nextStep}",
+            explanation.nextStep.contains("AI Decision Engine")
+        )
+        assertFalse(
+            "The stale model name must not return: ${explanation.nextStep}",
+            explanation.nextStep.contains("Needle 3")
+        )
     }
 
     @Test

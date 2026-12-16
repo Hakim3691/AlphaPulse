@@ -11,8 +11,10 @@
 #
 # Why the ABI mapping is explicit
 # -------------------------------
-# Cactus builds for arm64, armv7 and riscv64, but not x86_64. The app ships an
-# x86_64 APK for emulators, so that ABI compiles the bridge with
+# C-03: only arm64-v8a is built and shipped. The arm64-v8a target links the
+# vendored android-arm64 engine into libalphapulse_needle.so, so the APK ships
+# the Cactus binary inside lib/arm64-v8a/ with no separate download. Any other
+# ABI that is ever configured compiles the bridge with
 # ALPHAPULSE_NEEDLE_ENGINE_BUNDLED=0: the bridge still loads, still answers, and
 # reports "no engine for this ABI" instead of crashing in UnsatisfiedLinkError.
 # The refusal is a real code path, not a stub - see Needle3EngineStatus.
@@ -39,6 +41,10 @@ target_include_directories(alphapulse_needle PRIVATE "${CMAKE_CURRENT_SOURCE_DIR
 
 if(NOT NEEDLE_ENGINE_DIR STREQUAL "")
     message(STATUS "Needle 3 engine: linking ${NEEDLE_ENGINE_DIR} for ${ANDROID_ABI}")
+
+    if(NOT EXISTS "${NEEDLE_ENGINE_DIR}/libneedle.a")
+        message(FATAL_ERROR "Missing vendored Cactus engine: ${NEEDLE_ENGINE_DIR}/libneedle.a")
+    endif()
 
     add_library(needle3_engine STATIC IMPORTED)
     set_target_properties(needle3_engine PROPERTIES

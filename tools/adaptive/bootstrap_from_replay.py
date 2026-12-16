@@ -30,6 +30,7 @@ try:
         DynamicEnsembleWeighter,
         MarketRegimeEngine,
         MetaLabeler,
+        learn_on_close,
         log_returns,
     )
 except ImportError:  # pragma: no cover - package import
@@ -39,6 +40,7 @@ except ImportError:  # pragma: no cover - package import
         DynamicEnsembleWeighter,
         MarketRegimeEngine,
         MetaLabeler,
+        learn_on_close,
         log_returns,
     )
 
@@ -59,6 +61,7 @@ class ReplaySummary:
     regime_final: str = "trending"
     meta_samples: int = 0
     drift_events: int = 0
+    meta_backend: str = "online_logistic_fallback"
 
 
 def _parse_float(raw: str | None, default: float = 0.0) -> float:
@@ -130,11 +133,10 @@ def bootstrap(
         summary.rows_settled += 1
         features = _features_from_row(row)
 
-        # Prequential step: predict first, score, then learn.
+        # Prequential step: predict first, score, then learn on close.
         probability = meta.probability(features)
         success = _success_of(row)
         squared_brier += (probability - (1.0 if success else 0.0)) ** 2
-        meta.learn(features, success)
 
         # Optional per-member drift columns feed the MWU warm start.
         member_columns = {
@@ -148,7 +150,17 @@ def bootstrap(
             error = abs(_parse_float(row.get("Error %"), 0.0))
             active = [m for m in ("momentum", "transformer", "alpha-residual") if current_weights.get(m, 0.0) > 0.0]
             member_errors = {m: (error * (1.0 + 0.1 * index)) ** 2 for index, m in enumerate(active)}
-            current_weights = weighter.update(current_weights, member_errors, active)
+            current_weights = learn_on_close(
+                meta=meta,
+                weighter=weighter,
+                weights=current_weights,
+                features=features,
+                success=success,
+                squared_errors=member_errors,
+                active=active,
+            )
+        else:
+            meta.learn(features, success)
         _ = member_columns
 
         realized = _parse_float(row.get("Realized Price"), 0.0)
@@ -165,6 +177,7 @@ def bootstrap(
     summary.regime_final = regime.current
     summary.meta_samples = meta.state.sample_count
     summary.drift_events = meta.state.drift_events
+    summary.meta_backend = meta.backend
 
     AdaptiveStateStore(out_path).save(current_weights, regime, meta)
     sidecar = {
@@ -188,7 +201,8 @@ def main(argv: Iterable[str] | None = None) -> int:
     print(
         f"replay rows={summary.rows_read} settled={summary.rows_settled} "
         f"brier={summary.brier_score:.4f} meta_samples={summary.meta_samples} "
-        f"drift={summary.drift_events} regime={summary.regime_final}"
+        f"backend={summary.meta_backend} drift={summary.drift_events} "
+        f"regime={summary.regime_final}"
     )
     return 0
 

@@ -35,6 +35,14 @@ class MarketRegimeEngine(
     var refits: Int = 0
         private set
 
+    /** True only after the engine has fitted real log-return data at least once. */
+    val isReady: Boolean
+        get() = refits > 0 && variances.all { it.isFinite() && it > 0.0 }
+
+    /** User-facing state: `Ready` only after a valid fit, otherwise `Not Fitted`. */
+    val statusLabel: String
+        get() = if (isReady) "Ready" else "Not Fitted"
+
     /** The regime read for the latest fitted bar. */
     var current: MarketRegimeState = MarketRegimeState.TRENDING
         private set
@@ -75,7 +83,7 @@ class MarketRegimeEngine(
         }
 
         // Refine the zero-mean Gaussian emission variances on squared returns.
-        repeat(REFINEMENT_PASSES) {
+        repeat(AdaptiveConfig.REGIME_REFINEMENT_PASSES) {
             val sumSquares = DoubleArray(stateCount)
             val nextCounts = IntArray(stateCount)
             for (value in values) {
@@ -172,8 +180,5 @@ class MarketRegimeEngine(
         }
     }
 
-    private companion object {
-        const val REFINEMENT_PASSES = 5
-    }
 }
 

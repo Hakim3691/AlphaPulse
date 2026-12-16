@@ -58,6 +58,9 @@ class AdaptiveEngineBddSpec {
             regime.labelByRank
         )
         assertEquals(1, regime.refits)
+        assertTrue("Regime reports Ready only after a valid fit", regime.isReady)
+        assertEquals("Ready", regime.statusLabel)
+        assertEquals("Not Fitted", MarketRegimeEngine().statusLabel)
     }
 
     @Test
@@ -307,6 +310,24 @@ class AdaptiveEngineBddSpec {
         assertEquals(40L, labeler.sampleCount)
         val probability = labeler.probability(bullishFeatures(rawConfidence = 0.80))
         assertTrue("Winning context must calibrate high: $probability", probability > 0.80)
+    }
+
+    @Test
+    fun `given the runtime health registry when populated then every audited model reports its source type`() {
+        ModelHealthTelemetry.reset()
+        ModelHealthTelemetry.report(
+            ModelHealthTelemetry.W4_ID,
+            SourceType.MODEL,
+            "ONNX Chronos-3 Mini inference",
+            "None"
+        )
+
+        val rows = ModelHealthTelemetry.snapshot().associateBy { it.id }
+        assertEquals(10, rows.size)
+        assertEquals(SourceType.HEURISTIC, rows.getValue(ModelHealthTelemetry.W1_ID).sourceType)
+        assertEquals(SourceType.MODEL, rows.getValue(ModelHealthTelemetry.W4_ID).sourceType)
+        assertEquals("arm64-v8a", rows.getValue(ModelHealthTelemetry.NEEDLE3_ID).abi)
+        ModelHealthTelemetry.reset()
     }
 
     @Test

@@ -128,9 +128,15 @@ class DecisionMetaLabeler(
         for (index in 0 until minOf(featureCount, vector.size)) {
             val scaled = standardize(index, vector[index])
             val updated = weights[index] * (1.0 - weightDecay) + learningRate * error * scaled
-            weights[index] = updated.coerceIn(-WEIGHT_CLAMP, WEIGHT_CLAMP)
+            weights[index] = updated.coerceIn(
+                -AdaptiveConfig.META_WEIGHT_CLAMP,
+                AdaptiveConfig.META_WEIGHT_CLAMP
+            )
         }
-        bias = (bias + learningRate * error).coerceIn(-WEIGHT_CLAMP, WEIGHT_CLAMP)
+        bias = (bias + learningRate * error).coerceIn(
+            -AdaptiveConfig.META_WEIGHT_CLAMP,
+            AdaptiveConfig.META_WEIGHT_CLAMP
+        )
 
         updateStats(vector)
         recordOutcome(if (success) 1 else 0)
@@ -169,8 +175,11 @@ class DecisionMetaLabeler(
         if (!value.isFinite()) return 0.0
         if (featureCounts[index] < 2) return value
         val variance = m2[index] / max(1L, featureCounts[index] - 1)
-        val deviation = sqrt(max(variance, MIN_VARIANCE))
-        return ((value - means[index]) / deviation).coerceIn(-STANDARDIZED_CLAMP, STANDARDIZED_CLAMP)
+        val deviation = sqrt(max(variance, AdaptiveConfig.META_MIN_VARIANCE))
+        return ((value - means[index]) / deviation).coerceIn(
+            -AdaptiveConfig.META_STANDARDIZED_CLAMP,
+            AdaptiveConfig.META_STANDARDIZED_CLAMP
+        )
     }
 
     private fun updateStats(vector: DoubleArray) {
@@ -206,8 +215,8 @@ class DecisionMetaLabeler(
         val newerRate = newer.toDouble() / half
         if (abs(olderRate - newerRate) > driftTolerance) {
             driftEvents += 1
-            for (index in 0 until featureCount) weights[index] *= DRIFT_DECAY
-            bias *= DRIFT_DECAY
+            for (index in 0 until featureCount) weights[index] *= AdaptiveConfig.META_DRIFT_DECAY
+            bias *= AdaptiveConfig.META_DRIFT_DECAY
             outcomeCount = 0
             outcomeCursor = 0
         }
@@ -224,10 +233,4 @@ class DecisionMetaLabeler(
         }
     }
 
-    private companion object {
-        const val MIN_VARIANCE = 1e-6
-        const val WEIGHT_CLAMP = 4.0
-        const val STANDARDIZED_CLAMP = 6.0
-        const val DRIFT_DECAY = 0.5
-    }
 }

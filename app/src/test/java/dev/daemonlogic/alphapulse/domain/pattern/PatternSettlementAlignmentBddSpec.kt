@@ -106,6 +106,51 @@ class PatternSettlementAlignmentBddSpec {
     }
 
     @Test
+    fun `given a stale row with a fetched closed bar when settleOrExpire runs then it grades the pattern instead of expiring`() {
+        val horizon = PatternHorizon.M1
+        val entry = entryAt(targetTime = 360_000L, horizon = horizon)
+        val fallingHammer = listOf(
+            PatternCandle(0L, 106.0, 106.4, 105.2, 105.4, 10.0),
+            PatternCandle(60_000L, 105.4, 105.8, 104.4, 104.6, 10.0),
+            PatternCandle(120_000L, 104.6, 105.0, 103.6, 103.8, 10.0),
+            PatternCandle(180_000L, 103.8, 104.2, 102.8, 103.0, 10.0),
+            PatternCandle(240_000L, 103.0, 103.4, 102.0, 102.2, 10.0),
+            PatternCandle(300_000L, 102.2, 102.6, 99.8, 102.6, 10.0)
+        )
+        // now is many bars after the target: the old expiry branch ran first and
+        // overwrote every such row with `None`, which crushed the hit rate after a resume.
+        val settlement = PatternLedgerEngine.settleOrExpire(
+            entry = entry,
+            candles = fallingHammer,
+            horizon = horizon,
+            model = model(horizon),
+            nowMs = 1_000_000L
+        )
+
+        assertEquals(PatternLedgerEngine.STATUS_SETTLED, settlement.entry.status)
+        assertTrue("A stale row must still be graded when candles exist", settlement.entry.settled)
+        assertEquals("Hammer", settlement.entry.realizedPattern)
+    }
+
+    @Test
+    fun `given a stale row with no closed bar when settleOrExpire runs then it expires`() {
+        val horizon = PatternHorizon.M15
+        val entry = entryAt(targetTime = 1_200_000L, horizon = horizon)
+
+        val settlement = PatternLedgerEngine.settleOrExpire(
+            entry = entry,
+            candles = oneMinuteBars(count = 5),
+            horizon = horizon,
+            model = model(horizon),
+            nowMs = 4_000_000L
+        )
+
+        assertEquals(PatternLedgerEngine.STATUS_SETTLED, settlement.entry.status)
+        assertEquals(PatternLedgerEngine.NO_PATTERN, settlement.entry.realizedPattern)
+        assertEquals(PatternLedgerEngine.SGD_SKIPPED, settlement.entry.sgdAction)
+    }
+
+    @Test
     fun `given a 1m target when its aligned bar closes then settlement is unchanged`() {
         val horizon = PatternHorizon.M1
         val entry = entryAt(targetTime = 300_000L, horizon = horizon)

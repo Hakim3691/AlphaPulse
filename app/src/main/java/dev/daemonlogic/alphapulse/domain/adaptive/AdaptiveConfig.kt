@@ -41,6 +41,12 @@ object AdaptiveConfig {
     /** Feature width of the meta-labeler: sign, raw confidence and eight context terms. */
     const val META_LABELER_FEATURE_COUNT: Int = 10
 
+    /** Numerical guards for the online meta-labeler standardiser and weights. */
+    const val META_MIN_VARIANCE: Double = 1e-6
+    const val META_WEIGHT_CLAMP: Double = 4.0
+    const val META_STANDARDIZED_CLAMP: Double = 6.0
+    const val META_DRIFT_DECAY: Double = 0.5
+
     // ---- Dynamic ensemble weighter (Multiplicative Weights Update) ----------
     /** Floor every active ensemble member keeps after an MWU step. */
     const val ENSEMBLE_MIN_WEIGHT: Double = 0.05
@@ -52,6 +58,7 @@ object AdaptiveConfig {
     const val REGIME_LOOKBACK_BARS: Int = 60
     const val REGIME_STATES: Int = 3
     const val REGIME_REFIT_EVERY_BARS: Int = 15
+    const val REGIME_REFINEMENT_PASSES: Int = 5
 
     // ---- News Catalyst Engine (optional DeBERTa-v3-xsmall checkpoint) -------
     const val NEWS_CATALYST_MODEL_ID: String = "news_catalyst"
@@ -66,6 +73,8 @@ object AdaptiveConfig {
     const val L2_IMBALANCE_THRESHOLD: Double = 0.20
     const val L2_SWEEP_RISK_THRESHOLD: Double = 0.65
     const val L2_MIN_BOOK_LEVELS: Int = 10
+    const val L2_SWEEP_IMBALANCE_WEIGHT: Double = 0.70
+    const val L2_SWEEP_THINNESS_WEIGHT: Double = 0.30
 
     // ---- RAM ceilings (MiB) within the ~4 GB device budget ------------------
     const val REGIME_RAM_CAP_MB: Int = 2

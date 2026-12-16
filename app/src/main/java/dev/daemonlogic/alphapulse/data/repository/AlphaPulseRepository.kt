@@ -33,7 +33,10 @@ import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionEngine
 import dev.daemonlogic.alphapulse.domain.adaptive.MarketRegimeEngine
 import dev.daemonlogic.alphapulse.domain.adaptive.MarketRegimeState
 import dev.daemonlogic.alphapulse.domain.adaptive.MetaFeatures
+import dev.daemonlogic.alphapulse.domain.adaptive.ModelHealth
+import dev.daemonlogic.alphapulse.domain.adaptive.ModelHealthTelemetry
 import dev.daemonlogic.alphapulse.domain.adaptive.NewsCatalystEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.SourceType
 import dev.daemonlogic.alphapulse.domain.decision.CoinCalibrationOrchestrator
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
 import dev.daemonlogic.alphapulse.domain.decision.DecisionRouter
@@ -1459,7 +1462,9 @@ class AlphaPulseRepository(
             asks = depthSnapshot?.asks ?: emptyList()
         )
         val newsModelReady = runCatching {
-            ModelDownloadStore.isReady(NewsCatalystEngine.MODEL_ID)
+            ModelDownloadStore.isReady(NewsCatalystEngine.MODEL_ID) &&
+                ModelDownloadStore.installedFile(NewsCatalystEngine.MODEL_ID)
+                    ?.let { it.isFile && it.length() > 0 } == true
         }.getOrDefault(false)
         val news = NewsCatalystEngine.evaluate(newsHeadlines, modelReady = newsModelReady)
 
@@ -1504,6 +1509,14 @@ class AlphaPulseRepository(
             source = adaptive.source,
             newsVeto = adaptive.newsVeto,
             regimeState = adaptive.regimeState,
+            executionMode = adaptive.executionMode,
+            regimeFitted = regimeEngine.isReady
+        )
+        reportModelHealth(
+            adaptiveSource = adaptive.source,
+            tsfmForecasts = tsfmForecasts,
+            regimeState = regimeEngine,
+            newsModelReady = newsModelReady,
             executionMode = adaptive.executionMode
         )
         // Remember the features of a directional call so the meta-labeler can
@@ -1781,6 +1794,77 @@ class AlphaPulseRepository(
         persistAdaptiveState(modelState)
     }
 
+    /** Refresh the per-model runtime health rows after one evaluation cycle. */
+    private fun reportModelHealth(
+        adaptiveSource: DecisionSource,
+        tsfmForecasts: Map<String, TsfmForecast>,
+        regimeState: MarketRegimeEngine,
+        newsModelReady: Boolean,
+        executionMode: String
+    ) {
+        fun report(id: String, sourceType: SourceType, status: String, fallback: String) =
+            ModelHealthTelemetry.report(id, sourceType, status, fallback)
+
+        report(
+            ModelHealthTelemetry.W1_ID, SourceType.HEURISTIC,
+            "Heuristic directional score", "Deterministic QuantMath kinematic drift"
+        )
+        report(
+            ModelHealthTelemetry.W2_ID, SourceType.HEURISTIC,
+            "Heuristic directional score", "Deterministic QuantMath liquidity pain path"
+        )
+        report(
+            ModelHealthTelemetry.W3_ID, SourceType.HEURISTIC,
+            "Heuristic directional score", "Deterministic QuantMath alpha residual"
+        )
+        val chronos = tsfmForecasts.containsKey(EnsembleWeighting.CHRONOS_ID)
+        val timesfm = tsfmForecasts.containsKey(EnsembleWeighting.TIMESFM_ID)
+        report(
+            ModelHealthTelemetry.W4_ID,
+            if (chronos) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (chronos) "ONNX Chronos-3 Mini inference" else "No forecast (W4 = 0)",
+            if (chronos) "None" else "Excluded from ensemble"
+        )
+        report(
+            ModelHealthTelemetry.W5_ID,
+            if (timesfm) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (timesfm) "ONNX TimesFM-3.0 inference" else "No forecast (W5 = 0)",
+            if (timesfm) "None" else "Excluded from ensemble"
+        )
+        val needle3Won = adaptiveSource == DecisionSource.NEEDLE3
+        report(
+            ModelHealthTelemetry.NEEDLE3_ID,
+            if (needle3Won) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (needle3Won) "Cactus arm64-v8a inference" else "Refused or below gate",
+            if (needle3Won) "None" else "Deterministic Fallback"
+        )
+        val metaWarm = !metaLabeler.isColdStart
+        report(
+            ModelHealthTelemetry.RIVER_ID,
+            if (metaWarm) SourceType.MODEL else SourceType.HEURISTIC,
+            if (metaWarm) "Calibrated (${metaLabeler.sampleCount} outcomes)"
+            else "Cold start passthrough (${metaLabeler.sampleCount} outcomes)",
+            if (metaWarm) "None" else "Needle 3 raw confidence"
+        )
+        report(
+            ModelHealthTelemetry.REGIME_ID,
+            if (regimeState.isReady) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (regimeState.isReady) "${regimeState.statusLabel} (${regimeState.current.label})"
+            else regimeState.statusLabel,
+            if (regimeState.isReady) "None" else "Default trending"
+        )
+        report(
+            ModelHealthTelemetry.LIQUIDITY_ID, SourceType.HEURISTIC,
+            "Ready ($executionMode)", "Deterministic L2 imbalance reader"
+        )
+        report(
+            ModelHealthTelemetry.NEWS_ID,
+            if (newsModelReady) SourceType.HEURISTIC else SourceType.UNAVAILABLE,
+            if (newsModelReady) "Ready (keyword scorer; weights on disk)" else "Not Downloaded",
+            if (newsModelReady) "Keyword fallback active" else "Neutral 0.0 sentiment, no veto"
+        )
+    }
+
     private fun squared(value: Double): Double = if (value.isFinite()) value * value else 0.0
 
     /** Restore the adaptive engines' compact state file once per repository. */
@@ -1868,22 +1952,16 @@ class AlphaPulseRepository(
 
             var learned = false
             for (row in dao.openFor(asset, horizon.id).filter { it.targetTime <= now }) {
-                // A boundary whose bar never arrives must not block this horizon's clock
-                // forever; two full bars of silence is an expired observation.
-                if (now - row.targetTime > horizon.durationMs * 2) {
-                    dao.update(
-                        row.copy(
-                            status = PatternLedgerEngine.STATUS_SETTLED,
-                            realizedPattern = PatternLedgerEngine.NO_PATTERN,
-                            sgdAction = PatternLedgerEngine.SGD_SKIPPED,
-                            settled = true
-                        )
-                    )
-                    continue
-                }
-
                 // C-75: pass the clock so a bar that has not closed cannot grade the row.
-                val settlement = PatternLedgerEngine.settle(row.toEntry(), series, horizon, model, nowMs = now)
+                // Settlement runs before expiry so a resumed device grades stale rows with
+                // the fetched candles instead of discarding them as `None`.
+                val settlement = PatternLedgerEngine.settleOrExpire(
+                    entry = row.toEntry(),
+                    candles = series,
+                    horizon = horizon,
+                    model = model,
+                    nowMs = now
+                )
                 dao.update(PatternLedgerEntity.from(settlement.entry))
                 if (settlement.step != null) learned = true
             }

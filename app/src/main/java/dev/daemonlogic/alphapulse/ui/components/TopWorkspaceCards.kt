@@ -110,7 +110,8 @@ fun TopWorkspaceCards(
             coneHitRate = coneHitRate,
             mountedModelIds = mountedModelIds,
             modelStates = modelStates,
-            onDownloadModel = onDownloadModel
+            onDownloadModel = onDownloadModel,
+            regimeStatus = if (decision?.regimeFitted == true) "Ready" else "Not Fitted"
         )
 
         // Row 3: the verdict those weights actually produced, with its reason.
@@ -409,7 +410,8 @@ fun MlEnsembleWeightsCard(
     coneHitRate: Double?,
     mountedModelIds: List<String> = emptyList(),
     modelStates: Map<String, ModelDownloadState> = emptyMap(),
-    onDownloadModel: (String) -> Unit = {}
+    onDownloadModel: (String) -> Unit = {},
+    regimeStatus: String = "Not Fitted"
 ) {
     val weightedMembers = EnsembleWeighting.weightVector(modelState, mountedModelIds)
     val totalWeight = weightedMembers.sumOf { it.weight }
@@ -497,8 +499,8 @@ fun MlEnsembleWeightsCard(
                 AdaptiveEnginePill(
                     modifier = Modifier.weight(1f),
                     label = EnsembleWeighting.MARKET_REGIME_ENGINE,
-                    status = "Ready",
-                    accent = BrandNeural,
+                    status = regimeStatus,
+                    accent = if (regimeStatus == "Ready") BrandNeural else BrandAmber,
                     tag = "engine_pill_regime"
                 )
                 AdaptiveEnginePill(

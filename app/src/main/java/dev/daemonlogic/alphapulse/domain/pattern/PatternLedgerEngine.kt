@@ -423,6 +423,42 @@ object PatternLedgerEngine {
         )
     }
 
+    /**
+     * Settle a row against the fetched candles, or expire it only when no closed bar exists.
+     *
+     * The expiry check used to run before settlement, so a phone that resumed after the
+     * target had passed discarded the already-fetched candles and marked the row `None`.
+     * Settlement now always runs first; a boundary whose bar never arrived is still expired
+     * after [EXPIRY_BARS] full bars of silence so it cannot block the horizon clock forever.
+     */
+    fun settleOrExpire(
+        entry: PatternLedgerEntry,
+        candles: List<PatternCandle>,
+        horizon: PatternHorizon,
+        model: PatternSgdModel,
+        nowMs: Long = Long.MAX_VALUE
+    ): PatternSettlement {
+        val settlement = settle(entry, candles, horizon, model, nowMs)
+        if (settlement.entry.status == STATUS_SETTLED) return settlement
+        if (nowMs - entry.targetTime > horizon.durationMs * EXPIRY_BARS) {
+            return PatternSettlement(
+                entry = entry.copy(
+                    status = STATUS_SETTLED,
+                    realizedPattern = NO_PATTERN,
+                    sgdAction = SGD_SKIPPED,
+                    settled = true
+                ),
+                realized = null,
+                fitLoss = null,
+                step = null
+            )
+        }
+        return settlement
+    }
+
+    /** Full bars of silence after the target before an unsettled row expires. */
+    const val EXPIRY_BARS: Int = 2
+
     /** `In mm:ss` before the boundary, `Evaluating` at it, `Settled` after a grading. */
     fun statusLabel(entry: PatternLedgerEntry, nowMs: Long): String = when {
         entry.status == STATUS_SETTLED -> STATUS_SETTLED

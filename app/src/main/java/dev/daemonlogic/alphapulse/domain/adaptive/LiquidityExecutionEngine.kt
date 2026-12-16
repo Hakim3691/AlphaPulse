@@ -72,7 +72,8 @@ object LiquidityExecutionEngine {
 
         val depthScore = min(1.0, (bids.size + asks.size) / (2.0 * AdaptiveConfig.L2_MIN_BOOK_LEVELS))
         val thinness = (1.0 - depthScore).coerceIn(0.0, 1.0)
-        val sweepRisk = (abs(imbalance) * 0.70 + thinness * 0.30).coerceIn(0.0, 1.0)
+        val sweepRisk = (abs(imbalance) * AdaptiveConfig.L2_SWEEP_IMBALANCE_WEIGHT +
+            thinness * AdaptiveConfig.L2_SWEEP_THINNESS_WEIGHT).coerceIn(0.0, 1.0)
 
         val mode = when {
             sweepRisk >= AdaptiveConfig.L2_SWEEP_RISK_THRESHOLD -> ExecutionMode.DELAY_ENTRY

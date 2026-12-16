@@ -9,8 +9,10 @@ environment. The mobile runtime implements the same behaviour in Kotlin.
 
 from __future__ import annotations
 
+import base64
 import json
 import math
+import pickle
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Iterable, Sequence
@@ -24,9 +26,11 @@ except Exception:  # pragma: no cover - optional dependency
 
 try:  # optional
     from river import drift as river_drift  # type: ignore
+    from river import preprocessing as river_preprocessing  # type: ignore
     from river import tree as river_tree  # type: ignore
 except Exception:  # pragma: no cover - optional dependency
     river_drift = None  # type: ignore
+    river_preprocessing = None  # type: ignore
     river_tree = None  # type: ignore
 
 try:
@@ -215,14 +219,19 @@ class MetaLabelerState:
     sample_count: int = 0
     drift_events: int = 0
     outcomes: list[int] = field(default_factory=list)
+    river_model: str = ""
 
 
 class MetaLabeler:
-    """Stage 2 online calibrator with a bounded memory and drift reset.
+    """Stage 2 online calibrator: River StandardScaler + HoeffdingAdaptiveTreeClassifier.
 
-    Uses River's HoeffdingAdaptiveTreeClassifier + ADWIN when available, and a
-    bounded online logistic head otherwise. Either way, fewer than
-    `meta_cold_start_samples` outcomes means passthrough (`is_cold_start`).
+    When `river` is installed (`pip install river`) this is the real online
+    prequential pipeline: one StandardScaler feeding a
+    HoeffdingAdaptiveTreeClassifier, with ADWIN on the loss stream. Without
+    river, a bounded online logistic head with the same public interface keeps
+    scripts runnable. Either way, fewer than `meta_cold_start_samples` outcomes
+    means passthrough (`is_cold_start`). The river model is pickled into the
+    saved state so a warm start survives a restart.
     """
 
     def __init__(self, config: AdaptiveConfig = DEFAULT_CONFIG) -> None:
@@ -231,15 +240,21 @@ class MetaLabeler:
         self._model = None
         self._scaler = None
         self._drift_detector = None
-        if river_tree is not None and river_drift is not None:  # pragma: no cover - optional
+        if river_tree is not None and river_preprocessing is not None:  # pragma: no cover - optional
             try:
-                from river import preprocessing as river_pre
-
                 self._model = river_tree.HoeffdingAdaptiveTreeClassifier(seed=42)
-                self._scaler = river_pre.StandardScaler()
-                self._drift_detector = river_drift.ADWIN()
+                self._scaler = river_preprocessing.StandardScaler()
+                self._drift_detector = (
+                    river_drift.ADWIN() if river_drift is not None else None
+                )
             except Exception:
                 self._model = None
+                self._scaler = None
+
+    @property
+    def backend(self) -> str:
+        """Which backend is actually executing: `river` or the bounded fallback."""
+        return "river" if self._model is not None and self._scaler is not None else "online_logistic_fallback"
 
     @property
     def is_cold_start(self) -> bool:
@@ -261,7 +276,10 @@ class MetaLabeler:
         if self._model is not None and self._scaler is not None:  # pragma: no cover - optional
             try:
                 x = dict(zip(FEATURE_NAMES, vector))
-                return float(self._model.predict_proba_one(self._scaler.learn_one(x).transform_one(x)).get(True, 0.5))
+                scaled = self._scaler.transform_one(x) or x
+                probability = self._model.predict_proba_one(scaled).get(True)
+                if probability is not None and math.isfinite(float(probability)):
+                    return max(0.0, min(1.0, float(probability)))
             except Exception:
                 pass
         z = self.state.bias
@@ -274,28 +292,31 @@ class MetaLabeler:
         prediction = self.probability(features)
         target = 1.0 if success else 0.0
         error = target - prediction
+        river_learned = False
 
         if self._model is not None and self._scaler is not None:  # pragma: no cover - optional
             try:
                 x = dict(zip(FEATURE_NAMES, vector))
-                scaled = self._scaler.learn_one(x).transform_one(x)
+                self._scaler.learn_one(x)
+                scaled = self._scaler.transform_one(x) or x
                 self._model.learn_one(scaled, success)
                 self._verify_drift(success)
+                river_learned = True
             except Exception:
-                pass
-        else:
+                river_learned = False
+        if not river_learned:
             for index, value in enumerate(vector[: len(self.state.weights)]):
                 self.state.weights[index] = (
                     self.state.weights[index] * (1.0 - self.config.meta_weight_decay)
                     + self.config.meta_learning_rate * error * value
                 )
             self.state.bias += self.config.meta_learning_rate * error
-            self._verify_drift(success)
 
         self.state.outcomes.append(1 if success else 0)
         if len(self.state.outcomes) > self.config.meta_memory_cap:
             self.state.outcomes = self.state.outcomes[-self.config.meta_memory_cap :]
-        self._detect_drift()
+        if not river_learned:
+            self._detect_drift()
         self.state.sample_count += 1
 
     def _verify_drift(self, success: bool) -> None:  # pragma: no cover - optional
@@ -322,7 +343,17 @@ class MetaLabeler:
             self.state.outcomes.clear()
 
     def snapshot(self) -> dict:
-        return asdict(self.state)
+        payload = asdict(self.state)
+        payload["backend"] = self.backend
+        if self._model is not None and self._scaler is not None:  # pragma: no cover - optional
+            try:
+                blob = pickle.dumps(
+                    {"model": self._model, "scaler": self._scaler, "drift": self._drift_detector}
+                )
+                payload["river_model"] = base64.b64encode(blob).decode("ascii")
+            except Exception:
+                payload["river_model"] = ""
+        return payload
 
     def restore(self, payload: dict) -> None:
         self.state = MetaLabelerState(
@@ -331,7 +362,22 @@ class MetaLabeler:
             sample_count=int(payload.get("sample_count", 0)),
             drift_events=int(payload.get("drift_events", 0)),
             outcomes=list(payload.get("outcomes", []))[-self.config.meta_memory_cap :],
+            river_model=str(payload.get("river_model", "")),
         )
+        encoded = self.state.river_model
+        if (
+            encoded
+            and river_tree is not None
+            and river_preprocessing is not None
+        ):  # pragma: no cover - optional
+            try:
+                restored = pickle.loads(base64.b64decode(encoded.encode("ascii")))
+                self._model = restored.get("model")
+                self._scaler = restored.get("scaler")
+                self._drift_detector = restored.get("drift")
+            except Exception:
+                self._model = None
+                self._scaler = None
 
 
 class AdaptiveStateStore:
@@ -373,6 +419,28 @@ class AdaptiveVerdict:
     execution_mode: str
     calibrated_probability: float
     threshold: float
+
+
+def learn_on_close(
+    *,
+    meta: MetaLabeler,
+    weighter: DynamicEnsembleWeighter,
+    weights: dict[str, float],
+    features: dict[str, float] | Sequence[float],
+    success: bool,
+    squared_errors: dict[str, float],
+    active: Iterable[str] = MEMBER_IDS[:3],
+) -> dict[str, float]:
+    """One online update after a closed trade: River meta-labeler + W1-W5 MWU.
+
+    Returns the updated weight dict; the passed dict is updated in place so the
+    caller can persist the same object with `AdaptiveStateStore.save`.
+    """
+    meta.learn(features, success)
+    updated = weighter.update(weights, squared_errors, active)
+    weights.clear()
+    weights.update(updated)
+    return weights
 
 
 def gate_decision(
