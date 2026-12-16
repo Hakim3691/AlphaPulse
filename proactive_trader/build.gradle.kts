@@ -22,12 +22,6 @@ android {
 
   defaultConfig {
     minSdk = 24
-    // The base APK is arm64-only, so the feature must resolve to the same ABI
-    // output. Without this, AGP 9's resource linker cannot find the feature's
-    // variant output when the base module uses ABI splits.
-    ndk {
-      abiFilters += listOf("arm64-v8a")
-    }
   }
 
   compileOptions {

@@ -70,7 +70,9 @@ class FeatureEngine(private val random: Random = Random.Default) {
             rejectionQuality = rejectionQuality,
             trapProbabilityPct = trapProb,
             liquidationContext = LiquidationContext.EMPTY,
-            recentImpulseQuality = impulseQuality
+            recentImpulseQuality = impulseQuality,
+            lobImbalancePct = asset.orderBookSpreadPct * 100.0,
+            rollingVolumeDeltaPct = asset.takerBuyRatio * 100.0
         )
     }
 

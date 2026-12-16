@@ -114,6 +114,7 @@ data class CryptoAsset(
     val priceChange24h: Double,
     val quoteVolume24h: Double,      // in USD ($50M to $750M mid-caps)
     val orderBookSpreadPct: Double,  // < 0.10%
+    val takerBuyRatio: Double = 0.0, // Taker buy ratio from 0 (selling) to 1 (buying)
     val fundingRatePct: Double,      // Periodic 8h funding
     val predictedFundingPct: Double,
     val openInterestUsd: Double,

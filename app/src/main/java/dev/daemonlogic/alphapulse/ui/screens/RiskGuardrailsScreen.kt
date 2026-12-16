@@ -445,7 +445,7 @@ fun RiskGuardrailsScreen(
                         // C-82: surface latency ≥4000 ms as a warning
                         if (latency >= 4000) "⚠ ${latency} ms (high)" else "${latency} ms"
                     },
-                    isPass = latency < 4000
+                    isPass = venueHealth.binancePingMs < 4000
                 )
                 // CoinGlass Derivatives API Latency
                 DiagnosticRow(
@@ -456,7 +456,7 @@ fun RiskGuardrailsScreen(
                         // C-82: surface latency ≥4000 ms as a warning
                         if (latency >= 4000) "⚠ ${latency} ms (high)" else "${latency} ms"
                     },
-                    isPass = latency < 4000
+                    isPass = venueHealth.coinglassPingMs < 4000
                 )
                 // Device Memory (RAM) Allocation
                 DiagnosticRow(

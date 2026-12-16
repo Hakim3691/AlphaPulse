@@ -397,7 +397,9 @@ class ReplayEngine(
             acceptanceQuality = impulse.coerceIn(0.0, 1.0),
             rejectionQuality = (1.0 - impulse).coerceIn(0.0, 1.0),
             trapProbabilityPct = ((1.0 - impulse) * 60.0).toInt().coerceIn(0, 100),
-            recentImpulseQuality = if (impulse > 0.6) "Strong" else "Weak"
+            recentImpulseQuality = if (impulse > 0.6) "Strong" else "Weak",
+            lobImbalancePct = spread * 100.0,
+            rollingVolumeDeltaPct = takerBuy * 100.0
         )
     }
 
