@@ -101,7 +101,7 @@ class EnsembleWeightingTest {
     }
 
     @Test
-    fun `W1–W5 weights normalize to sum 1.0 when engines mount`() {
+    fun `W1 to W5 weights normalize to sum 1 when engines mount`() {
         // W1 (Momentum), W2 (Context), W3 (Anomaly), W4 (Pattern), W5 (Trajectory)
         // Defaults: weightK=0.30, weightP=0.35, weightAlpha=0.35, weight4=0.0, weight5=0.0
         val state = ModelState()

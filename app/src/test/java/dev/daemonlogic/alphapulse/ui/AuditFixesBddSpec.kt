@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import dev.daemonlogic.alphapulse.data.model.BacktestMetrics
 import dev.daemonlogic.alphapulse.data.model.RiskEnvelope
