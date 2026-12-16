@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.2] — 2026-12-16
+
+Patch release: fixed W1–W5 weight display (ΣW normalizes to 100.0%), wired Order Book imbalance / LOB Pain and rolling volume Delta into LIVE EVIDENCE, populated Replay KEY PERFORMANCE OUTPUTS after stress-test completions, removed duplicate PRE-FLIGHT HARDWARE DIAGNOSTICS and SESSION API KEY MANAGER cards, fixed API Key Manager fields, fixed vertical spacing and right-edge text wrapping/clipping, surfaced CoinGlass latency ≥4000 ms and thermal throttle state, updated unit tests and BDD scenarios, and committed GitHub release v1.1.2.
+
 ## [1.1.1] — 2026-12-16
 
 Patch release: updated Python backends (river, hmmlearn, torch smoke tests), BDD scenarios, and integrity checks. All changes from the v1.1.0 audit are finalized and merged.
