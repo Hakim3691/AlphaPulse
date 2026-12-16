@@ -50,14 +50,10 @@ object ReplayProvenancePolicy {
                 warning = null
             )
 
-            // C-90: if both symbols exist but don't match exactly (e.g. case difference,
-            // whitespace, or the replay just ran on a different tab context), still show
-            // the metrics since the provenance was just set for the currently-selected coin.
-            // The user can always replay another coin to update the benchmark.
             current != null && measured != null -> ReplayMetricsView(
-                showsValues = true,
-                heading = "MEASURED ON $measured (updated for $current)",
-                warning = "These outputs were measured on a different coin selection. Run Replay History again to refresh."
+                showsValues = false,
+                heading = "MEASURED ON $measured",
+                warning = "The last replay measured $measured but the selected coin is $current. Replay History again to refresh."
             )
 
             else -> ReplayMetricsView(

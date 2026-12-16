@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollToNode
 import dev.daemonlogic.alphapulse.data.model.BacktestMetrics
@@ -149,7 +150,7 @@ class AuditFixesBddSpec {
         }
     }
 
-    @Test
+        @Test
     fun `given the guardrails screen with latency throttling when it renders then CoinGlass ≥4000 ms and thermal throttle are surfaced`() {
         val venueHealth = dev.daemonlogic.alphapulse.data.model.VenueHealth(
             isLowPowerMode = false,
@@ -165,9 +166,9 @@ class AuditFixesBddSpec {
                     isSessionActive = false,
                     executionMode = dev.daemonlogic.alphapulse.data.model.ExecutionMode.PAPER,
                     liveWalletUsd = null,
-                    onToggleKillSwitch = {},
+                    onToggleKillSwitch = { },
                     onStartSession = { _, _ -> },
-                    onTerminateSession = {},
+                    onTerminateSession = { },
                     onUpdatePaperWallet = { _, _, _, _ -> },
                     isDiagnosticsRunning = false,
                     hasLiveDiagnostics = true,
@@ -180,9 +181,9 @@ class AuditFixesBddSpec {
             .performScrollToNode(hasTestTag("guardrails_preflight_header"))
         compose.onAllNodesWithTag("guardrails_preflight_header").assertCountEquals(1)
         // Check for thermal throttle state
-        compose.onAllNodesWithTag("Thermal Throttle").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("Thermal Throttle").assertIsDisplayed()
         // Check for high latency warning
-        compose.onAllNodesWithTag("⚠ 5000 ms (high)").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("⚠ 5000 ms (high)").assertIsDisplayed()
     }
 
     @Test
