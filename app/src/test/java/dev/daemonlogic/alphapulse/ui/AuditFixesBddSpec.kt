@@ -179,13 +179,9 @@ class AuditFixesBddSpec {
             .performScrollToNode(hasTestTag("guardrails_preflight_header"))
         compose.onAllNodesWithTag("guardrails_preflight_header").assertCountEquals(1)
         // Check for thermal throttle state
-        compose.onNodeWithTag("guardrails_preflight_header")
-            .onAllNodesWithTag("Thermal Throttle")
-            .assertIsDisplayed()
+        compose.onAllNodesWithTag("Thermal Throttle").onFirst().assertIsDisplayed()
         // Check for high latency warning
-        compose.onNodeWithTag("risk_guardrails_screen")
-            .onAllNodesWithTag("⚠ 5000 ms (high)")
-            .assertIsDisplayed()
+        compose.onAllNodesWithTag("⚠ 5000 ms (high)").onFirst().assertIsDisplayed()
     }
 
     @Test

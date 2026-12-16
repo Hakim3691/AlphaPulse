@@ -126,4 +126,4 @@ class EnsembleWeightingTest {
         // W5 (Trajectory Engine) should have a non-zero weight after mounting
         assertTrue(vector.filter { it.member.weightSymbol == "W5" }.any { it.weight > 0.0 })
     }
-
+}
