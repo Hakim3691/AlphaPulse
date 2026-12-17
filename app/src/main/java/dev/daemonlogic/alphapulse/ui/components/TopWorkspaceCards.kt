@@ -506,7 +506,10 @@ fun SpotPriceCard(
                     color = TextPrimary,
                     fontSize = 17.sp,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Box(
                     modifier = Modifier
@@ -707,7 +710,7 @@ fun MlEnsembleWeightsCard(
             ) {
                 Text(
                     text = "MODELS $modelCount · \u03a3W " +
-                        String.format(Locale.US, "%.1f%%", totalWeight.coerceAtLeast(1.0) * 100.0),
+                        String.format(Locale.US, "%.1f%%", totalWeight * 100.0),
                     color = TextSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
@@ -761,12 +764,12 @@ private fun EnsembleWeightChip(
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = modelLabel,
-            color = TextTertiary,
-            fontSize = 8.sp,
-            lineHeight = 9.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+                                text = modelLabel,
+                    color = TextTertiary,
+                    fontSize = 8.sp,
+                    lineHeight = 9.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
         )
         Text(
             text = String.format(Locale.US, "%.3f", weight),

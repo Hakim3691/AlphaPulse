@@ -1181,7 +1181,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }.orEmpty()
                 val hadHistory = asset != null && candles.size >= MIN_SCENARIO_CANDLES
                 val coin = asset?.symbol ?: "no coin selected"
-                val metrics = if (hadHistory && asset != null) {
+                val replayResult = if (hadHistory && asset != null) {
                     val calibration = runCatching { universeScreener.loadCalibration(asset) }.getOrNull()
                     replayEngine.replay(
                         asset = asset,
@@ -1193,12 +1193,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         // over the same candles cannot report the same measurement.
                         seed = simulationHarness.seedFor(scenario.id),
                         envelopeUsd = CampaignBudget.envelopeFor(_uiState.value.riskEnvelope)
-                    ).metrics
+                    )
                 } else {
-                    // §37 honest degradation: no persisted history → no invented numbers.
-                    // The audit trail records exactly why the metrics stay neutral.
-                    BacktestMetrics()
+                    null
                 }
+                // §37 honest degradation: no persisted history → no invented numbers.
+                // The audit trail records exactly why the metrics stay neutral.
+                val metrics = replayResult?.metrics ?: BacktestMetrics()
                 val scenarioNotice = if (hadHistory) null else {
                     ReplayPresentation.notice(
                         symbol = asset?.symbol ?: scenario.id,
@@ -1208,8 +1209,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         symbolAdmitted = true
                     )
                 }
+                // v1.1.4: a completed stress-test replay feeds the same benchmark block as
+                // Replay History, so Replay ✓ and KEY PERFORMANCE OUTPUTS stay in sync.
                 _uiState.value = _uiState.value.copy(
                     backtestMetrics = metrics,
+                    lastReplay = replayResult,
+                    replayProvenance = if (replayResult != null && asset != null) {
+                        ReplayProvenance(
+                            symbol = asset.symbol,
+                            candleCount = candles.size,
+                            measuredAtMs = System.currentTimeMillis()
+                        )
+                    } else {
+                        null
+                    },
                     isReplayRunning = false,
                     replayNotice = scenarioNotice
                 )

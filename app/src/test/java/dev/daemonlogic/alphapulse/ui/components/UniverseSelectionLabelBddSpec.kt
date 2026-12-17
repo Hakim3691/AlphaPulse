@@ -85,6 +85,19 @@ class UniverseSelectionLabelBddSpec {
         assertTrue("BTC is above the cap so it is hidden", visible.none { it.symbol == "BTCUSDT" })
     }
 
+    @Test
+    fun `given SHOW ALL and the ten dollar cap are both on when rows are built then both filters compose`() {
+        val rows = listOf(
+            coin("BTCUSDT", price = 60000.0, calmar = 1.2, sharpe = 0.8),
+            coin("DUSTUSDT", price = 2.0, calmar = 0.0, sharpe = 0.0),
+            coin("WIDEUSDT", price = 42.0, calmar = 0.1, sharpe = 0.1)
+        )
+
+        val visible = UniverseSelectionLabel.visible(rows, "DUSTUSDT", under10Only = true, showAllActive = true)
+
+        assertEquals(listOf("DUSTUSDT"), visible.map { it.symbol })
+    }
+
     private fun coin(
         symbol: String,
         price: Double,

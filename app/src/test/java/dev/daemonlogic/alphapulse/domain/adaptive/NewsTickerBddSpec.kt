@@ -75,4 +75,43 @@ class NewsTickerBddSpec {
     fun `given no headlines and no whale prints when the ticker text is built then it is blank`() {
         assertEquals("", NewsTickerEngine.tickerText(emptyList(), emptyList()))
     }
+
+    @Test
+    fun `given a Binance Square payload when parsed then titles are tagged SQUARE and malformed input is silent`() {
+        val json = """{"items":[{"title":"Whale moves 50,000 BTC to exchange"},{"title":"Bitcoin ETF sees record inflow"}]}"""
+        val headlines = NewsTickerEngine.parseSquareNews(json)
+
+        assertEquals(2, headlines.size)
+        assertTrue(headlines.all { it.source == "SQUARE" })
+        assertTrue(headlines.first().title.contains("Whale"))
+        assertTrue("A JS-blocked page must not throw or invent headlines",
+            NewsTickerEngine.parseSquareNews("<html><body>enable js</body></html>").isEmpty())
+        assertTrue(NewsTickerEngine.parseSquareNews("").isEmpty())
+    }
+
+    @Test
+    fun `given a macro-only headline when filtered for a coin then it is tagged MARKET and boosted terms sort first`() {
+        val headlines = listOf(
+            NewsHeadline("Fed holds rates steady", "CoinDesk"),
+            NewsHeadline("BTC whale accumulation hits record ETF inflow", "Cointelegraph"),
+            NewsHeadline("Ethereum staking update", "The Block")
+        )
+
+        val btc = NewsTickerEngine.headlinesForSymbol(headlines, "BTCUSDT")
+
+        assertTrue(btc.first().title.contains("whale"))
+        assertTrue(btc.any { it.title.contains("Fed") && it.source == "MARKET" })
+        assertTrue("Direct coin news keeps its real source", btc.any { it.source == "Cointelegraph" })
+    }
+
+    @Test
+    fun `given a tape with one sudden print when whale detection runs then the z-score catches it even below the fixed floor`() {
+        val normal = List(20) { WhaleTrade("BTCUSDT", 50_000.0, 50_000.0, 1.0, isBuy = true) }
+        val spike = WhaleTrade("BTCUSDT", 1_000_000.0, 50_000.0, 20.0, isBuy = false)
+
+        val whales = NewsTickerEngine.detectWhales(normal + spike, thresholdUsd = 2_000_000.0)
+
+        assertEquals(1, whales.size)
+        assertEquals(1_000_000.0, whales.first().notionalUsd, 1e-9)
+    }
 }

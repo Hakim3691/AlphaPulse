@@ -146,7 +146,7 @@ fun SimulationScreen(
                     )
                 }
 
-                if (!replayView.showsValues) {
+                if (!replayView.showsValues && lastReplay == null) {
                     Text(
                         text = "No replay measured — run Replay History to populate these metrics.",
                         color = SlateTextMuted,

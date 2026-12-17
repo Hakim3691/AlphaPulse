@@ -32,13 +32,25 @@ object NewsTickerFetcher {
             runCatching {
                 val request = Request.Builder()
                     .url(url)
-                    .header("User-Agent", "AlphaPulse/1.1.3 (Android; arm64-v8a)")
+                    .header("User-Agent", "AlphaPulse/1.1.4 (Android; arm64-v8a)")
                     .build()
                 client.newCall(request).execute().use { response ->
                     if (response.isSuccessful) {
                         val body = response.body?.string().orEmpty()
                         headlines += NewsTickerEngine.parseRss(body, source)
                     }
+                }
+            }
+        }
+        runCatching {
+            val request = Request.Builder()
+                .url(NewsTickerEngine.SQUARE_URL)
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android 14; OnePlus 10 Pro) AlphaPulse/1.1.4")
+                .header("Accept", "text/html,application/json")
+                .build()
+            client.newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
+                    headlines += NewsTickerEngine.parseSquareNews(response.body?.string().orEmpty())
                 }
             }
         }

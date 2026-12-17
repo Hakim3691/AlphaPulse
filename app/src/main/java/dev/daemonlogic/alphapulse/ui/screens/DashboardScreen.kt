@@ -120,7 +120,10 @@ fun DashboardScreen(
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = FontFamily.Monospace,
                                 color = SlateTextPrimary
-                            )
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                         )
                         Text(
                             text = "ATR(5m): ${dev.daemonlogic.alphapulse.core.Formatters.formatPrice5Dec(asset.atr5m)}",

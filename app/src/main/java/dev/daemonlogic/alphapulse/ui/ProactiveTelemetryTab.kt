@@ -65,7 +65,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .padding(14.dp)
             .testTag("proactive_telemetry_tab"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
             TelemetryHeader(health = health, isLiveUniverse = state.isLiveUniverse)
@@ -232,7 +232,6 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
             }
         }
 
-        item { Spacer(modifier = Modifier.height(16.dp)) }
     }
 }
 
@@ -328,7 +327,10 @@ private fun MetricRow(vararg metrics: Metric) {
                     text = metric.label,
                     color = SlateTextMuted,
                     fontSize = 8.sp,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
                 Text(
                     text = metric.value,
@@ -336,6 +338,9 @@ private fun MetricRow(vararg metrics: Metric) {
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -353,7 +358,10 @@ private fun HealthRow(label: String, value: String, isPass: Boolean) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
             Box(
                 modifier = Modifier
                     .size(7.dp)
@@ -364,15 +372,23 @@ private fun HealthRow(label: String, value: String, isPass: Boolean) {
             Text(
                 text = label,
                 color = SlateTextPrimary,
-                fontSize = 10.sp
+                fontSize = 10.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
             text = value,
             color = tint,
             fontSize = 10.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace
+            fontFamily = FontFamily.Monospace,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }

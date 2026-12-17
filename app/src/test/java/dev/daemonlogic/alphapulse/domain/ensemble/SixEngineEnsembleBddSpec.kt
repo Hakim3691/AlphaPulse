@@ -104,4 +104,26 @@ class SixEngineEnsembleBddSpec {
         assertTrue("W6 must gain relative share", state.weight6 > 0.10)
         assertEquals("Adaptive MWU Active", state.mode)
     }
+
+    @Test
+    fun `given all six members mounted when MWU floors the worst member then no engine is stuck at zero and sigma is one`() {
+        val state = ModelState()
+        EnsembleWeighting.rebalanceForMountedModels(state, listOf("chronos", "timesfm", "kronos"))
+
+        EnsembleWeighting.applyMultiplicativeWeightsUpdate(
+            state = state,
+            squaredErrors = mapOf(
+                EnsembleWeighting.MOMENTUM_ID to 100.0,
+                EnsembleWeighting.TRANSFORMER_ID to 0.01,
+                EnsembleWeighting.ALPHA_ID to 0.01,
+                EnsembleWeighting.CHRONOS_ID to 0.01,
+                EnsembleWeighting.TIMESFM_ID to 0.01,
+                EnsembleWeighting.KRONOS_ID to 0.01
+            )
+        )
+
+        val shares = listOf(state.weightK, state.weightP, state.weightAlpha, state.weight4, state.weight5, state.weight6)
+        assertEquals(1.0, shares.sum(), 1e-9)
+        assertTrue("Every active member must stay above the floor: $shares", shares.all { it > 0.0 })
+    }
 }

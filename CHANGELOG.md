@@ -8,6 +8,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.4] — 2026-12-17
+
+v1.1.4 completes the ticker sources, syncs stress-test replays into the Replay
+benchmark and tightens mobile single-line layout.
+
+### Added
+
+- **Binance Square news feed.** The active-coin ticker now also reads
+  `binance.com/en-BT/square/news/all` with a lightweight HTML/JSON reader tagged
+  `SQUARE`; a JS-blocked or rate-limited page falls back silently.
+- **Keyword boosting and MARKET fallback.** Whale/institutional terms
+  (`whale`, `institutional`, `accumulation`, `treasury`, `ETF`, `exchange inflow`,
+  `exchange outflow`, `mint`, `burn`, `liquidation`, `hack`, `FOMC`, `CPI`) sort to
+  the front; macro-only headlines are tagged `MARKET` when no direct coin news exists.
+- **Rolling z-score whale detector.** A sudden `aggTrade` print can qualify as a
+  whale print from its z-score even below the fixed USD floor.
+
+### Fixed
+
+- **Replay benchmark sync.** A completed stress-test scenario (`Replay ✓`) now
+  records its `ReplayResult` and provenance, so `KEY PERFORMANCE OUTPUTS (REPLAY
+  BENCHMARK)` populates immediately and the empty **No replay measured** copy is
+  hidden once a replay exists.
+- **Mobile one-line layout.** Dashboard price, spot price, evidence chips and
+  telemetry labels/values use `softWrap = false` with ellipsis; telemetry rows give
+  the label flexible `weight(1f)` and the oversized trailing spacer is gone.
+- **ΣW honesty.** The ensemble card prints the actual normalised sum instead of
+  clamping a lower value to 100.0%.
+- **Spot price and ensemble card.** The spot price stays one line and the card prints
+  only the real normalised weight sum.
+
+### Verified
+
+- BDD scenarios cover Binance Square parsing, MARKET tags, boost ordering, z-score
+  whale detection, `SHOW ALL` + `<= $10 Only` composition, MWU floor across six
+  engines, replay benchmark sync and mobile one-line guards.
+
 ## [1.1.3] — 2026-12-17
 
 v1.1.3 delivers the six-engine ensemble (W1–W6), the renamed AI Decision Engine
