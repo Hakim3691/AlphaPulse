@@ -8,8 +8,6 @@ import dev.daemonlogic.alphapulse.domain.adaptive.MarketRegimeState
 import dev.daemonlogic.alphapulse.domain.adaptive.DecisionProposal
 import dev.daemonlogic.alphapulse.domain.decision.DecisionSource
 import dev.daemonlogic.alphapulse.domain.decision.DecisionState
-import dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
-import dev.daemonlogic.alphapulse.domain.quant.ModelState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -48,13 +46,13 @@ class DecisionGateTwoStageBddSpec {
         val labeler = DecisionMetaLabeler()
         assertTrue(labeler.isColdStart)
         val decision = AdaptiveDecisionEngine.evaluate(
-            proposal = DecisionProposal(DecisionState.LONG, 0.83L, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
+            proposal = DecisionProposal(DecisionState.LONG, 0.83, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
             features = bullishFeatures,
             metaLabeler = labeler,
             regime = MarketRegimeState.TRENDING,
             newsVeto = false,
             executionMode = ExecutionMode.PASSIVE_MAKER,
-            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "Deterministic router", DecisionSource.DETERMINISTIC)
+            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0, "Deterministic router", DecisionSource.DETERMINISTIC)
         )
         assertEquals(DecisionState.LONG, decision.state)
         assertEquals(DecisionSource.AI_DECISION_ENGINE, decision.source)
@@ -66,13 +64,13 @@ class DecisionGateTwoStageBddSpec {
         val labeler = DecisionMetaLabeler()
         assertTrue(labeler.isColdStart)
         val decision = AdaptiveDecisionEngine.evaluate(
-            proposal = DecisionProposal(DecisionState.LONG, 0.68L, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
+            proposal = DecisionProposal(DecisionState.LONG, 0.68, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
             features = bullishFeatures,
             metaLabeler = labeler,
             regime = MarketRegimeState.TRENDING,
             newsVeto = false,
             executionMode = ExecutionMode.PASSIVE_MAKER,
-            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "Deterministic router", DecisionSource.DETERMINISTIC)
+            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0, "Deterministic router", DecisionSource.DETERMINISTIC)
         )
         assertEquals(DecisionState.NEUTRAL, decision.state)
         assertEquals(DecisionSource.DETERMINISTIC, decision.source)
@@ -84,13 +82,13 @@ class DecisionGateTwoStageBddSpec {
         repeat(60) { labeler.learn(bearishFeatures, success = false) }
         assertFalse(labeler.isColdStart)
         val decision = AdaptiveDecisionEngine.evaluate(
-            proposal = DecisionProposal(DecisionState.LONG, 0.95L, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
+            proposal = DecisionProposal(DecisionState.LONG, 0.95, "AI Decision Engine: decide_long", DecisionSource.AI_DECISION_ENGINE),
             features = bearishFeatures,
             metaLabeler = labeler,
             regime = MarketRegimeState.TRENDING,
             newsVeto = false,
             executionMode = ExecutionMode.PASSIVE_MAKER,
-            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "Deterministic router", DecisionSource.DETERMINISTIC)
+            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0, "Deterministic router", DecisionSource.DETERMINISTIC)
         )
         assertTrue(decision.calibratedProbability < 0.70)
         assertEquals(DecisionState.NEUTRAL, decision.state)
@@ -101,13 +99,13 @@ class DecisionGateTwoStageBddSpec {
         val labeler = DecisionMetaLabeler()
         repeat(60) { labeler.learn(bullishFeatures, success = false) }
         val decision = AdaptiveDecisionEngine.evaluate(
-            proposal = DecisionProposal(DecisionState.SHORT, 0.95L, "AI Decision Engine: decide_short", DecisionSource.AI_DECISION_ENGINE),
+            proposal = DecisionProposal(DecisionState.SHORT, 0.95, "AI Decision Engine: decide_short", DecisionSource.AI_DECISION_ENGINE),
             features = bearishFeatures,
             metaLabeler = labeler,
             regime = MarketRegimeState.TRENDING,
             newsVeto = true,
             executionMode = ExecutionMode.PASSIVE_MAKER,
-            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "Deterministic router", DecisionSource.DETERMINISTIC)
+            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0, "Deterministic router", DecisionSource.DETERMINISTIC)
         )
         assertEquals(DecisionState.NEUTRAL, decision.state)
         assertTrue(decision.newsVeto)
@@ -117,13 +115,13 @@ class DecisionGateTwoStageBddSpec {
     fun `flat verdict no trade`() {
         val labeler = DecisionMetaLabeler()
         val decision = AdaptiveDecisionEngine.evaluate(
-            proposal = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "No directional proposal", DecisionSource.AI_DECISION_ENGINE),
+            proposal = DecisionProposal(DecisionState.NEUTRAL, 0.0, "No directional proposal", DecisionSource.AI_DECISION_ENGINE),
             features = bullishFeatures,
             metaLabeler = labeler,
             regime = MarketRegimeState.TRENDING,
             newsVeto = false,
             executionMode = ExecutionMode.PASSIVE_MAKER,
-            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0L, "Deterministic fallback", DecisionSource.DETERMINISTIC)
+            fallback = DecisionProposal(DecisionState.NEUTRAL, 0.0, "Deterministic fallback", DecisionSource.DETERMINISTIC)
         )
         assertEquals(DecisionState.NEUTRAL, decision.state)
         assertEquals(0.0, decision.calibratedProbability, 1e-12)
