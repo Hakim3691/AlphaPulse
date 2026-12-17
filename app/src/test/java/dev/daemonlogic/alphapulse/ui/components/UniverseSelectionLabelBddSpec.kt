@@ -49,7 +49,48 @@ class UniverseSelectionLabelBddSpec {
         assertEquals(listOf("BIGUSDT", "BTWUSDT"), offered.map { it.symbol })
     }
 
-    private fun coin(symbol: String, price: Double) = ScreenedCoin(
+    @Test
+    fun `given the quant screen is off when rows are built then only Calmar and Sharpe positive rows are visible`() {
+        val rows = listOf(
+            coin("BTCUSDT", price = 60000.0, calmar = 1.2, sharpe = 0.8),
+            coin("DUSTUSDT", price = 2.0, calmar = 0.0, sharpe = 0.0)
+        )
+
+        val screened = UniverseSelectionLabel.visible(rows, "BTCUSDT", under10Only = false, showAllActive = false)
+        val all = UniverseSelectionLabel.visible(rows, "BTCUSDT", under10Only = false, showAllActive = true)
+
+        assertEquals(listOf("BTCUSDT"), screened.map { it.symbol })
+        assertEquals(listOf("BTCUSDT", "DUSTUSDT"), all.map { it.symbol })
+    }
+
+    @Test
+    fun `given SHOW ALL is toggled when the card labels are built then title footer badge and export count follow the filter`() {
+        assertEquals("SCREENED UNIVERSE", UniverseSelectionLabel.title(false))
+        assertEquals("ALL ACTIVE", UniverseSelectionLabel.title(true))
+        assertEquals("Calmar > 0 & Sharpe > 0", UniverseSelectionLabel.footer(false))
+        assertEquals("Active Pairs Only (Quant Bypassed)", UniverseSelectionLabel.footer(true))
+        assertEquals("3 Verified", UniverseSelectionLabel.badge(3))
+    }
+
+    @Test
+    fun `given the selected coin fails the quant screen when the list is built then the selected coin is still offered`() {
+        val rows = listOf(
+            coin("BTCUSDT", price = 60000.0, calmar = 1.2, sharpe = 0.8),
+            coin("DUSTUSDT", price = 2.0, calmar = 0.0, sharpe = 0.0)
+        )
+
+        val visible = UniverseSelectionLabel.visible(rows, "DUSTUSDT", under10Only = true, showAllActive = false)
+
+        assertTrue(visible.any { it.symbol == "DUSTUSDT" })
+        assertTrue("BTC is above the cap so it is hidden", visible.none { it.symbol == "BTCUSDT" })
+    }
+
+    private fun coin(
+        symbol: String,
+        price: Double,
+        calmar: Double = 0.0,
+        sharpe: Double = 0.0
+    ) = ScreenedCoin(
         symbol = symbol,
         lastPrice = price,
         highPrice = 0.0,
@@ -61,8 +102,8 @@ class UniverseSelectionLabelBddSpec {
         exactOI = 0.0,
         volToOiRatio = 0.0,
         priceChangePercent = 0.0,
-        calmarRatio = 0.0,
-        sharpeRatio = 0.0,
+        calmarRatio = calmar,
+        sharpeRatio = sharpe,
         annualizedVol = 0.0,
         maxDrawdown = 0.0,
         daysPassedAll = 0,

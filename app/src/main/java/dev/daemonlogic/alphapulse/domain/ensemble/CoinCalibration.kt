@@ -255,6 +255,11 @@ object EnsembleCalibration {
         } else {
             0.0
         }
+        state.weight6 = if (EnsembleWeighting.KRONOS_ID in mounted) {
+            budget * (shares[EnsembleWeighting.KRONOS_ID] ?: 0.0) / total
+        } else {
+            0.0
+        }
         state.mode = CALIBRATED_MODE
         return state
     }

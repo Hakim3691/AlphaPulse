@@ -242,17 +242,20 @@ class AdaptiveEngineBddSpec {
     }
 
     @Test
-    fun `given the ensemble labels when read then the five engines and auxiliaries use the v1_1_0 names`() {
-        val labels = EnsembleWeighting.weightVector(ModelState(), listOf("chronos", "timesfm"))
-            .map { it.member.modelLabel }
+    fun `given the ensemble labels when read then the six engines and auxiliaries use the v1_1_3 names`() {
+        val labels = EnsembleWeighting.weightVector(
+            ModelState(),
+            listOf("chronos", "timesfm", "kronos")
+        ).map { it.member.modelLabel }
 
         assertEquals(
             listOf(
                 "Momentum Engine",
                 "Context Engine",
                 "Anomaly Engine",
-                "Price Pattern Engine",
-                "Trajectory Engine"
+                "Price Engine",
+                "Trajectory Engine",
+                "Candlestick Engine"
             ),
             labels
         )
@@ -323,7 +326,7 @@ class AdaptiveEngineBddSpec {
         )
 
         val rows = ModelHealthTelemetry.snapshot().associateBy { it.id }
-        assertEquals(10, rows.size)
+        assertEquals(11, rows.size)
         assertEquals(SourceType.HEURISTIC, rows.getValue(ModelHealthTelemetry.W1_ID).sourceType)
         assertEquals(SourceType.MODEL, rows.getValue(ModelHealthTelemetry.W4_ID).sourceType)
         assertEquals("arm64-v8a", rows.getValue(ModelHealthTelemetry.NEEDLE3_ID).abi)
@@ -377,7 +380,7 @@ class AdaptiveEngineBddSpec {
     private fun proposal(
         state: DecisionState = DecisionState.LONG,
         confidence: Double = 0.74,
-        source: DecisionSource = DecisionSource.NEEDLE3,
+        source: DecisionSource = DecisionSource.AI_DECISION_ENGINE,
         reason: String = "AI Decision Engine: decide_long (confidence 74%)"
     ) = DecisionProposal(state, confidence, reason, source)
 
@@ -403,7 +406,7 @@ class AdaptiveEngineBddSpec {
         val decision = decide(proposal(confidence = 0.83))
 
         assertEquals(DecisionState.LONG, decision.state)
-        assertEquals(DecisionSource.NEEDLE3, decision.source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE, decision.source)
         assertEquals(0.83, decision.confidence, 1e-12)
         assertEquals(0.83, decision.calibratedProbability, 1e-12)
         assertEquals(0.70, decision.threshold, 1e-12)
@@ -428,7 +431,7 @@ class AdaptiveEngineBddSpec {
         assertEquals(0.75, chop.threshold, 1e-12)
         assertEquals(0.70, trending.threshold, 1e-12)
         assertEquals(DecisionState.LONG, trending.state)
-        assertEquals(DecisionSource.NEEDLE3, trending.source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE, trending.source)
         assertEquals(DecisionState.NEUTRAL, chop.state)
         assertEquals(DecisionSource.DETERMINISTIC, chop.source)
         assertEquals("high_vol_chop", chop.regimeState)
@@ -450,7 +453,7 @@ class AdaptiveEngineBddSpec {
         val decision = decide(proposal(state = DecisionState.NEUTRAL, confidence = 0.0))
 
         assertEquals(DecisionState.NEUTRAL, decision.state)
-        assertEquals(DecisionSource.NEEDLE3, decision.source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE, decision.source)
         assertEquals(0.0, decision.confidence, 1e-12)
     }
 

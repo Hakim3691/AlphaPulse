@@ -8,7 +8,7 @@ import org.junit.Test
 class EnsembleWeightingTest {
 
     private fun ModelState.sum(): Double =
-        weightK + weightP + weightAlpha + weight4 + weight5
+        weightK + weightP + weightAlpha + weight4 + weight5 + weight6
 
     @Test
     fun `baseline ensemble is tri-factor with unit total`() {
@@ -97,12 +97,12 @@ class EnsembleWeightingTest {
         assertEquals(listOf("W1", "W2", "W3", "W4"), vector.map { it.member.weightSymbol })
         assertEquals(0.10, vector.last().weight, 1e-9)
         assertEquals(1.0, vector.sumOf { it.weight }, 1e-9)
-        assertEquals("Price Pattern Engine", vector.last().member.modelLabel)
+        assertEquals("Price Engine", vector.last().member.modelLabel)
     }
 
     @Test
     fun `W1 to W5 weights normalize to sum 1 when engines mount`() {
-        // W1 (Momentum), W2 (Context), W3 (Anomaly), W4 (Pattern), W5 (Trajectory)
+        // W1 (Momentum), W2 (Context), W3 (Anomaly), W4 (Price), W5 (Trajectory)
         // Defaults: weightK=0.30, weightP=0.35, weightAlpha=0.35, weight4=0.0, weight5=0.0
         val state = ModelState()
         // Mount all 5 engines

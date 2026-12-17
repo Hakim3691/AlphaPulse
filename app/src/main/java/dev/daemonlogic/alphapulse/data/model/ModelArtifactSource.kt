@@ -129,7 +129,24 @@ object ModelArtifacts {
         upstreamUrl = "https://huggingface.co/agentlans/deberta-v3-xsmall-tweet-sentiment"
     )
 
-    val ALL: List<ModelArtifactSource> = listOf(CHRONOS, TIMESFM, NEEDLE3, NEWS_CATALYST)
+    /**
+     * Kronos-small (v1.1.3) — the W6 Candlestick Engine's external weights.
+     * Published safetensors checkpoint of `NeoQuasar/Kronos-small` (24.7M
+     * parameters), pinned to the exact blob size and SHA-256 reported by the
+     * host so the installer rejects a truncated or altered download.
+     */
+    val KRONOS = ModelArtifactSource(
+        modelId = "kronos",
+        displayName = "Kronos-small",
+        microcopy = "Candlestick K-line forecaster",
+        repoId = "NeoQuasar/Kronos-small",
+        filePath = "model.safetensors",
+        sizeBytes = 98_980_656L,
+        sha256 = "b082dfcbd8e8c142a725c8bbb99781802f38fec81210e13479effb32b3c3e020",
+        upstreamUrl = "https://huggingface.co/NeoQuasar/Kronos-small"
+    )
+
+    val ALL: List<ModelArtifactSource> = listOf(CHRONOS, TIMESFM, KRONOS, NEEDLE3, NEWS_CATALYST)
 
     fun byId(modelId: String): ModelArtifactSource? =
         ALL.firstOrNull { it.modelId.equals(modelId, ignoreCase = true) }

@@ -247,7 +247,7 @@ internal object DecisionCardText {
     /** Which engine answered this bar. */
     fun sourceOf(decision: DecisionReport?): String = when {
         decision == null -> "SOURCE: --"
-        decision.source == DecisionSource.NEEDLE3 -> SOURCE_NEEDLE3
+        decision.source == DecisionSource.AI_DECISION_ENGINE -> SOURCE_NEEDLE3
         else -> SOURCE_FALLBACK
     }
 

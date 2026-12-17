@@ -87,7 +87,7 @@ class LedgerHarmonizationBddSpec {
         }
 
         compose.onAllNodesWithText("SCREENED UNIVERSE").assertCountEquals(1)
-        compose.onAllNodesWithText("EXPORT UNIVERSE").assertCountEquals(1)
+        compose.onAllNodesWithText("ACTIVE UNIVERSE").assertCountEquals(1)
 
         compose.onNodeWithTag("universe_export").performClick()
         assertTrue("The header export must trigger the universe CSV", exported)

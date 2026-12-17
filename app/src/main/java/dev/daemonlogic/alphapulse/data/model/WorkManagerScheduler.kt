@@ -8,6 +8,9 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveRuntime
+import java.util.Calendar
+import java.util.concurrent.TimeUnit
 
 /** WorkManagerScheduler - Defines and schedules recurring background jobs.
  * Jobs:
@@ -22,6 +25,10 @@ object WorkManagerScheduler {
     const val WORK_NAME_DATA_REFRESH = "dev.daemonlogic.alphapulse.work.dataRefresh"
     const val WORK_NAME_MODEL_REEVAL = "dev.daemonlogic.alphapulse.work.modelReeval"
     const val WORK_NAME_STATE_SYNC = "dev.daemonlogic.alphapulse.work.stateSync"
+    const val WORK_NAME_MIDNIGHT_TRAINING = "dev.daemonlogic.alphapulse.work.midnightTraining"
+
+    /** Daily interval for the midnight background training pass. */
+    const val MIDNIGHT_TRAINING_INTERVAL_MINUTES = 24L * 60L
 
     /** Periodic intervals, in minutes. WorkManager requires at least 15. */
     const val DATA_REFRESH_INTERVAL_MINUTES = 15L
@@ -78,6 +85,41 @@ object WorkManagerScheduler {
         )
     }
 
+    /**
+     * Schedule the midnight (00:00 local) background training job.
+     *
+     * WorkManager enforces a 15-minute minimum interval, so a 24-hour periodic job
+     * with an initial delay to the next local midnight runs once per day. The job
+     * trains a shadow copy and hot-swaps it only when validation passes.
+     */
+    fun scheduleMidnightTraining(context: Context, nowMs: Long = System.currentTimeMillis()) {
+        val delayMs = millisUntilNextMidnight(nowMs)
+        val request = PeriodicWorkRequest.Builder(
+            MidnightTrainingWorker::class.java,
+            MIDNIGHT_TRAINING_INTERVAL_MINUTES, TimeUnit.MINUTES
+        )
+            .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            WORK_NAME_MIDNIGHT_TRAINING,
+            ExistingPeriodicWorkPolicy.UPDATE,
+            request
+        )
+    }
+
+    /** Milliseconds from [nowMs] to the next local 00:00. */
+    fun millisUntilNextMidnight(nowMs: Long): Long {
+        val next = Calendar.getInstance().apply {
+            timeInMillis = nowMs
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        return (next.timeInMillis - nowMs).coerceAtLeast(0L)
+    }
+
     /** Flow that emits WorkManager status updates (success/failure/output). */
     data class WorkStatus(
         val workName: String,
@@ -104,6 +146,13 @@ class ModelReevalWorker(context: Context, params: WorkerParameters) :
         // For now, mark success
         return Result.success()
     }
+}
+
+/** MidnightTrainingWorker — runs the shadow training + hot-swap pass at 00:00. */
+class MidnightTrainingWorker(context: Context, params: WorkerParameters) :
+    Worker(context, params) {
+    override fun doWork(): Result =
+        if (AdaptiveRuntime.runNightlyTraining()) Result.success() else Result.retry()
 }
 
 /** StateSyncWorker — syncs predictions and session state to Room database. */

@@ -172,6 +172,7 @@ object PatternTrajectory {
         val share = when (id) {
             EnsembleWeighting.CHRONOS_ID -> state.weight4
             EnsembleWeighting.TIMESFM_ID -> state.weight5
+            EnsembleWeighting.KRONOS_ID -> state.weight6
             else -> 0.0
         }
         return ScoredModel(probability, share, forecast.generatedAt)

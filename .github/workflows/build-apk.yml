@@ -1141,6 +1141,32 @@ jobs:
             --tests "dev.daemonlogic.alphapulse.data.model.ModelArtifactSourceContractTest" \
             --stacktrace
 
+      - name: Assert the live artifact contract ran for every pinned source
+        # v1.1.3: the manifest now pins five sources (Chronos-3, TimesFM-3.0,
+        # Kronos-small, Needle 3, News Catalyst). A skipped contract case exits 0, so
+        # assert the test actually executed and resolved every source.
+        run: |
+          python3 - << 'EOF'
+          import glob, sys, xml.etree.ElementTree as ET
+
+          reports = glob.glob(
+              "app/build/test-results/testDebugUnitTest/TEST-*ModelArtifactSourceContractTest.xml"
+          )
+          if not reports:
+              sys.exit("::error::No ModelArtifactSourceContractTest report was produced")
+
+          root = ET.parse(reports[0]).getroot()
+          tests = int(root.get("tests", 0))
+          failures = int(root.get("failures", 0)) + int(root.get("errors", 0))
+          skipped = int(root.get("skipped", 0))
+          print(f"artifact contract: {tests} tests, {failures} failed, {skipped} skipped")
+
+          if skipped:
+              sys.exit("::error::The live artifact contract check was skipped; every pinned source must resolve")
+          if tests < 1 or failures:
+              sys.exit("::error::The pinned artifact contract did not pass")
+          EOF
+
       - name: Execute published ONNX graphs (real inference)
         run: |
           chmod +x gradlew

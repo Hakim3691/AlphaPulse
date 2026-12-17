@@ -39,7 +39,7 @@ class DecisionCardBddSpec {
         confidence = 0.88,
         // No digits in the reason: the confidence assertion below must count one node.
         reason = "Needle 3: decide_long - both forecasts positive",
-        source = dev.daemonlogic.alphapulse.domain.decision.DecisionSource.NEEDLE3
+        source = dev.daemonlogic.alphapulse.domain.decision.DecisionSource.AI_DECISION_ENGINE
     )
 
     private fun deterministicNeutral() = DecisionReport(

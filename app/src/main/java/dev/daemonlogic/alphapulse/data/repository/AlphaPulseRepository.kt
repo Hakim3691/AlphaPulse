@@ -26,6 +26,7 @@ import dev.daemonlogic.alphapulse.domain.presentation.ForecastAvailabilityPolicy
 import dev.daemonlogic.alphapulse.domain.presentation.PainPathPrior
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveDecisionEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveRuntime
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveStateStore
 import dev.daemonlogic.alphapulse.domain.adaptive.DecisionMetaLabeler
 import dev.daemonlogic.alphapulse.domain.adaptive.DecisionProposal
@@ -71,6 +72,7 @@ import dev.daemonlogic.alphapulse.domain.quant.TapeMetrics
 import dev.daemonlogic.alphapulse.domain.quant.TapePrint
 import dev.daemonlogic.alphapulse.domain.quant.TradeTapeAnalyzer
 import dev.daemonlogic.alphapulse.domain.quant.QuantMath
+import dev.daemonlogic.alphapulse.domain.ml.CandlestickPatternEngine
 import dev.daemonlogic.alphapulse.domain.ml.TsfmInput
 import dev.daemonlogic.alphapulse.domain.quant.QuantNarrativeAgent
 import dev.daemonlogic.alphapulse.domain.pattern.PatternCandle
@@ -1194,6 +1196,13 @@ class AlphaPulseRepository(
                 ?.driftPerMinute(currentSpot, h.minutes) ?: 0.0
             val muTimesFm = tsfmForecasts[EnsembleWeighting.TIMESFM_ID]
                 ?.driftPerMinute(currentSpot, h.minutes) ?: 0.0
+            // W6 Candlestick Engine: only contributes while the Kronos-small
+            // weights are mounted; otherwise the member stays excluded (W6 = 0).
+            val muCandlestick = if (EnsembleWeighting.KRONOS_ID in mountedExtras) {
+                CandlestickPatternEngine.driftPerMinute(klines, baseVol)
+            } else {
+                0.0
+            }
 
             val effectiveVol = when {
                 h.minutes <= 5 -> baseVol * modelState.volMultiplier * horizonPainResult.spreadSkew
@@ -1209,6 +1218,7 @@ class AlphaPulseRepository(
                 (muAlpha * modelState.weightAlpha) +
                 (muChronos * modelState.weight4) +
                 (muTimesFm * modelState.weight5) +
+                (muCandlestick * modelState.weight6) +
                 modelState.driftBias
 
             val dt = h.minutes.toDouble()
@@ -1218,7 +1228,8 @@ class AlphaPulseRepository(
             val kinematicDrift = (muKinematic * modelState.weightK) +
                 (muPath * modelState.weightP) +
                 (muAlpha * modelState.weightAlpha)
-            val tsfmDrift = (muChronos * modelState.weight4) + (muTimesFm * modelState.weight5)
+            val tsfmDrift = (muChronos * modelState.weight4) + (muTimesFm * modelState.weight5) +
+                (muCandlestick * modelState.weight6)
             legDrifts[h.id] = ForecastLegs(
                 kinematicPct = (exp(kinematicDrift * dt) - 1.0) * 100.0,
                 tsfmPct = (exp(tsfmDrift * dt) - 1.0) * 100.0
@@ -1265,13 +1276,11 @@ class AlphaPulseRepository(
             if (!hasRecentPending && currentSpot > 0.0) {
                 // Deterministic id keyed on the phase-locked candle boundary so a re-issued
                 // forecast within the same candle replaces (REPLACE) rather than duplicates.
-                val modelProvider = when {
-                EnsembleWeighting.mountedExtraIds(activeExtraModels).contains(EnsembleWeighting.CHRONOS_ID) && 
-                EnsembleWeighting.mountedExtraIds(activeExtraModels).contains(EnsembleWeighting.TIMESFM_ID) -> "chronos+timesfm"
-                EnsembleWeighting.mountedExtraIds(activeExtraModels).contains(EnsembleWeighting.CHRONOS_ID) -> "chronos"
-                EnsembleWeighting.mountedExtraIds(activeExtraModels).contains(EnsembleWeighting.TIMESFM_ID) -> "timesfm"
-                else -> ""
-            }
+                val modelProvider = listOf(
+                    EnsembleWeighting.CHRONOS_ID,
+                    EnsembleWeighting.TIMESFM_ID,
+                    EnsembleWeighting.KRONOS_ID
+                ).filter { it in mountedExtras }.joinToString("+")
             val newEntity = PredictionEntity(
                 id = "$symbol-${h.id}-$targetTimestamp",
                 symbol = symbol,
@@ -1457,6 +1466,15 @@ class AlphaPulseRepository(
         } else {
             regimeEngine.current
         }
+        // v1.1.3: expose the live adaptive objects to the midnight training worker so
+        // its shadow pass can hot-swap them without touching a cold copy.
+        AdaptiveRuntime.registerLive(
+            modelState = modelState,
+            regime = regimeEngine,
+            metaLabeler = metaLabeler,
+            stateFile = cacheDir?.let { File(it, AdaptiveStateStore.FILE_NAME) },
+            logReturns = regimeReturns
+        )
         val liquidity = LiquidityExecutionEngine.assess(
             bids = depthSnapshot?.bids ?: emptyList(),
             asks = depthSnapshot?.asks ?: emptyList()
@@ -1831,7 +1849,16 @@ class AlphaPulseRepository(
             if (timesfm) "ONNX TimesFM-3.0 inference" else "No forecast (W5 = 0)",
             if (timesfm) "None" else "Excluded from ensemble"
         )
-        val needle3Won = adaptiveSource == DecisionSource.NEEDLE3
+        val kronos = runCatching {
+            ModelDownloadStore.isReady(EnsembleWeighting.KRONOS_ID)
+        }.getOrDefault(false) || tsfmForecasts.containsKey(EnsembleWeighting.KRONOS_ID)
+        report(
+            ModelHealthTelemetry.W6_ID,
+            if (kronos) SourceType.HEURISTIC else SourceType.UNAVAILABLE,
+            if (kronos) "Candlestick reader (Kronos weights mounted)" else "Not Downloaded",
+            if (kronos) "Deterministic candlestick patterns" else "Excluded from ensemble (W6 = 0)"
+        )
+        val needle3Won = adaptiveSource == DecisionSource.AI_DECISION_ENGINE
         report(
             ModelHealthTelemetry.NEEDLE3_ID,
             if (needle3Won) SourceType.MODEL else SourceType.UNAVAILABLE,

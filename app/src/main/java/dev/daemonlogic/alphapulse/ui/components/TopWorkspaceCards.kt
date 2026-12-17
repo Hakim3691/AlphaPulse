@@ -16,6 +16,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -25,8 +27,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -68,6 +78,10 @@ fun TopWorkspaceCards(
     decision: DecisionReport? = null,
     strategySignals: List<StrategySignal> = emptyList(),
     painPathPrior: String? = null,
+    showAllActive: Boolean = false,
+    onToggleShowAll: (Boolean) -> Unit = {},
+    trainingStatus: String = "Idle",
+    onRunBackgroundTraining: () -> Unit = {},
     onExportUniverseClick: () -> Unit = {},
     // Directive §3 / C-57: the two TSFM quick actions live on the weights card now.
     modelStates: Map<String, ModelDownloadState> = emptyMap(),
@@ -88,8 +102,10 @@ fun TopWorkspaceCards(
                 selectedSymbol = selectedSymbol,
                 under10Only = under10Only,
                 liveSpotPrice = spotPrice,
+                showAllActive = showAllActive,
                 onSelectCoin = onSelectCoin,
                 onToggleUnder10 = onToggleUnder10,
+                onToggleShowAll = onToggleShowAll,
                 onExportUniverseClick = onExportUniverseClick
             )
 
@@ -111,7 +127,9 @@ fun TopWorkspaceCards(
             mountedModelIds = mountedModelIds,
             modelStates = modelStates,
             onDownloadModel = onDownloadModel,
-            regimeStatus = if (decision?.regimeFitted == true) "Ready" else "Not Fitted"
+            regimeStatus = if (decision?.regimeFitted == true) "Ready" else "Not Fitted",
+            trainingStatus = trainingStatus,
+            onRunBackgroundTraining = onRunBackgroundTraining
         )
 
         // Row 3: the verdict those weights actually produced, with its reason.
@@ -140,14 +158,41 @@ fun ScreenedUniverseCard(
     under10Only: Boolean,
     /** C-99: used when the selected row has no usable price of its own. */
     liveSpotPrice: Double = 0.0,
+    /** v1.1.3: false applies the quant screen; true shows every active pair. */
+    showAllActive: Boolean = false,
     onSelectCoin: (String) -> Unit,
     onToggleUnder10: (Boolean) -> Unit,
+    onToggleShowAll: (Boolean) -> Unit = {},
     onExportUniverseClick: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
-    // The cap only narrows the chooser; the selected coin is always offered so the
-    // filter can never make the coin the operator is inspecting inaccessible.
-    val visibleCoins = UniverseSelectionLabel.dropdown(screenedCoins, selectedSymbol, under10Only)
+    var query by remember { mutableStateOf("") }
+    var highlight by remember { mutableStateOf(0) }
+    val focusRequester = remember { FocusRequester() }
+    // The cap and the quant switch only narrow the chooser; the selected coin is always
+    // offered so neither filter can make the coin the operator is inspecting inaccessible.
+    val visibleCoins = UniverseSelectionLabel.visible(
+        screens = screenedCoins,
+        selectedSymbol = selectedSymbol,
+        under10Only = under10Only,
+        showAllActive = showAllActive
+    )
+    val matches = remember(visibleCoins, query) {
+        val term = query.trim()
+        if (term.isEmpty()) visibleCoins
+        else visibleCoins.filter { it.symbol.contains(term, ignoreCase = true) }
+    }
+
+    fun choose(symbol: String) {
+        onSelectCoin(symbol)
+        expanded = false
+        query = ""
+        highlight = 0
+    }
+
+    LaunchedEffect(expanded) {
+        if (expanded) runCatching { focusRequester.requestFocus() }
+    }
 
     Box(
         modifier = modifier
@@ -163,41 +208,46 @@ fun ScreenedUniverseCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "SCREENED UNIVERSE",
+                    text = UniverseSelectionLabel.title(showAllActive),
                     color = TextTertiary,
                     fontSize = 8.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).testTag("universe_card_title")
                 )
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Directive §1: the universe export lives in this header now, not
-                    // in the price prediction ledger.
+                    // SHOW ALL toggle: reveal every active pair and bypass the quant screen.
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
-                            .background(BrandCard)
-                            .border(1.dp, BrandBorder, RoundedCornerShape(4.dp))
-                            .clickable { onExportUniverseClick() }
-                            .testTag("universe_export")
+                            .background(if (showAllActive) BrandAccent.copy(alpha = 0.2f) else BrandCard)
+                            .border(
+                                1.dp,
+                                if (showAllActive) BrandAccent.copy(alpha = 0.4f) else BrandBorder,
+                                RoundedCornerShape(4.dp)
+                            )
+                            .clickable { onToggleShowAll(!showAllActive) }
+                            .testTag("universe_show_all")
                             .padding(horizontal = 4.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Share,
-                            contentDescription = "EXPORT UNIVERSE",
-                            tint = BrandBullish,
-                            modifier = Modifier.size(9.dp)
-                        )
+                        if (showAllActive) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = "Active",
+                                tint = BrandAccent,
+                                modifier = Modifier.size(9.dp)
+                            )
+                        }
                         Text(
-                            text = "EXPORT UNIVERSE",
-                            color = BrandBullish,
+                            text = "SHOW ALL",
+                            color = if (showAllActive) BrandAccent else TextSecondary,
                             fontSize = 7.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
@@ -211,6 +261,7 @@ fun ScreenedUniverseCard(
                             .background(if (under10Only) BrandAccent.copy(alpha = 0.2f) else BrandCard)
                             .border(1.dp, if (under10Only) BrandAccent.copy(alpha = 0.4f) else BrandBorder, RoundedCornerShape(4.dp))
                             .clickable { onToggleUnder10(!under10Only) }
+                            .testTag("universe_under10")
                             .padding(horizontal = 4.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -226,7 +277,35 @@ fun ScreenedUniverseCard(
                         Text(
                             text = "≤ $10 Only",
                             color = if (under10Only) BrandAccent else TextSecondary,
-                            fontSize = 8.sp,
+                            fontSize = 7.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    // Directive §1: the universe export lives in this header now, not
+                    // in the price prediction ledger. It exports the filtered list.
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(BrandCard)
+                            .border(1.dp, BrandBorder, RoundedCornerShape(4.dp))
+                            .clickable { onExportUniverseClick() }
+                            .testTag("universe_export")
+                            .padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "ACTIVE UNIVERSE",
+                            tint = BrandBullish,
+                            modifier = Modifier.size(9.dp)
+                        )
+                        Text(
+                            text = "ACTIVE UNIVERSE",
+                            color = BrandBullish,
+                            fontSize = 7.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold
                         )
@@ -241,7 +320,12 @@ fun ScreenedUniverseCard(
                     .clip(RoundedCornerShape(6.dp))
                     .background(BrandCard)
                     .border(1.dp, BrandBorder, RoundedCornerShape(6.dp))
-                    .clickable { expanded = true }
+                    .clickable {
+                        expanded = true
+                        query = ""
+                        highlight = 0
+                    }
+                    .testTag("universe_selector_trigger")
                     .padding(horizontal = 10.dp, vertical = 8.dp)
             ) {
                 Row(
@@ -271,13 +355,81 @@ fun ScreenedUniverseCard(
 
                 DropdownMenu(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false },
+                    onDismissRequest = {
+                        expanded = false
+                        query = ""
+                    },
                     modifier = Modifier
                         .background(BrandSurface)
                         .border(1.dp, BrandBorder)
                 ) {
-                    visibleCoins.forEachIndexed { idx, coin ->
+                    // Searchable combobox: type-to-filter with keyboard navigation
+                    // (Up / Down / Enter / Escape).
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = {
+                            query = it
+                            highlight = 0
+                        },
+                        placeholder = {
+                            Text("Search coin…", color = TextTertiary, fontSize = 11.sp)
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(
+                            onSearch = { matches.getOrNull(highlight)?.let { choose(it.symbol) } }
+                        ),
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .widthIn(min = 240.dp)
+                            .focusRequester(focusRequester)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                                when (event.key) {
+                                    Key.DirectionDown -> {
+                                        if (matches.isNotEmpty()) {
+                                            highlight = (highlight + 1).coerceAtMost(matches.lastIndex)
+                                        }
+                                        true
+                                    }
+                                    Key.DirectionUp -> {
+                                        if (matches.isNotEmpty()) highlight = (highlight - 1).coerceAtLeast(0)
+                                        true
+                                    }
+                                    Key.Enter, Key.NumPadEnter -> {
+                                        matches.getOrNull(highlight)?.let { choose(it.symbol) }
+                                        true
+                                    }
+                                    Key.Escape -> {
+                                        expanded = false
+                                        query = ""
+                                        true
+                                    }
+                                    else -> false
+                                }
+                            }
+                            .testTag("universe_search_input")
+                    )
+
+                    if (matches.isEmpty()) {
                         DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "No matching coin",
+                                    color = TextTertiary,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 11.sp
+                                )
+                            },
+                            onClick = {}
+                        )
+                    }
+
+                    matches.forEachIndexed { idx, coin ->
+                        DropdownMenuItem(
+                            modifier = Modifier
+                                .background(if (idx == highlight) BrandCard else Color.Transparent)
+                                .testTag("universe_option_${coin.symbol}"),
                             text = {
                                 Text(
                                     text = "${idx + 1}. ${coin.symbol.replace("USDT", "")} (${formatPrice(coin.lastPrice)})",
@@ -286,10 +438,7 @@ fun ScreenedUniverseCard(
                                     fontSize = 12.sp
                                 )
                             },
-                            onClick = {
-                                onSelectCoin(coin.symbol)
-                                expanded = false
-                            }
+                            onClick = { choose(coin.symbol) }
                         )
                     }
                 }
@@ -300,17 +449,19 @@ fun ScreenedUniverseCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Calmar > 0 & Sharpe > 0",
+                    text = UniverseSelectionLabel.footer(showAllActive),
                     color = TextTertiary,
                     fontSize = 9.sp,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.testTag("universe_card_footer")
                 )
                 Text(
-                    text = "${screenedCoins.size} Verified",
+                    text = UniverseSelectionLabel.badge(visibleCoins.size),
                     color = BrandAccent,
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.testTag("universe_card_badge")
                 )
             }
         }
@@ -411,7 +562,9 @@ fun MlEnsembleWeightsCard(
     mountedModelIds: List<String> = emptyList(),
     modelStates: Map<String, ModelDownloadState> = emptyMap(),
     onDownloadModel: (String) -> Unit = {},
-    regimeStatus: String = "Not Fitted"
+    regimeStatus: String = "Not Fitted",
+    trainingStatus: String = "Idle",
+    onRunBackgroundTraining: () -> Unit = {}
 ) {
     // Rebalance so core members sum to the remaining budget after mounted TSFMs.
     val mutableModelState = modelState.copy()
@@ -421,7 +574,7 @@ fun MlEnsembleWeightsCard(
     val modelCount = weightedMembers.size
     // 3-4 members flex to the card width; 5 members keep their width and scroll.
     val scrollable = modelCount > 4
-    val memberColors = listOf(BrandAmber, BrandNeural, BrandAccent, Color(0xFF22D3EE), BrandBullish)
+    val memberColors = listOf(BrandAmber, BrandNeural, BrandAccent, Color(0xFF22D3EE), BrandBullish, Color(0xFFA78BFA))
 
     Box(
         modifier = Modifier
@@ -455,6 +608,28 @@ fun MlEnsembleWeightsCard(
                         modelStates = modelStates,
                         onDownloadModel = onDownloadModel
                     )
+                    // v1.1.3: midnight background training status; tap to run the same
+                    // shadow-train + hot-swap pass immediately.
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(BrandCard)
+                            .border(1.dp, BrandBorder, RoundedCornerShape(4.dp))
+                            .clickable { onRunBackgroundTraining() }
+                            .testTag("training_status_badge")
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = trainingStatus,
+                            color = if (trainingStatus.startsWith("Models Updated")) BrandBullish
+                            else if (trainingStatus.startsWith("Training")) BrandAmber
+                            else TextSecondary,
+                            fontSize = 8.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
@@ -657,6 +832,21 @@ object UniverseSelectionLabel {
 
     const val SCANNING = "Scanning Universe..."
     const val SELECT = "Select Coin..."
+    const val SCREENED_TITLE = "SCREENED UNIVERSE"
+    const val ALL_ACTIVE_TITLE = "ALL ACTIVE"
+    const val SCREENED_FOOTER = "Calmar > 0 & Sharpe > 0"
+    const val ALL_ACTIVE_FOOTER = "Active Pairs Only (Quant Bypassed)"
+
+    /** Dynamic card header: the quant screen off reads ALL ACTIVE. */
+    fun title(showAllActive: Boolean): String =
+        if (showAllActive) ALL_ACTIVE_TITLE else SCREENED_TITLE
+
+    /** Dynamic footer that states which filter produced the list. */
+    fun footer(showAllActive: Boolean): String =
+        if (showAllActive) ALL_ACTIVE_FOOTER else SCREENED_FOOTER
+
+    /** Dynamic badge counting the rows the chooser currently offers. */
+    fun badge(visibleCount: Int): String = "$visibleCount Verified"
 
     fun of(selectedSymbol: String, coins: List<ScreenedCoin>, liveSpotPrice: Double): String {
         if (selectedSymbol.isBlank()) {
@@ -666,6 +856,31 @@ object UniverseSelectionLabel {
         val rowPrice = coins.firstOrNull { it.symbol == selectedSymbol }?.lastPrice ?: 0.0
         val price = if (rowPrice > 0.0) rowPrice else liveSpotPrice
         return if (price > 0.0) "$symbol (${formatPrice(price)})" else symbol
+    }
+
+    /**
+     * v1.1.3: the rows the chooser offers under both switches.
+     *
+     * `showAllActive = false` applies the quant screen (Calmar > 0 and Sharpe > 0);
+     * `true` bypasses it and offers every active pair. The wallet cap narrows the
+     * result, and the selected coin is always kept so it cannot vanish on a filter
+     * change (C-99).
+     */
+    fun visible(
+        screens: List<ScreenedCoin>,
+        selectedSymbol: String,
+        under10Only: Boolean,
+        showAllActive: Boolean
+    ): List<ScreenedCoin> {
+        val quantFiltered = if (showAllActive) {
+            screens
+        } else {
+            screens.filter { it.calmarRatio > 0.0 && it.sharpeRatio > 0.0 }
+        }
+        val capped = if (!under10Only) quantFiltered else quantFiltered.filter { it.lastPrice <= 10.0 }
+        if (selectedSymbol.isBlank()) return capped
+        return if (capped.any { it.symbol == selectedSymbol }) capped
+        else screens.filter { it.symbol == selectedSymbol } + capped
     }
 
     fun dropdown(
@@ -679,3 +894,4 @@ object UniverseSelectionLabel {
         else coins.filter { it.symbol == selectedSymbol } + under
     }
 }
+

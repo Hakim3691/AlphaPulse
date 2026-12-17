@@ -40,8 +40,8 @@ enum class DecisionState {
  * it: §29 keeps the router replaceable, and this is an observation, not a switch.
  */
 enum class DecisionSource {
-    /** Cactus Needle 3 answered on device. */
-    NEEDLE3,
+    /** The AI Decision Engine (Cactus Needle 3) answered on device. */
+    AI_DECISION_ENGINE,
 
     /** The deterministic rules answered, by choice or as the fallback. */
     DETERMINISTIC

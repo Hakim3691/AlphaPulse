@@ -25,6 +25,9 @@ import dev.daemonlogic.alphapulse.data.model.ModelDownloadState
 import dev.daemonlogic.alphapulse.data.model.ModelDownloadStore
 import dev.daemonlogic.alphapulse.data.model.ModelFileLocator
 import dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
+import dev.daemonlogic.alphapulse.data.remote.NewsTickerFetcher
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveRuntime
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
 import dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
 import dev.daemonlogic.alphapulse.domain.quant.MarkovRegimeResult
@@ -73,6 +76,12 @@ data class AlphaPulseUiState(
     val screenedCoins: List<ScreenedCoin> = emptyList(),
     val selectedSymbol: String = "",
     val under10Only: Boolean = false,
+    /** v1.1.3: SHOW ALL — true bypasses the quant screen and offers every active pair. */
+    val showAllActive: Boolean = false,
+    /** v1.1.3: midnight background training badge (`Training (00:00 BG)...` / `Models Updated HH:MM`). */
+    val backgroundTrainingStatus: String = "Idle",
+    /** v1.1.3: active-coin news ticker (RSS headlines + aggTrade whale prints). */
+    val newsTickerText: String = "",
     val spotPrice: Double = 0.0,
     val spotChange: Double = 0.0,
     val high24h: Double = 0.0,
@@ -274,6 +283,25 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
             BackgroundEvaluationEngine.heartbeat.collect { heartbeat ->
                 val label = EvaluationContinuity.label(heartbeat, System.currentTimeMillis())
                 _uiState.update { it.copy(evaluationContinuity = label) }
+            }
+        }
+        viewModelScope.launch {
+            AdaptiveRuntime.status.collect { status ->
+                _uiState.update { it.copy(backgroundTrainingStatus = status.label()) }
+            }
+        }
+        // v1.1.3: active-coin news ticker, refreshed once a minute while the screen lives.
+        viewModelScope.launch {
+            delay(2_000)
+            while (isActive) {
+                val symbol = _uiState.value.selectedSymbol
+                if (symbol.isNotBlank()) {
+                    val text = runCatching { NewsTickerFetcher.fetchTicker(symbol) }.getOrDefault("")
+                    if (text.isNotBlank() && _uiState.value.selectedSymbol == symbol) {
+                        _uiState.update { it.copy(newsTickerText = text) }
+                    }
+                }
+                delay(AdaptiveConfig.NEWS_TICKER_REFRESH_MS)
             }
         }
         val mounted = EnsembleWeighting.mountedExtraIds(ModelDownloadStore.readyModelIds())
@@ -726,6 +754,31 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
+    /** v1.1.3: SHOW ALL toggle — reveal all active pairs or restore the quant screen. */
+    /** Manual trigger: run the same shadow-train + hot-swap pass the 00:00 worker runs. */
+    fun runBackgroundTrainingNow() {
+        viewModelScope.launch {
+            val swapped = AdaptiveRuntime.runNightlyTraining()
+            _uiState.update {
+                it.copy(
+                    snackbarMessage = if (swapped) {
+                        "Background training complete — models hot-swapped"
+                    } else {
+                        "Background training skipped — live models kept"
+                    }
+                )
+            }
+        }
+    }
+
+    fun toggleShowAllUniverse(enabled: Boolean) {
+        _uiState.update { it.copy(showAllActive = enabled) }
+        val filtered = getFilteredCoins()
+        if (filtered.isNotEmpty() && filtered.none { it.symbol == _uiState.value.selectedSymbol }) {
+            selectCoin(filtered.first().symbol)
+        }
+    }
+
     fun setHorizonFilter(filter: String) {
         _uiState.update { it.copy(horizonFilter = filter) }
     }
@@ -843,6 +896,22 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val context = getApplication<Application>().applicationContext
                 val file = File(context.cacheDir, "AlphaPulse_Filtered_Universe.csv")
+                // v1.1.3: the export respects both switches (SHOW ALL and <= $10 Only).
+                val rows = getFilteredCoins()
+                file.writeText(buildString {
+                    appendLine("symbol,lastPrice,calmarRatio,sharpeRatio,volume")
+                    rows.forEach { coin ->
+                        appendLine(
+                            listOf(
+                                coin.symbol,
+                                coin.lastPrice,
+                                coin.calmarRatio,
+                                coin.sharpeRatio,
+                                coin.volume
+                            ).joinToString(",")
+                        )
+                    }
+                })
                 if (file.exists()) {
                     val uri = FileProvider.getUriForFile(
                         context,
@@ -1000,10 +1069,15 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     fun getFilteredCoins(): List<ScreenedCoin> {
         val state = _uiState.value
-        return if (state.under10Only) {
-            state.screenedCoins.filter { it.lastPrice <= 10.0 }
-        } else {
+        val quant = if (state.showAllActive) {
             state.screenedCoins
+        } else {
+            state.screenedCoins.filter { it.calmarRatio > 0.0 && it.sharpeRatio > 0.0 }
+        }
+        return if (state.under10Only) {
+            quant.filter { it.lastPrice <= 10.0 }
+        } else {
+            quant
         }
     }
 }

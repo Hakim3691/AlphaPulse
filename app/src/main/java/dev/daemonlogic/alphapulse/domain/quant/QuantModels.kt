@@ -96,5 +96,10 @@ data class ModelState(
      * initialised to EnsembleWeighting.MOUNTED_MEMBER_WEIGHT on mount, then
      * adapted online by EnsembleWeighting.applySettledSgdStep.
      */
-    var weight5: Double = 0.0
+    var weight5: Double = 0.0,
+    /**
+     * Share of the mounted W6 Candlestick Engine (Kronos-small weights); 0.0
+     * until downloaded, then adapted online with the other members.
+     */
+    var weight6: Double = 0.0
 )

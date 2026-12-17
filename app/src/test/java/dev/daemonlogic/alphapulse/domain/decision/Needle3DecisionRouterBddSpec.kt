@@ -305,7 +305,7 @@ class Needle3DecisionRouterBddSpec {
 
         router.router(bullish)
 
-        assertEquals(DecisionSource.NEEDLE3, router.decisionSource)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE, router.decisionSource)
     }
 
     @Test

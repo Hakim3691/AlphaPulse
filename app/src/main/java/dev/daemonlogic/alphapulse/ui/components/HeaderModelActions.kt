@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Article
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.CandlestickChart
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -73,6 +74,15 @@ fun HeaderModelActions(
             label = "TimesFM-3.0",
             tag = "timesfm",
             onDownload = { onDownloadModel(ModelArtifacts.TIMESFM.modelId) }
+        )
+        // v1.1.3: W6 Candlestick Engine (Kronos-small) is an optional download.
+        HeaderModelIcon(
+            state = modelStates[ModelArtifacts.KRONOS.modelId]
+                ?: ModelDownloadState(ModelArtifacts.KRONOS.modelId),
+            icon = Icons.Rounded.CandlestickChart,
+            label = "Kronos-small",
+            tag = "kronos",
+            onDownload = { onDownloadModel(ModelArtifacts.KRONOS.modelId) }
         )
         // v1.1.0: News Catalyst Engine (DeBERTa-v3-xsmall) is an optional download.
         HeaderModelIcon(

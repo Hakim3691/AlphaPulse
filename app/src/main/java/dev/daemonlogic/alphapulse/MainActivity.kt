@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alphapulse.billing.SimulatedTraderManager
 import com.alphapulse.contract.ModuleInstallState
 import dev.daemonlogic.alphapulse.data.local.SharedPreferencesPaperTrialEvidenceStore
+import dev.daemonlogic.alphapulse.data.model.WorkManagerScheduler
 import dev.daemonlogic.alphapulse.engine.proactive.BaseViewHealthMonitor
 import dev.daemonlogic.alphapulse.engine.proactive.ProactiveEvidenceRuntime
 import dev.daemonlogic.alphapulse.service.AlphaPulseService
@@ -87,6 +88,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // v1.1.3: schedule the midnight (00:00 local) background training pass.
+        WorkManagerScheduler.scheduleMidnightTraining(applicationContext)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)

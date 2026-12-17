@@ -123,7 +123,7 @@ object StagingPrecondition {
     fun unobserved(): StagingPreconditionVerdict = evaluate(emptyMap())
 
     /** Model tiers that carry the TSFM block; a tri-factor ladder does not. */
-    val TSFM_MODEL_TYPES = setOf("Quad-Factor", "Penta-Factor")
+    val TSFM_MODEL_TYPES = setOf("Quad-Factor", "Penta-Factor", "Hexa-Factor")
 
     /** The window the §22 liquidation heatmap describes. */
     const val HEATMAP_FRESHNESS_MS = 24L * 60L * 60L * 1000L

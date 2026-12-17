@@ -210,7 +210,7 @@ class AssetEvaluationDecisionRecordBddSpec {
             "Newest first: ${rows.map { it.issuedTimestamp }}",
             rows.first().issuedTimestamp >= rows.last().issuedTimestamp
         )
-        assertEquals(DecisionSource.NEEDLE3.name, rows.first().source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE.name, rows.first().source)
         assertTrue(
             "Every stored state must be a real §29 outcome",
             rows.all { it.state in DecisionState.values().map { state -> state.name } }
@@ -232,7 +232,7 @@ class AssetEvaluationDecisionRecordBddSpec {
         // Read the verdict back from Room: the persisted row, not the caller's object,
         // is what an audit will see.
         val row = db.decisionRecordDao().getAllDecisionRecords().single()
-        assertEquals("A model-backed route must not be downgraded", DecisionSource.NEEDLE3.name, row.source)
+        assertEquals("A model-backed route must not be downgraded", DecisionSource.AI_DECISION_ENGINE.name, row.source)
         assertEquals("The engine's own score must be stored, not zeroed", 0.83, row.confidence, 1e-12)
         assertEquals("The model's route is the stored verdict", "STRONG_LONG", row.state)
         assertEquals(referenceHorizon, row.referenceHorizon)
@@ -241,7 +241,7 @@ class AssetEvaluationDecisionRecordBddSpec {
             "The model's derivation is kept: ${row.reason}",
             row.reason.contains("decide_strong_long") && row.reason.contains("both legs")
         )
-        assertEquals(DecisionSource.NEEDLE3, result.decision.source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE, result.decision.source)
         assertEquals(0.83, result.decision.confidence, 1e-12)
     }
 
@@ -261,7 +261,7 @@ class AssetEvaluationDecisionRecordBddSpec {
         assertEquals(1, updated.size)
         assertEquals(
             "The log must show the model as the author, not the rules",
-            DecisionSource.NEEDLE3.name,
+            DecisionSource.AI_DECISION_ENGINE.name,
             updated.single().source
         )
         assertEquals(0.74, updated.single().confidence, 1e-12)
@@ -288,7 +288,7 @@ class AssetEvaluationDecisionRecordBddSpec {
 
         assertEquals(1, btc.size)
         assertEquals(1, eth.size)
-        assertEquals(DecisionSource.NEEDLE3.name, btc.single().source)
+        assertEquals(DecisionSource.AI_DECISION_ENGINE.name, btc.single().source)
         assertEquals(0.77, btc.single().confidence, 1e-12)
         assertEquals(DecisionSource.DETERMINISTIC.name, eth.single().source)
         assertEquals("The rules carry no calibrated score", 0.0, eth.single().confidence, 0.0)

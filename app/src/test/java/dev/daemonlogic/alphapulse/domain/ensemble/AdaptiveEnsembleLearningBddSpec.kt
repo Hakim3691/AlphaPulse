@@ -14,7 +14,7 @@ import org.junit.Test
 class AdaptiveEnsembleLearningBddSpec {
 
     private fun ModelState.sum(): Double =
-        weightK + weightP + weightAlpha + weight4 + weight5
+        weightK + weightP + weightAlpha + weight4 + weight5 + weight6
 
     private fun assertNormalised(state: ModelState) {
         assertEquals(1.0, state.sum(), 1e-9)

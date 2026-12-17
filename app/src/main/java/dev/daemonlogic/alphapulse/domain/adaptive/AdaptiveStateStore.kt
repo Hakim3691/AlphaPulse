@@ -11,6 +11,7 @@ data class AdaptiveStateSnapshot(
     val weightAlpha: Double,
     val weight4: Double,
     val weight5: Double,
+    val weight6: Double,
     val mode: String,
     val regimeMeans: DoubleArray,
     val regimeVariances: DoubleArray,
@@ -43,6 +44,7 @@ object AdaptiveStateStore {
             appendLine("weightAlpha=${num(modelState.weightAlpha)}")
             appendLine("weight4=${num(modelState.weight4)}")
             appendLine("weight5=${num(modelState.weight5)}")
+            appendLine("weight6=${num(modelState.weight6)}")
             appendLine("mode=${modelState.mode}")
             appendLine("regimeMeans=${join(regime.exportMeans())}")
             appendLine("regimeVariances=${join(regime.exportVariances())}")
@@ -91,6 +93,7 @@ object AdaptiveStateStore {
             weightAlpha = values["weightAlpha"]?.toDoubleOrNull() ?: return null,
             weight4 = values["weight4"]?.toDoubleOrNull() ?: return null,
             weight5 = values["weight5"]?.toDoubleOrNull() ?: return null,
+            weight6 = values["weight6"]?.toDoubleOrNull() ?: 0.0,
             mode = values["mode"] ?: "Baseline Init",
             regimeMeans = regimeMeans,
             regimeVariances = regimeVariances,
@@ -119,6 +122,7 @@ object AdaptiveStateStore {
         modelState.weightAlpha = snapshot.weightAlpha
         modelState.weight4 = snapshot.weight4
         modelState.weight5 = snapshot.weight5
+        modelState.weight6 = snapshot.weight6
         modelState.mode = snapshot.mode
         regime.restore(snapshot.regimeMeans, snapshot.regimeVariances)
         metaLabeler.restore(snapshot.meta)

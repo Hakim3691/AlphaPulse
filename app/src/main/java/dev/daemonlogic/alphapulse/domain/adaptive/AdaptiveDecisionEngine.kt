@@ -109,7 +109,7 @@ object AdaptiveDecisionEngine {
 
         // Only a model proposal passes through the meta-label gate; the
         // deterministic rules already are the fallback and keep their verdict.
-        if (proposal.source != DecisionSource.NEEDLE3) {
+        if (proposal.source != DecisionSource.AI_DECISION_ENGINE) {
             return AdaptiveDecision(
                 state = proposal.state,
                 confidence = proposal.confidence,
@@ -127,7 +127,7 @@ object AdaptiveDecisionEngine {
             return AdaptiveDecision(
                 state = proposal.state,
                 confidence = calibrated,
-                source = DecisionSource.NEEDLE3,
+                source = DecisionSource.AI_DECISION_ENGINE,
                 reason = "${proposal.reason} [AI Decision Engine calibrated ${format(calibrated)} " +
                     ">= ${format(threshold)} act threshold, $regimeLabel]",
                 newsVeto = newsVeto,

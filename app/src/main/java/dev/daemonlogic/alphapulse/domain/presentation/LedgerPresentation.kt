@@ -48,7 +48,7 @@ object TokenizedReason {
      * D1 exists to remove.
      */
     fun modelOf(source: String): String = when (source) {
-        "NEEDLE3" -> "N3"
+        "NEEDLE3", "AI_DECISION_ENGINE" -> "N3"
         "DETERMINISTIC" -> "RULES"
         else -> source.trim().take(4).uppercase(Locale.US).ifBlank { "N3" }
     }
@@ -65,7 +65,8 @@ object TokenizedReason {
 
     /** The fallback actually used once the gate refused the proposal. */
     fun fallbackOf(source: String, state: String, confidence: Double): String {
-        val refusal = source == "NEEDLE3" && state != "NEUTRAL" && state != "NO_TRADE" &&
+        val refusal = (source == "NEEDLE3" || source == "AI_DECISION_ENGINE") &&
+            state != "NEUTRAL" && state != "NO_TRADE" &&
             confidence >= GATE_THRESHOLD
         return if (refusal) "Needle 3" else "Rules"
     }

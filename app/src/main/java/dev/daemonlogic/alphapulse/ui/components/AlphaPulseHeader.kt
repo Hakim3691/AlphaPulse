@@ -137,7 +137,9 @@ fun AlphaPulseHeader(
     onMenuOpenChange: (Boolean) -> Unit = {},
     vip: VipHeaderState? = null,
     /** C-63: the venue advisories in force, printed once on line 4's marquee. */
-    advisories: List<String> = emptyList()
+    advisories: List<String> = emptyList(),
+    /** v1.1.3: active-coin news ticker; hidden when blank. */
+    newsTicker: String = ""
 ) {
     val hrs = sessionElapsedSeconds / 3600
     val mins = (sessionElapsedSeconds % 3600) / 60
@@ -350,6 +352,9 @@ fun AlphaPulseHeader(
             // Line 4 — the status ticker: one scrolling track with edge fades carrying the
             // status strip and every venue advisory in force (C-63).
             StatusTicker(vip = vip, advisories = advisories)
+
+            // v1.1.3: active-coin news ticker under the status strip.
+            NewsTickerBar(text = newsTicker)
         }
     }
 }

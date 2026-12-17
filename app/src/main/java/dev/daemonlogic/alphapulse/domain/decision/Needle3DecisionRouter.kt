@@ -153,7 +153,7 @@ class Needle3DecisionRouter(
         // the grammar-constrained call is still honoured, and saying so beats
         // pretending a calibrated number exists.
         decisionConfidence = (confidence ?: UNSCORED_CONFIDENCE).coerceIn(0.0, 1.0)
-        decisionSource = DecisionSource.NEEDLE3
+        decisionSource = DecisionSource.AI_DECISION_ENGINE
         lastReason = buildString {
             append("AI Decision Engine: ")
             append(toolName)

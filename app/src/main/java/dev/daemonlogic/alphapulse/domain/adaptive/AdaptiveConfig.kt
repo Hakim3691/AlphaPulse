@@ -67,6 +67,14 @@ object AdaptiveConfig {
     const val NEWS_SENTIMENT_VETO_THRESHOLD: Double = -0.60
     const val NEWS_KEYWORD_WEIGHT: Double = 0.85
 
+    // ---- Active-coin news ticker (v1.1.3) -----------------------------------
+    /** Notional in USD above which one aggTrade prints as a whale. */
+    const val WHALE_TRADE_USD_THRESHOLD: Double = 250_000.0
+    /** Number of headlines shown on the header ticker. */
+    const val NEWS_TICKER_MAX_ITEMS: Int = 5
+    /** How often the ticker refreshes while the screen is visible. */
+    const val NEWS_TICKER_REFRESH_MS: Long = 60_000L
+
     // ---- Liquidity Execution Engine (DeepLOB packaged module) ---------------
     const val LIQUIDITY_MODEL_ID: String = "liquidity_execution"
     const val REGIME_MODEL_ID: String = "market_regime"

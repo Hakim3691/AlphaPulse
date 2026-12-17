@@ -303,12 +303,13 @@ internal object DecisionLogText {
         if (confidence > 0.0) String.format(Locale.US, "%.2f", confidence) else "UNSCORED"
 
     fun sourceLabel(source: String): String = when (source) {
-        "NEEDLE3" -> "NEEDLE 3"
+        "NEEDLE3", "AI_DECISION_ENGINE" -> "AI DECISION ENGINE"
         "DETERMINISTIC" -> "RULES"
         else -> source.ifBlank { "--" }
     }
 
-    fun answeredOnDevice(source: String): Boolean = source == "NEEDLE3"
+    fun answeredOnDevice(source: String): Boolean =
+        source == "NEEDLE3" || source == "AI_DECISION_ENGINE"
 
     /** What a still-pending verdict reads: live, or waiting behind a newer call. */
     const val IN_FORCE: String = "IN FORCE"

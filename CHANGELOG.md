@@ -8,6 +8,61 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.3] — 2026-12-17
+
+v1.1.3 delivers the six-engine ensemble (W1–W6), the renamed AI Decision Engine
+attribution, the active-coin news ticker, midnight background training with
+zero-downtime hot-swap, the Coin Universe card overhaul, and the focus on honest
+per-engine telemetry.
+
+### Added
+
+- **W6 Candlestick Engine (Kronos-small).** The ensemble now mounts a sixth member,
+  `Candlestick Engine` (W6), backed by the external `NeoQuasar/Kronos-small`
+  checkpoint (98,980,656 bytes, sha-256 `b082dfcb…3c3e020`, pinned in
+  `ModelArtifacts.KRONOS` and verified by the published-artifact contract test).
+  The on-device reader extracts classic candlestick structures (engulfing, hammer,
+  shooting star, doji, momentum) and contributes a per-minute drift only while the
+  weights are mounted; an unmounted W6 stays excluded (`W6 = 0.000`).
+- **Six-member rebalancing.** `EnsembleWeighting` supports up to six members
+  (ΣW = 1.000), with `HEXA-FACTOR` / `Hexa-Factor` labels, AdamW and multiplicative
+  weights updates over all six shares, and the state file now persists `weight6`
+  (older files restore with `weight6 = 0.0`).
+- **Active-coin news ticker.** A header ticker pulls the public RSS wires (CoinDesk,
+  Cointelegraph, The Block, CryptoSlate), filters headlines to the active coin plus
+  market-wide macro terms, and detects whale prints on the Binance aggTrade tape
+  above the configured USD threshold. It refreshes once a minute and hides when
+  there is nothing relevant.
+- **Midnight background training with zero-downtime hot-swap.** A WorkManager job
+  scheduled for the next local 00:00 (and repeatable from the ensemble card badge)
+  trains a shadow copy of the ensemble weights and regime emissions, validates every
+  invariant (finite, non-negative, ΣW = 1.000), checkpoints the state file, then
+  swaps the live objects. A failed shadow pass leaves live models untouched and the
+  badge reads `Update Failed (kept live)`.
+- **Coin Universe card controls.** `SHOW ALL` toggles between the quant screen
+  (`Calmar > 0 & Sharpe > 0`) and every active pair; the chooser is now a searchable
+  combobox with Up/Down/Enter/Escape keyboard navigation; the export is labelled
+  `ACTIVE UNIVERSE` and its CSV respects both switches; the header, footer and
+  badge update dynamically and the selected coin is always kept (C-99).
+
+### Changed
+
+- **Strict two-word engine labels.** W4 reads `Price Engine`, W5 `Trajectory
+  Engine`, W6 `Candlestick Engine`; the ensemble card adds the sixth weight colour.
+- **Decision attribution renamed.** `DecisionSource.NEEDLE3` is now
+  `DecisionSource.AI_DECISION_ENGINE` across production code, tests and ledger
+  presentation; legacy `NEEDLE3` ledger rows still render correctly.
+- **Model health telemetry** now has eleven rows (W1–W6 plus the AI Decision Engine,
+  River meta-labeler, Market Regime, Liquidity Execution and News Catalyst engines),
+  with the W6 row reporting its real heuristic/mounted state.
+- **Staging prerequisite** recognises the `Hexa-Factor` ensemble tier as a TSFM tier.
+
+### Verified
+
+- New BDD specs: `SixEngineEnsembleBddSpec`, `DecisionGateBddSpec`,
+  `BackgroundTrainingBddSpec`, `NewsTickerBddSpec`, `CandlestickPatternEngineBddSpec`,
+  plus extended universe-card and ensemble scenarios.
+
 ## [1.1.2] — 2026-12-16
 
 Patch release: fixed W1–W5 weight display (ΣW normalizes to 100.0%), wired Order Book imbalance / LOB Pain and rolling volume Delta into LIVE EVIDENCE, populated Replay KEY PERFORMANCE OUTPUTS after stress-test completions, removed duplicate PRE-FLIGHT HARDWARE DIAGNOSTICS and SESSION API KEY MANAGER cards, fixed API Key Manager fields, fixed vertical spacing and right-edge text wrapping/clipping, surfaced CoinGlass latency ≥4000 ms and thermal throttle state, updated unit tests and BDD scenarios, and committed GitHub release v1.1.2.

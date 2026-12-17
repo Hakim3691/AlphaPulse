@@ -108,7 +108,8 @@ fun AlphaPulseScreen(
                     htfProgress = ReadinessProgress.badge("HTF", uiState.isHTFReady, uiState.htfSettled),
                     evaluationContinuity = uiState.evaluationContinuity,
                     onMenuOpenChange = { chrome.pin(it) },
-                    advisories = advisories
+                    advisories = advisories,
+                    newsTicker = uiState.newsTickerText
                 )
             }
 
@@ -252,6 +253,10 @@ private fun AlphaPulseAnalysis(
                 under10Only = uiState.under10Only,
                 onSelectCoin = { viewModel.selectCoin(it) },
                 onToggleUnder10 = { viewModel.toggleUnder10Only(it) },
+                showAllActive = uiState.showAllActive,
+                onToggleShowAll = { viewModel.toggleShowAllUniverse(it) },
+                trainingStatus = uiState.backgroundTrainingStatus,
+                onRunBackgroundTraining = { viewModel.runBackgroundTrainingNow() },
                 spotPrice = uiState.spotPrice,
                 spotChange = uiState.spotChange,
                 high24h = uiState.high24h,
