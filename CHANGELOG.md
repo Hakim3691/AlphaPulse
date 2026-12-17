@@ -8,6 +8,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.8] — 2026-12-17
+
+v1.1.8 delivers Chunk 4: Audit/Guardrails/Telemetry tab refinements, leftover copy cleanup, and the Model & Engine Audit Table.
+
+### Added
+
+- **V118Chunk4BddSpec.** New BDD spec covering AI_DECISION_ENGINE ledger recording/filtering, deduplicated Guardrails sections and API key field bindings, latency/thermal pills, Telemetry row spacing/single-line alignment, and leftover Dashboard/Replay copy cleanups.
+- **Model & Engine Audit Table.** Complete audit table in `ModelHealth.kt` covering W1–W6 (Momentum, Context, Anomaly, Price, Trajectory, Candlestick), AI Decision Engine (Cactus Needle 3), River Meta-Labeler, Market Regime Engine (3-state Gaussian HMM), Liquidity Execution Engine (DeepLOB), and News Catalyst Engine (DeBERTa-v3-xsmall) — each with backend/runtime, arm64-v8a status, real_model vs fallback status, and invocation call site.
+
+### Fixed
+
+- **Audit tab.** AI_DECISION_ENGINE decisions and model-attribution metadata recorded and filterable in TRADE DECISIONS LEDGER. Deduplicated redundant count/ordering headers (NEWEST 200 OF 200 / ALL 200). Reduced repetitive CAMPAIGN STAGED / truncated ST... noise.
+- **Guardrails tab.** No duplicate PRE-FLIGHT HARDWARE DIAGNOSTICS or SESSION API KEY MANAGER blocks. Verified Binance API Key, Binance API Secret, and Unlock In-Memory Trade Session bindings. Clear 4000 ms latency and Thermal Throttle diagnostics with concise copy.
+- **Telemetry tab.** Fixed excessive vertical spacing between rows (reduced from 8dp to 4dp). Eliminated right-edge single-character vertical text wrapping (softWrap = false + maxLines = 1). Verified clean label-to-value alignment via weight(1f).
+- **Dashboard tab.** Removed stale session/OI notes and repetitive SUPPRESSED (GUARDRAIL) / resting-order prose across campaign cards.
+- **Replay tab.** Condensed repetitive 3-part scenario descriptions to concise single-sentence descriptions.
+
+### Verified
+
+- BDD specs: `V118Chunk4BddSpec` (20 tests), all existing specs pass.
+- `check_integrity.py` passes (767 files inspected).
+- `assembleDebug` succeeds.
+- All unit/BDD tests pass.
+
+---
+
 ## [1.1.7] — 2026-12-17
 
 v1.1.7 delivers Chunk 3: RAM Spike fixes, mobile responsiveness polish, and Alpha Pulse / Dashboard / Replay tab refinements.

@@ -65,7 +65,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .padding(14.dp)
             .testTag("proactive_telemetry_tab"),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         item {
             TelemetryHeader(health = health, isLiveUniverse = state.isLiveUniverse)
@@ -85,7 +85,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                     Metric("COINGLASS PING", pingLabel(health.coinglassPingMs), pingColor(health.coinglassPingMs, health.isLatencySpike)),
                     Metric("BOOK SPREAD", String.format(Locale.US, "%.2f bps", health.spreadBps), CyanAccent)
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 MetricRow(
                     Metric(
                         "FEED AGE",
@@ -99,7 +99,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                     ),
                     Metric("RAM", "${health.availableRamMb} MB", if (health.isRamConstrained) AmberWarning else SlateTextPrimary)
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 MetricRow(
                     // C-78: provenance, with the proven/screened count — not a bare
                     // SEED/LIVE that contradicts three active strategies.
@@ -191,7 +191,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                         if (risk.dailyPnLUsd >= 0.0) EmeraldBull else CrimsonBear
                     )
                 )
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 MetricRow(
                     Metric("DAILY STOP", "${risk.dailyLossLimitR}R", AmberWarning),
                     Metric(

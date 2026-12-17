@@ -147,7 +147,7 @@ private fun AuditLedgerSummary(entries: List<AuditLogEntry>, filter: AuditLedger
     ) {
         Column {
             Text(
-                text = "TRADE DECISIONS LEDGER",
+                text = "TRADE DECISIONS LEDGER · AI_DECISION_ENGINE",
                 color = CyanAccent,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
