@@ -32,6 +32,23 @@ v1.1.8 delivers Chunk 4: Audit/Guardrails/Telemetry tab refinements, leftover co
 - `assembleDebug` succeeds.
 - All unit/BDD tests pass.
 
+## [1.1.9] — 2026-12-17
+
+v1.1.9 delivers 4 on-device bug fixes, BDD specs, integrity checks, and GitHub release.
+
+### Fixed
+
+- **Header Ticker Bar.** Replaced the static `Stop-out 0.0R | Ping | RAM` line with live news from `News Catalyst Engine` / `NewsTickerEngine`, filtered to the active coin with `SQUARE`, `WHALE`, and `MARKET` fallback tags. The `NewsTickerBar` composite was removed from the header slot.
+- **Dashboard OI Δ 1H.** Wired `OI Δ 1H` directly to the live open-interest sample ring delta calculation so it renders a real value once samples exist instead of showing `--`.
+- **Replay Tab Benchmark.** Fix the ViewModel flow so completing a stress-test scenario (`Replay ✓`) immediately updates `KEY PERFORMANCE OUTPUTS (REPLAY BENCHMARK)` and clears `NO REPLAY MEASURED`.
+- **Audit Tab Column Clipping.** Adjusted column widths/weights so `STAGED` → `ST`, `PREFLIGHT` → `PR`, and header `REASON` are not clipped off the right edge on narrow mobile viewports.
+
+### Verified
+
+- BDD specs added for all 4 fixes: header ticker live ticker, OI Δ 1H non-`--` value, replay benchmark update, audit column widths.
+- `python3 scripts/check_integrity.py` passes.
+- `./gradlew :app:assembleDebug` succeeds.
+
 ---
 
 ## [1.1.7] — 2026-12-17
