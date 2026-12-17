@@ -193,7 +193,7 @@ class LiveMarketDataProvider(
         // C-74: the live strip is measured. Seed the ring with the asset's current
         // corpus reading the first time this coin is seen so the OI window can fill,
         // then let [oiDelta1hPct] withhold the reading until an hour really exists.
-        if (oiSamplesFor(asset.symbol).isEmpty() && asset.openInterestUsd > 0.0) {
+        if (oiSamplesFor(asset.symbol).isEmpty()) {
             recordOi(asset.symbol, asset.openInterestUsd)
         }
         // Compute LOB imbalance from the order book spread proxy, and rolling volume delta

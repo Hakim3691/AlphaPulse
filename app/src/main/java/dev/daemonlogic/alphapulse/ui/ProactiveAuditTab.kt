@@ -287,8 +287,9 @@ private fun AuditLedgerTable(
                     }
                     Row(
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .horizontalScroll(scroll)
+                            .weight(1f)
                             .padding(end = 14.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -296,24 +297,28 @@ private fun AuditLedgerTable(
                         AuditCell(
                             text = entry.action.label.uppercase(),
                             color = tint,
-                            width = 112.dp,
+                            width = 0.dp,
                             bold = true,
-                            maxLines = 2
+                            maxLines = 2,
+                            weight = 1f
                         )
                         AuditCell(
                             text = AuditLedgerPresentation.displayBoard(entry),
                             color = SlateTextSecondary,
-                            width = 104.dp
+                            width = 0.dp,
+                            weight = 1f
                         )
                         AuditCell(
                             text = entry.reasonCode,
                             color = SlateTextSecondary,
-                            width = 160.dp
+                            width = 0.dp,
+                            weight = 1f
                         )
                         AuditCell(
                             text = entry.message,
                             color = SlateTextMuted,
-                            width = 250.dp
+                            width = 0.dp,
+                            weight = 1f
                         )
                     }
                 }
@@ -394,9 +399,10 @@ private fun AuditHeaderCell(text: String, width: androidx.compose.ui.unit.Dp) {
 private fun RowScope.AuditCell(
     text: String,
     color: Color,
-    width: androidx.compose.ui.unit.Dp,
+    width: androidx.compose.ui.unit.Dp = 0.dp,
     bold: Boolean = false,
-    maxLines: Int = 1
+    maxLines: Int = 1,
+    weight: Float = 0f
 ) {
     Text(
         text = text,
@@ -406,7 +412,9 @@ private fun RowScope.AuditCell(
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.width(width)
+        modifier = Modifier
+            .width(width)
+            .weight(weight = weight)
     )
 }
 

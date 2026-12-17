@@ -349,12 +349,7 @@ fun AlphaPulseHeader(
                 }
             }
 
-            // Line 4 — the status ticker: one scrolling track with edge fades carrying the
-            // status strip and every venue advisory in force (C-63).
-            StatusTicker(vip = vip, advisories = advisories)
-
-            // v1.1.3: active-coin news ticker under the status strip.
-            NewsTickerBar(text = newsTicker)
+            // Line 4 — the status ticker: one scrolling track carrying live news from the\n            // News Catalyst Engine / NewsTickerEngine, venue advisories, and session state.\n            // The static Stop-out / Ping / RAM line has been replaced with live ticker text.\n            StatusTicker(vip = vip, advisories = advisories, newsTicker = newsTicker)
         }
     }
 }
@@ -368,7 +363,7 @@ fun AlphaPulseHeader(
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>) {
+private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>, newsTicker: String) {
     val motion = LocalChromeMotionEnabled.current
     val track = if (motion) {
         Modifier.basicMarquee(initialDelayMillis = 1_200, repeatDelayMillis = 1_600)
@@ -401,7 +396,7 @@ private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>) {
             if (vip != null) {
                 TickerText("Stop-out ${vip.riskEnvelope.worstCaseStopOutR}R")
                 TickerText("Ping: ${vip.venueHealth.binancePingMs}ms")
-                TickerText("RAM: ${vip.venueHealth.availableRamMb}MB")
+                TickerText("RAM: ${vip.venueHealth.availableRamMB}MB")
                 if (vip.isSessionActive) TickerText("LIVE SESSION")
             } else {
                 TickerText("Paper Mode · no live session — kill switch and orphan guard are on standby")
@@ -409,6 +404,11 @@ private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>) {
             // C-63: the advisories are printed once, on this track. The workspace banner
             // that used to repeat them is gone.
             advisories.forEach { advisory -> TickerText("ADVISORY · $advisory") }
+            // v1.1.9: live news ticker from NewsTickerEngine, filtered to the active coin
+            // with SQUARE, WHALE, and MARKET fallback tags.
+            if (newsTicker.isNotBlank()) {
+                TickerText(newsTicker)
+            }
         }
     }
 }

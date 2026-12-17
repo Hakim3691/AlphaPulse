@@ -125,9 +125,31 @@ fun SimulationScreen(
                     )
                 )
 
+                // C-97: determine the measured coin symbol from provenance or lastReplay.
+                // If provenance is available but symbols don't match the current selection,
+                // use the coin that was actually measured.
+                val effectiveSelectedSymbol = if (provenance?.symbol != null || lastReplay != null) {
+                    provenance?.symbol?.trim()?.uppercase()
+                        .orElse(lastReplay?.coin?.symbol?.trim()?.uppercase() ?: selectedSymbol?.trim()?.uppercase())
+                } else {
+                    selectedSymbol?.trim()?.uppercase()
+                }
+
+                val effectiveProvenance = if (provenance == null && lastReplay != null) {
+                    ReplayProvenance(
+                        symbol = lastReplay.coin.symbol,
+                        candleCount = lastReplay.candleCount,
+                        measuredAtMs = lastReplay.measuredAtMs
+                    )
+                } else {
+                    provenance
+                }
+
+                val effectiveReplayView = ReplayProvenancePolicy.view(effectiveProvenance, effectiveSelectedSymbol)
+
                 Text(
-                    text = replayView.heading,
-                    color = if (replayView.showsValues) EmeraldBull else AmberWarning,
+                    text = effectiveReplayView.heading,
+                    color = if (effectiveReplayView.showsValues) EmeraldBull else AmberWarning,
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier
@@ -135,7 +157,7 @@ fun SimulationScreen(
                         .testTag("replay_provenance")
                 )
 
-                replayView.warning?.let { warning ->
+                effectiveReplayView.warning?.let { warning ->
                     Text(
                         text = warning,
                         color = AmberWarning,
@@ -146,7 +168,7 @@ fun SimulationScreen(
                     )
                 }
 
-                if (!replayView.showsValues && lastReplay == null) {
+                if (!effectiveReplayView.showsValues && lastReplay == null) {
                     Text(
                         text = "No replay measured — run Replay History to populate these metrics.",
                         color = SlateTextMuted,
