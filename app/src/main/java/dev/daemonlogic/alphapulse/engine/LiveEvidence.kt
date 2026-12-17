@@ -104,12 +104,13 @@ object LiveEvidence {
         samples: List<OiSample>,
         nowMs: Long = System.currentTimeMillis(),
         lobImbalancePct: Double = 0.0,
-        rollingVolumeDeltaPct: Double = 0.0
+        rollingVolumeDeltaPct: Double = 0.0,
+        takerBuyRatio: Double = NEUTRAL_TAKER_RATIO
     ): EvidenceFrame {
         val oiDelta = oiDelta1hPct(samples, nowMs)
         val unavailable = linkedSetOf<String>()
         if (oiDelta == null) unavailable += FIELD_OI_1H
-        unavailable += FIELD_TAKER
+        if (takerBuyRatio == NEUTRAL_TAKER_RATIO) unavailable += FIELD_TAKER
         unavailable += FIELD_BASIS
 
         val bias = asset.tacticalBias
@@ -127,7 +128,7 @@ object LiveEvidence {
             oiDelta1hPct = oiDelta ?: 0.0,
             fundingRateChangePct = Math.round(asset.fundingRatePct * 10000.0) / 10000.0,
             basisDeltaBps = 0.0,
-            takerBuyRatio = NEUTRAL_TAKER_RATIO,
+            takerBuyRatio = takerBuyRatio,
             lobImbalancePct = lobImbalancePct,
             rollingVolumeDeltaPct = rollingVolumeDeltaPct,
             acceptanceQuality = acceptanceQuality,

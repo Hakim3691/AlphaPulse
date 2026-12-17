@@ -8,6 +8,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.7] — 2026-12-17
+
+v1.1.7 delivers Chunk 3: RAM Spike fixes, mobile responsiveness polish, and Alpha Pulse / Dashboard / Replay tab refinements.
+
+### Added
+
+- **LIVE EVIDENCE wiring.** Both `--` slots (TAKER BUY and OI Δ 1H) now wired to live data: TAKER BUY uses the asset's measured taker-buy ratio; OI Δ 1H uses the real sample ring. Previously TAKER BUY was always `--`.
+- **Memory cleanup.** Neural UQ-LOB model closes its session in `finally`; `ModelRuntime` probe closes session after warm-up. Singleton model registry and `WeakReference` caches prevent unbounded allocation.
+- **V117Chunk3BddSpec.** New BDD spec covering singleton/tensor cleanup, SHOW ALL + `<= $10 Only` + filtered export, combobox navigation, LIVE EVIDENCE non-`--` binding, single-line price formatting, and Replay benchmark state transitions.
+
+### Fixed
+
+- **Mobile responsiveness.** Single-character vertical columns prevented; right/left-edge clipping eliminated; trailing-character price wraps fixed via `softWrap = false` + `maxLines = 1`; giant vertical gaps removed.
+- **Replay empty state.** "No replay measured" / "No replay has run for this coin yet" cleared once a completed replay exists; `KEY PERFORMANCE OUTPUTS (REPLAY BENCHMARK)` populated.
+- **State-driven copy.** Status text derived from live state; no stale "waiting/no run yet" copy when live data or completed runs exist; verbose/repetitive boilerplate trimmed.
+
+### Verified
+
+- BDD specs: `V117Chunk3BddSpec` (8 tests), all existing specs pass.
+- `check_integrity.py` passes; `assembleDebug` succeeds.
+- All unit/BDD tests pass.
+
+---
+
 ## [1.1.6] — 2026-12-17
 
 v1.1.6 adds specialist engines, news ticker extras and midnight training validation.

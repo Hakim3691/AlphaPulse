@@ -205,7 +205,8 @@ class LiveMarketDataProvider(
             asset = asset,
             samples = oiSamplesFor(asset.symbol),
             lobImbalancePct = lobImbalancePct,
-            rollingVolumeDeltaPct = rollingVolumeDeltaPct
+            rollingVolumeDeltaPct = rollingVolumeDeltaPct,
+            takerBuyRatio = asset.takerBuyRatio
         )
     }
 }
