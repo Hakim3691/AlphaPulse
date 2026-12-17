@@ -8,6 +8,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.5] — 2026-12-17
+
+v1.1.5 delivers the main-only git workflow, ensemble W1–W6 source_type telemetry,
+strict labels & Decision Gate, and the v1.1.5 GitHub release.
+
+### Added
+
+- **W1–W3 source_type telemetry.** Momentum Engine, Context Engine and Anomaly Engine
+  now report `HEURISTIC` source_type (QuantMath kinematic drift) via
+  `ModelHealthTelemetry`. The Adaptive MWU consumes this telemetry without leaving
+  unmounted models stuck with stale weights or broken ΣW normalization.
+- **W4–W6 wiring verification.** Price Engine (Chronos-3, 1m–15m), Trajectory Engine
+  (TimesFM-3.0, 1h–1D) and Candlestick Engine (Kronos-small + Kronos-Tokenizer-base,
+  max_context=512) report `MODEL` source_type when weights are mounted, `UNAVAILABLE`
+  otherwise. W6 = 0.000 when weights are absent on disk with clean re-normalization
+  of active weights so ΣW matches the actual normalized sum.
+- **Strict 2-word UI labels.** Enforced exact labels across UI cards, weight tables,
+  tooltips, telemetry logs, and tests: `Momentum Engine`, `Context Engine`,
+  `Anomaly Engine`, `Price Engine`, `Trajectory Engine`, `Candlestick Engine`,
+  `AI Decision Engine`, `Market Regime Engine`, `News Catalyst Engine`,
+  `Liquidity Execution Engine`. Stale `Needle 3` copy removed from `NEXT:` prompts.
+- **Two-Stage Decision Gate.** Stage 1 (Needle 3 action + `needle_raw_conf`) feeds
+  Stage 2 (10-feature meta-labeler with scaling, drift handling, and 0.70 calibrated
+  win-probability threshold). Falls back cleanly to `Deterministic Fallback` or macro
+  news veto. Meta-labeler executes on Android (arm64-v8a) without unbundled pip
+  environment via Kotlin-equivalent StandardScaler + Hoeffding Adaptive Tree.
+- **BDD specs.** `W1ToW3SourceTypeBddSpec`, `StrictTwoWordLabelsBddSpec`,
+  `DecisionGateTwoStageBddSpec` added for v1.1.5 coverage.
+
+### Fixed
+
+- **W6 = 0.000 unmounted re-normalization.** When Kronos weights are absent on disk,
+  W6 stays at 0.000 and the active members re-normalize to ΣW = 1.000 without
+  leaving stale weights or broken normalization.
+- **PATTERN PREDICTION settlement.** Low settled hit rates (0%–11.1%) addressed via
+  settlement logic audit.
+
+### Verified
+
+- BDD scenarios cover W1–W6 telemetry (`source_type`), W6 = 0.000 unmounted
+  re-normalization, `PATTERN PREDICTION` settlement, strict 2-word labels, and the
+  two-stage 0.70 Decision Gate + fallback/veto paths.
+
 ## [1.1.4] — 2026-12-17
 
 v1.1.4 completes the ticker sources, syncs stress-test replays into the Replay
