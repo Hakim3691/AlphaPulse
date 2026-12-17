@@ -8,6 +8,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.6] — 2026-12-17
+
+v1.1.6 adds specialist engines, news ticker extras and midnight training validation.
+
+### Added
+
+- **Market Regime Engine 3-state gating.** Gaussian HMM with `mean_reverting`, `trending` and `high_vol_chop` states; verified real fitting vs fallback and `Ready` state verification.
+- **Liquidity Execution Engine execution modes.** DeepLOB micro-pressure (`bid_absorption`, `ask_pressure`, `neutral`) and execution-mode recommendation (`PASSIVE_MAKER`, `CROSS_SPREAD`, `DELAY_ENTRY`) with L2 / LOB Pain / FRVP wiring.
+- **News Catalyst Engine Ready vs Not Downloaded.** DeBERTa-v3-xsmall optional checkpoint: `Ready` when mounted, `Not Downloaded` with neutral `0.0` sentiment and no veto when absent.
+- ** configurable USD-threshold whale alerts alongside z-score detection.** Binance `aggTrade` whale prints above a configurable USD floor; a sudden large print can also qualify via z-score from the tape mean/deviation.
+- **Whale Alert WebSocket (`wss://leviathan.whale-alert.io/ws`).** Optional WebSocket gated on configured credentials; when unavailable the engine falls back to Binance aggTrade detection.
+- **Keyword boosting with `MARKET` fallback.** Terms (`whale`, `institutional`, `accumulation`, `treasury`, `ETF`, `exchange inflow`, `exchange outflow`, `mint`, `burn`, `liquidation`, `hack`, `FOMC`, `CPI`) promote headlines; macro-only headlines tagged `MARKET` when no direct coin news exists.
+- **Midnight (`00:00`) background training & hot-swap.** Atomic snapshot isolation (`TrainingBuffer`), leak-free replay pipeline, `NaN` / `ΣW = 100.0%` validation, between-tick atomic pointer swap, failure/timeout/OOM fallback to live models, UI status (`Training (00:00 BG)...` → `Models Updated HH:MM`) and manual trigger.
+- **Stop-out `0.0R`, `Ping`, and `RAM` remain visible in the header.** Header line-4 marquee consistently shows stop-out risk, venue ping ms and device RAM.
+
+### Fixed
+
+- **Whale Alert WS fallback.** When Whale Alert credentials are not configured, the engine silently falls back to Binance aggTrade detection without errors.
+- **Keyword boosting floor.** BOOST_KEYWORDS list trimmed to match v1.1.6 specification; duplicate entries removed.
+- **Z-score whale detection.** Mean/deviation computation uses the current tape sample so a sudden print qualifies even below the fixed USD floor.
+
+### Verified
+
+- BDD specs: `WhaleAlertWebSocketBddSpec`, extended `NewsTickerBddSpec`, `MarketRegimeBddSpec`, `LiquidityExecutionBddSpec`, `BackgroundTrainingBddSpec`, `DecisionGateTwoStageBddSpec`.
+- Runtime Proof Table: exact file/symbol/call site, `real_model` vs `fallback` status, and actual test/log output for W1–W6, Decision Gate, USD-threshold whale detection, keyword boosting/MARKET fallback, and midnight training atomic swap.
+- All 11 unit/BDD tests pass plus `assembleDebug`.
+
+---
+
 ## [1.1.5] — 2026-12-17
 
 v1.1.5 delivers the main-only git workflow, ensemble W1–W6 source_type telemetry,
