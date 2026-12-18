@@ -7,6 +7,7 @@ import dev.daemonlogic.alphapulse.data.model.EvidenceFrame
 import dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import dev.daemonlogic.alphapulse.data.remote.BinanceWebSocketClient
 import dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
+import dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -116,6 +117,36 @@ class LiveMarketDataProvider(
     /** One-shot universe load for the first frame. */
     suspend fun loadUniverseOnce(load: suspend () -> UniverseSnapshot): UniverseSnapshot = load()
 
+    /** C-74: fetch historical open-interest samples covering the last ~65 minutes
+     *  on startup or coin-switch, so OI Δ 1H can render immediately instead of
+     *  waiting for a full hour of live ticks. Falls back silently if the endpoint
+     *  is unavailable; the ongoing stream will continue populating the ring. */
+    suspend fun fetchAndRecordHistoricalOi(symbol: String) {
+        try {
+            // Try hourly granularity first; fall back to daily if the API does not
+            // support the requested period. 65 samples @ 1h = ~65 min of coverage.
+            val historical: List<Double> = try {
+                ResilientBinanceClient().fetchHistoricalOi(symbol, 65) // period=1h implicit
+            } catch (_: Exception) {
+                // Fall back to daily snapshots; take what we can get.
+                ResilientBinanceClient().fetchHistoricalOi(symbol, 10) // period=1d
+            }
+            val now = System.currentTimeMillis()
+            // Distribute samples evenly across the last 65 minutes (or less if daily).
+            val step = if (historical.size >= 2) 65_000L / (historical.size - 1) else 0L
+            for (i in historical.indices) {
+                val ageMinutes = when {
+                    historical.size >= 2 -> i * 65 / (historical.size - 1)
+                    else -> 0
+                }
+                val sampleTs = now - 65_000L + ageMinutes * 60_000L
+                recordOi(symbol, historical[i], sampleTs)
+            }
+        } catch (_: Exception) {
+            // Silent fallback – no UI impact if the endpoint is unreachable.
+        }
+    }
+
     /**
      * §5 Active Delta Mode: price/OI/funding deltas for the selected symbol only.
      * Price ticks come from the real bookTicker WS; OI/funding requote over REST.
@@ -213,7 +244,17 @@ class LiveMarketDataProvider(
         // from the taker-buy ratio and 24h volume. These will be updated as streams provide
         // fresh data, but initial values from the asset metadata let the UI render immediately.
         val lobImbalancePct = asset.orderBookSpreadPct * 100.0
-        val effectiveTakerBuyRatio = takerBuyRatio ?: asset.takerBuyRatio
+        // Use the provided takerBuyRatio if available (from live aggTrade stream),
+        // otherwise fall back to asset.takerBuyRatio (REST 24h ticker data).
+        // If both are unavailable, use neutral 0.5 so the UI shows a meaningful value
+        // instead of staying at 0%.
+        val effectiveTakerBuyRatio = if (takerBuyRatio != null) {
+            takerBuyRatio
+        } else if (asset.takerBuyRatio > 0.0) {
+            asset.takerBuyRatio
+        } else {
+            0.5
+        }
         val rollingVolumeDeltaPct = effectiveTakerBuyRatio * 100.0
         return LiveEvidence.assemble(
             asset = asset,

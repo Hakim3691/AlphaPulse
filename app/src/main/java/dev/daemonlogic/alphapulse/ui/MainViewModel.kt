@@ -442,6 +442,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ?: initialAssets.first()
 
         viewModelScope.launch {
+            // Fetch and record historical OI samples covering the last ~65 minutes so
+            // OI Δ 1H renders immediately on first frame and coin switch.
+            liveProvider.fetchAndRecordHistoricalOi(defaultAsset.symbol)
             val snapshot = runCatching { liveProvider.loadUniverseOnce { alphaPulseUniverseSnapshot() } }
                 .getOrDefault(UniverseSnapshot(initialAssets, isLive = false))
             val wanted = selectionStore.selectedSymbol.value

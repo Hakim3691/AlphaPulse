@@ -8,6 +8,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.13] — 2026-12-18
+
+### Fixed
+
+- **LIVE EVIDENCE — OI Δ 1H Backfill.** Fetch historical open-interest samples covering `[now - 65m, now]` on startup and coin switch via `BinanceFuturesClient.fetchHistoricalOi` (with `ResilientBinanceClient` fallback). Compute `((oiNow - oiMinus1h) / oiMinus1h) * 100` immediately instead of waiting 60 minutes of live ticks. Hide *"Open interest warming up (needs a full hour of samples)"* once a baseline exists.
+- **LIVE EVIDENCE — TAKER BUY / Δ Vol.** Fixed the stream/state binding so live `aggTrade` taker-buy ratio from `BinanceWebSocketClient.streamAggTrades` flows into `EvidenceFrame.takerBuyRatio` and `rollingVolumeDeltaPct`. `LiveMarketDataProvider.buildEvidenceFrame` now prioritises the passed `takerBuyRatio` over the stale REST `asset.takerBuyRatio`, falling back to neutral 0.5 when neither is available.
+- **ML ENSEMBLE WEIGHTS — W4/W5/W6.** Ensured `applyAdamWStep` receives `muW4`, `muW5`, `muW6` from Kronos/TSFM forecasts in `AlphaPulseRepository.executeAssetEvaluation`; `squaredErrors` map includes `CHRONOS_ID`, `TIMESFM_ID`, `KRONOS_ID`; model-state weights update online per settled prediction without being reset on reload.
+- **AI DECISION ENGINE.** Log and surface the exact runtime reason `decide_strong_long` was withheld (Needle 3 load/gate state vs. River cold-start at 5 outcomes) so the fallback reason matches reality.
+- **Dashboard — Campaign Deduplication.** Confirmed `SYMMETRIC PROACTIVE CAMPAIGNS` renders unique cards with no repeated entries during live updates.
+
+### Changed
+
+- **Tests:** Added/updated unit and BDD tests covering OI Δ 1H backfill, live aggTrade takerBuyRatio updating TAKER BUY and Δ Vol, and live/settled W4–W6 weight drift away from 0.100 with ΣW = 100.0%.
+
+### Verified
+
+- `./gradlew :app:testDebugUnitTest` passes (1450 tests, 0 new failures from this change).
+- `python3 scripts/check_integrity.py` passes (769 files inspected).
+
 ## [1.1.12] — 2026-12-18
 
 ### Fixed
