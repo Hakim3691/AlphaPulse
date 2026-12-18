@@ -349,7 +349,11 @@ fun AlphaPulseHeader(
                 }
             }
 
-            // Line 4 — the status ticker: one scrolling track carrying live news from the\n            // News Catalyst Engine / NewsTickerEngine, venue advisories, and session state.\n            // The static Stop-out / Ping / RAM line has been replaced with live ticker text.\n            StatusTicker(vip = vip, advisories = advisories, newsTicker = newsTicker)
+            // Line 4 — the status ticker: one scrolling track carrying live news from the
+            // News Catalyst Engine / NewsTickerEngine, venue advisories, and session state.
+            // The old static Stop-out / Ping / RAM line is gone; those readings live on
+            // Telemetry and Guardrails.
+            StatusTicker(vip = vip, advisories = advisories, newsTicker = newsTicker)
         }
     }
 }
@@ -394,21 +398,19 @@ private fun StatusTicker(vip: VipHeaderState?, advisories: List<String>, newsTic
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             if (vip != null) {
-                TickerText("Stop-out ${vip.riskEnvelope.worstCaseStopOutR}R")
-                TickerText("Ping: ${vip.venueHealth.binancePingMs}ms")
-                TickerText("RAM: ${vip.venueHealth.availableRamMB}MB")
                 if (vip.isSessionActive) TickerText("LIVE SESSION")
             } else {
                 TickerText("Paper Mode · no live session — kill switch and orphan guard are on standby")
             }
-            // C-63: the advisories are printed once, on this track. The workspace banner
-            // that used to repeat them is gone.
-            advisories.forEach { advisory -> TickerText("ADVISORY · $advisory") }
             // v1.1.9: live news ticker from NewsTickerEngine, filtered to the active coin
-            // with SQUARE, WHALE, and MARKET fallback tags.
+            // with SQUARE, WHALE, and MARKET fallback tags. The old static
+            // Stop-out / Ping / RAM strip is gone; those readings live on Telemetry and Guardrails.
             if (newsTicker.isNotBlank()) {
                 TickerText(newsTicker)
             }
+            // C-63: the advisories are printed once, on this track. The workspace banner
+            // that used to repeat them is gone.
+            advisories.forEach { advisory -> TickerText("ADVISORY · $advisory") }
         }
     }
 }

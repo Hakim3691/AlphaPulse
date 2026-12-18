@@ -122,4 +122,9 @@ object ProactiveAuditTags {
         "audit_ledger_filter_${filter.name.lowercase()}"
 
     fun row(id: Long): String = "audit_row_$id"
+
+    /** v1.1.9: stable tags for header and row cells so alignment is testable. */
+    fun headerCell(column: String): String = "audit_header_$column"
+
+    fun cell(rowId: Long, column: String): String = "audit_row_${rowId}_$column"
 }

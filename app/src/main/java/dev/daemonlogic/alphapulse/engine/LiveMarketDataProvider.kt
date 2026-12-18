@@ -51,6 +51,9 @@ class LiveMarketDataProvider(
         const val DEPTH_LEVELS = 12
         const val BOOK_LADDER_LEVELS = 6
         const val DORMANT_POLL_INTERVAL_MS = 20_000L
+
+        /** A fresh asset reading is recorded at most once a minute when it has not changed. */
+        const val OI_RESAMPLE_MIN_MS = 60_000L
     }
 
     /** Last successfully bridged universe (kept for evidence-frame context). */
@@ -189,12 +192,21 @@ class LiveMarketDataProvider(
      * (normalized tick, corpus OI) belong to the removed discovery pass, so this
      * reports the neutral tick and takes derivatives context from the asset.
      */
-    fun buildEvidenceFrame(asset: CryptoAsset): EvidenceFrame {
-        // C-74: the live strip is measured. Seed the ring with the asset's current
-        // corpus reading the first time this coin is seen so the OI window can fill,
-        // then let [oiDelta1hPct] withhold the reading until an hour really exists.
-        if (oiSamplesFor(asset.symbol).isEmpty()) {
-            recordOi(asset.symbol, asset.openInterestUsd)
+    fun buildEvidenceFrame(
+        asset: CryptoAsset,
+        nowMs: Long = System.currentTimeMillis()
+    ): EvidenceFrame {
+        // C-74/v1.1.9: the live strip is measured. Seed the ring when the coin is new,
+        // when the newest sample is stale, or when the asset carries a different positive
+        // reading. Recording only on an empty ring meant a quiet stream left the newest
+        // sample stale forever, so OI Δ 1H stayed unavailable even with real samples.
+        val samples = oiSamplesFor(asset.symbol)
+        val latest = samples.maxByOrNull { it.timestampMs }
+        val needsFreshSample = latest == null ||
+            nowMs - latest.timestampMs >= OI_RESAMPLE_MIN_MS ||
+            latest.openInterestUsd != asset.openInterestUsd
+        if (needsFreshSample) {
+            recordOi(asset.symbol, asset.openInterestUsd, nowMs)
         }
         // Compute LOB imbalance from the order book spread proxy, and rolling volume delta
         // from the taker-buy ratio and 24h volume. These will be updated as streams provide
@@ -204,6 +216,7 @@ class LiveMarketDataProvider(
         return LiveEvidence.assemble(
             asset = asset,
             samples = oiSamplesFor(asset.symbol),
+            nowMs = nowMs,
             lobImbalancePct = lobImbalancePct,
             rollingVolumeDeltaPct = rollingVolumeDeltaPct,
             takerBuyRatio = asset.takerBuyRatio

@@ -73,7 +73,13 @@ fun SimulationScreen(
     val harness = SimulationHarness()
     val scenarios = harness.availableScenarios
     // C-83: a benchmark belongs to the coin it ran on. Another coin's numbers are withheld.
-    val replayView = ReplayProvenancePolicy.view(provenance, selectedSymbol)
+    // C-97/v1.1.9: when a scenario completed without a separate provenance record, the
+    // replay result's own symbol/candle count supplies the measurement identity. The
+    // selected symbol is never replaced, so a real coin mismatch still shows its warning.
+    val effectiveProvenance = provenance ?: lastReplay
+        ?.takeIf { it.symbol.isNotBlank() }
+        ?.let { ReplayProvenance(it.symbol, it.candleCount, System.currentTimeMillis()) }
+    val effectiveReplayView = ReplayProvenancePolicy.view(effectiveProvenance, selectedSymbol)
 
     LazyColumn(
         modifier = modifier
@@ -125,28 +131,6 @@ fun SimulationScreen(
                     )
                 )
 
-                // C-97: determine the measured coin symbol from provenance or lastReplay.
-                // If provenance is available but symbols don't match the current selection,
-                // use the coin that was actually measured.
-                val effectiveSelectedSymbol = if (provenance?.symbol != null || lastReplay != null) {
-                    provenance?.symbol?.trim()?.uppercase()
-                        .orElse(lastReplay?.coin?.symbol?.trim()?.uppercase() ?: selectedSymbol?.trim()?.uppercase())
-                } else {
-                    selectedSymbol?.trim()?.uppercase()
-                }
-
-                val effectiveProvenance = if (provenance == null && lastReplay != null) {
-                    ReplayProvenance(
-                        symbol = lastReplay.coin.symbol,
-                        candleCount = lastReplay.candleCount,
-                        measuredAtMs = lastReplay.measuredAtMs
-                    )
-                } else {
-                    provenance
-                }
-
-                val effectiveReplayView = ReplayProvenancePolicy.view(effectiveProvenance, effectiveSelectedSymbol)
-
                 Text(
                     text = effectiveReplayView.heading,
                     color = if (effectiveReplayView.showsValues) EmeraldBull else AmberWarning,
@@ -183,23 +167,23 @@ fun SimulationScreen(
 
                 MetricItem(
                     title = "Captured Move Before Confirmation",
-                    value = if (replayView.showsValues) {
+                    value = if (effectiveReplayView.showsValues) {
                         ReplayPresentation.percent(metrics.capturedMoveBeforeConfirmationPct)
                     } else "\u2014",
                     explanation = "Edge metric: validates proactive staging enters ahead of crowd",
-                    valueColor = if (replayView.showsValues) EmeraldBull else SlateTextMuted
+                    valueColor = if (effectiveReplayView.showsValues) EmeraldBull else SlateTextMuted
                 )
                 MetricItem(
                     title = "Avg Invalidation Speed",
-                    value = if (replayView.showsValues) {
+                    value = if (effectiveReplayView.showsValues) {
                         ReplayPresentation.seconds(metrics.averageInvalidationSpeedSec)
                     } else "\u2014",
                     explanation = "Speed cutting bad ideas before adverse momentum expands",
-                    valueColor = if (replayView.showsValues) CyanAccent else SlateTextMuted
+                    valueColor = if (effectiveReplayView.showsValues) CyanAccent else SlateTextMuted
                 )
                 MetricItem(
                     title = "Order Miss Rate",
-                    value = if (replayView.showsValues) {
+                    value = if (effectiveReplayView.showsValues) {
                         ReplayPresentation.percent(metrics.orderMissRatePct)
                     } else "\u2014",
                     explanation = "Passive limit orders missed due to frontrunning or fast cancels",
@@ -207,15 +191,15 @@ fun SimulationScreen(
                 )
                 MetricItem(
                     title = "Max Adverse Excursion (MAE)",
-                    value = if (replayView.showsValues) {
+                    value = if (effectiveReplayView.showsValues) {
                         ReplayPresentation.percent(metrics.maxAdverseExcursionPct)
                     } else "\u2014",
                     explanation = "Max unrealized heat absorbed across active campaign slices",
-                    valueColor = if (replayView.showsValues) AmberWarning else SlateTextMuted
+                    valueColor = if (effectiveReplayView.showsValues) AmberWarning else SlateTextMuted
                 )
                 MetricItem(
                     title = "False Positive Invalidation Rate",
-                    value = if (replayView.showsValues) {
+                    value = if (effectiveReplayView.showsValues) {
                         ReplayPresentation.percent(metrics.falsePositiveInvalidationPct)
                     } else "\u2014",
                     explanation = "Premature cancellations before original target was reached",
@@ -342,7 +326,7 @@ fun SimulationScreen(
 
         // C-83: a regime table is a replay output; without a measurement for this coin it
         // is withheld rather than relabelled as the selected coin's history.
-        if (replayView.showsValues) {
+        if (effectiveReplayView.showsValues) {
         item {
             Column(
                 modifier = Modifier

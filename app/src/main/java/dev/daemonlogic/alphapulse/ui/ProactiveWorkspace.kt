@@ -267,7 +267,9 @@ fun ProactiveWorkspaceScreen(
                     ),
                     // C-63: the venue advisories in force ride the header's line-4 marquee;
                     // the workspace no longer mounts a mode banner.
-                    advisories = advisories
+                    advisories = advisories,
+                    // v1.1.9: the shared header carries the active-coin live news ticker.
+                    newsTicker = state.newsTickerText
                 )
             }
 

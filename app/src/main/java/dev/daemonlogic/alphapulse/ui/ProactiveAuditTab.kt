@@ -235,21 +235,21 @@ private fun AuditLedgerTable(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AuditHeaderCell("TIME", 54.dp)
-                AuditHeaderCell("ASSET", 84.dp)
+                AuditHeaderCell("TIME", TIME_COLUMN_WIDTH, ProactiveAuditTags.headerCell("TIME"))
+                AuditHeaderCell("ASSET", ASSET_COLUMN_WIDTH, ProactiveAuditTags.headerCell("ASSET"))
             }
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .horizontalScroll(scroll)
                     .padding(end = 14.dp, top = 7.dp, bottom = 7.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AuditHeaderCell("ACTION", 112.dp)
-                AuditHeaderCell("BOARD", 104.dp)
-                AuditHeaderCell("REASON", 160.dp)
-                AuditHeaderCell("MESSAGE", 250.dp)
+                AuditHeaderCell("ACTION", ACTION_COLUMN_WIDTH, ProactiveAuditTags.headerCell("ACTION"))
+                AuditHeaderCell("BOARD", BOARD_COLUMN_WIDTH, ProactiveAuditTags.headerCell("BOARD"))
+                AuditHeaderCell("REASON", REASON_COLUMN_WIDTH, ProactiveAuditTags.headerCell("REASON"))
+                AuditHeaderCell("MESSAGE", MESSAGE_COLUMN_WIDTH, ProactiveAuditTags.headerCell("MESSAGE"))
             }
         }
 
@@ -276,49 +276,50 @@ private fun AuditLedgerTable(
                         AuditCell(
                             text = timeFormat.format(Date(entry.timestamp)),
                             color = SlateTextMuted,
-                            width = 54.dp
+                            width = TIME_COLUMN_WIDTH,
+                            testTag = ProactiveAuditTags.cell(entry.id, "TIME")
                         )
                         AuditCell(
                             text = AuditLedgerPresentation.displayAsset(entry),
                             color = SlateTextPrimary,
-                            width = 84.dp,
-                            bold = true
+                            width = ASSET_COLUMN_WIDTH,
+                            bold = true,
+                            testTag = ProactiveAuditTags.cell(entry.id, "ASSET")
                         )
                     }
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(scroll)
                             .weight(1f)
+                            .horizontalScroll(scroll)
                             .padding(end = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         AuditCell(
                             text = entry.action.label.uppercase(),
                             color = tint,
-                            width = 0.dp,
+                            width = ACTION_COLUMN_WIDTH,
                             bold = true,
                             maxLines = 2,
-                            weight = 1f
+                            testTag = ProactiveAuditTags.cell(entry.id, "ACTION")
                         )
                         AuditCell(
                             text = AuditLedgerPresentation.displayBoard(entry),
                             color = SlateTextSecondary,
-                            width = 0.dp,
-                            weight = 1f
+                            width = BOARD_COLUMN_WIDTH,
+                            testTag = ProactiveAuditTags.cell(entry.id, "BOARD")
                         )
                         AuditCell(
                             text = entry.reasonCode,
                             color = SlateTextSecondary,
-                            width = 0.dp,
-                            weight = 1f
+                            width = REASON_COLUMN_WIDTH,
+                            testTag = ProactiveAuditTags.cell(entry.id, "REASON")
                         )
                         AuditCell(
                             text = entry.message,
                             color = SlateTextMuted,
-                            width = 0.dp,
-                            weight = 1f
+                            width = MESSAGE_COLUMN_WIDTH,
+                            testTag = ProactiveAuditTags.cell(entry.id, "MESSAGE")
                         )
                     }
                 }
@@ -384,25 +385,31 @@ private fun AuditDetailLine(label: String, value: String) {
 }
 
 @Composable
-private fun AuditHeaderCell(text: String, width: androidx.compose.ui.unit.Dp) {
+private fun AuditHeaderCell(
+    text: String,
+    width: androidx.compose.ui.unit.Dp,
+    testTag: String? = null
+) {
     Text(
         text = text,
         color = SlateTextMuted,
         fontSize = 8.sp,
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.width(width)
+        modifier = Modifier
+            .width(width)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     )
 }
 
 @Composable
-private fun RowScope.AuditCell(
+private fun AuditCell(
     text: String,
     color: Color,
-    width: androidx.compose.ui.unit.Dp = 0.dp,
+    width: androidx.compose.ui.unit.Dp,
     bold: Boolean = false,
     maxLines: Int = 1,
-    weight: Float = 0f
+    testTag: String? = null
 ) {
     Text(
         text = text,
@@ -414,11 +421,18 @@ private fun RowScope.AuditCell(
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .width(width)
-            .weight(weight = weight)
+            .then(if (testTag != null) Modifier.testTag(testTag) else Modifier)
     )
 }
 
 private val PINNED_WIDTH = 166.dp
+private val TIME_COLUMN_WIDTH = 54.dp
+private val ASSET_COLUMN_WIDTH = 84.dp
+private val ACTION_COLUMN_WIDTH = 112.dp
+private val BOARD_COLUMN_WIDTH = 104.dp
+private val REASON_COLUMN_WIDTH = 160.dp
+private val MESSAGE_COLUMN_WIDTH = 250.dp
+private val COLUMN_GAP = 10.dp
 
 /** Row tint: what the action means, not what it happened to. */
 private fun AuditLogEntry.tone(): Color = when (action) {

@@ -104,7 +104,9 @@ class ReplayEngine(
         /** True when the persisted history was shorter than [MIN_HISTORY_CANDLES]. */
         val insufficientHistory: Boolean = false,
         /** How many persisted candles the run was given, so the UI can name the gap. */
-        val candleCount: Int = 0
+        val candleCount: Int = 0,
+        /** v1.1.9/C-97: the coin this result measured, so UI provenance survives state updates. */
+        val symbol: String = ""
     )
 
     /** Mutable per-campaign state accumulated across the tick walk. */
@@ -167,7 +169,8 @@ class ReplayEngine(
                 totalTicks = 0,
                 degradedFeeds = fundingRatePct == null,
                 insufficientHistory = true,
-                candleCount = candles.size
+                candleCount = candles.size,
+                symbol = asset.symbol
             )
         }
         val degraded = fundingRatePct == null || spreadPct == null
@@ -483,7 +486,8 @@ class ReplayEngine(
             totalTicks = totalTicks,
             degradedFeeds = degraded,
             insufficientHistory = false,
-            candleCount = candleCount
+            candleCount = candleCount,
+            symbol = candidate.symbol
         )
     }
 

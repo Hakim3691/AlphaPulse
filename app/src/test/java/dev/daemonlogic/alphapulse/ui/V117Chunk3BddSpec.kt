@@ -86,6 +86,8 @@ class V117Chunk3BddSpec {
         assertTrue("Replay must show KEY PERFORMANCE OUTPUTS",
             sim.contains("KEY PERFORMANCE OUTPUTS (REPLAY BENCHMARK)"))
         assertTrue("Replay must clear empty state when replay exists",
+            sim.contains("effectiveReplayView.showsValues && lastReplay == null") ||
+            sim.contains("!effectiveReplayView.showsValues && lastReplay == null") ||
             sim.contains("replayView.showsValues && lastReplay == null") ||
             sim.contains("!replayView.showsValues && lastReplay == null"))
         assertTrue("Replay must use ReplayPresentation",

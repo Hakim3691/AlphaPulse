@@ -127,7 +127,7 @@ class SingleHeaderBddSpec {
     }
 
     @Test
-    fun `given the VIP workspace header when it renders then the mode kill switch orphan guard stop out and hardware rows are present`() {
+    fun `given the VIP workspace header when it renders then the mode kill switch orphan guard and live session are present without static ticker metrics`() {
         header(
             vip = VipHeaderState(
                 executionMode = ExecutionMode.PAPER,
@@ -150,10 +150,11 @@ class SingleHeaderBddSpec {
         compose.onNodeWithTag("orphan_warning_button").assertExists()
         compose.onNodeWithTag("data_source_chip").assertExists()
         compose.onNodeWithText("PAPER", substring = true).assertExists()
-        compose.onNodeWithText("Stop-out 0.8R").assertExists()
-        compose.onNodeWithText("Ping: 42ms").assertExists()
-        compose.onNodeWithText("RAM: 2048MB").assertExists()
-        compose.onNodeWithText("LIVE SESSION").assertExists()
+        compose.onNodeWithText("LIVE SESSION", useUnmergedTree = true).assertExists()
+        // v1.1.9: the static Stop-out/Ping/RAM strip is gone from the header ticker.
+        assertEquals(0, compose.onAllNodesWithText("Stop-out", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("Ping:", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodesWithText("RAM:", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
     @Test

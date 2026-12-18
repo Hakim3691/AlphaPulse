@@ -31,6 +31,8 @@ import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
 import dev.daemonlogic.alphapulse.data.remote.BinanceUserDataClient
 import dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
+import dev.daemonlogic.alphapulse.data.remote.NewsTickerFetcher
+import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
 import dev.daemonlogic.alphapulse.engine.CampaignBudget
 import dev.daemonlogic.alphapulse.engine.CampaignEngine
 import dev.daemonlogic.alphapulse.engine.BinanceSignedOrderPort
@@ -168,7 +170,9 @@ data class MainUiState(
     /** C-102: advisories already shown on any tab, to avoid duplication. */
     val shownAdvisories: Set<String> = emptySet(),
     /** Outcome of the most recent REST reconcile, so a stream gap stays visible. */
-    val lastReconcile: ReconcileOutcome? = null
+    val lastReconcile: ReconcileOutcome? = null,
+    /** v1.1.9: active-coin live news ticker shared with the VIP workspace header. */
+    val newsTickerText: String = ""
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -323,6 +327,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var orderBookJob: Job? = null
     private var takerFlowJob: Job? = null
     private var liveWalletJob: Job? = null
+    private var newsTickerJob: Job? = null
 
     /** §5 Paper wallet: cumulative realized PnL today (USD), booked at flatten events. */
     private var paperRealizedPnlUsd = 0.0
@@ -376,6 +381,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runPreFlightDiagnostics()
         startDormantUniversePolling()
         startDiagnosticsPolling()
+        startNewsTickerPolling()
     }
 
     /**
@@ -684,7 +690,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             paths = candidatePaths,
             campaigns = gatedPlanned,
             selectedCampaign = gatedPlanned.firstOrNull(),
-            liveEvidence = evidence
+            liveEvidence = evidence,
+            newsTickerText = ""
         )
 
         startActiveDeltaMode(asset)
@@ -775,6 +782,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private var dormantPollingJob: Job? = null
+
+    /**
+     * v1.1.9: refresh the active coin's live news ticker for the shared header.
+     * The AlphaPulse base screen already runs this loop for its own header; the VIP
+     * workspace mounts the same header, so the workspace state carries the same text.
+     */
+    private fun startNewsTickerPolling() {
+        newsTickerJob?.cancel()
+        newsTickerJob = viewModelScope.launch {
+            delay(2_000)
+            while (isActive) {
+                val symbol = _uiState.value.selectedAsset?.symbol
+                if (!symbol.isNullOrBlank()) {
+                    val text = runCatching { NewsTickerFetcher.fetchTicker(symbol) }.getOrDefault("")
+                    if (_uiState.value.selectedAsset?.symbol == symbol) {
+                        _uiState.value = _uiState.value.copy(newsTickerText = text)
+                    }
+                }
+                delay(AdaptiveConfig.NEWS_TICKER_REFRESH_MS)
+            }
+        }
+    }
 
     fun selectCampaign(campaign: Campaign) {        _uiState.value = _uiState.value.copy(selectedCampaign = campaign)
     }
