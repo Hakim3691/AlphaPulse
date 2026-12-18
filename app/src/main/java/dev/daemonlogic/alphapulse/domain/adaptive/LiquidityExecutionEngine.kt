@@ -15,7 +15,8 @@ enum class MicroPressure(val label: String) {
 enum class ExecutionMode(val label: String) {
     PASSIVE_MAKER("PASSIVE_MAKER"),
     CROSS_SPREAD("CROSS_SPREAD"),
-    DELAY_ENTRY("DELAY_ENTRY")
+    DELAY_ENTRY("DELAY_ENTRY"),
+    DETERMINISTIC("DETERMINISTIC")
 }
 
 data class LiquidityAssessment(
@@ -79,7 +80,7 @@ object LiquidityExecutionEngine {
             sweepRisk >= AdaptiveConfig.L2_SWEEP_RISK_THRESHOLD -> ExecutionMode.DELAY_ENTRY
             pressure == MicroPressure.BID_ABSORPTION || pressure == MicroPressure.ASK_PRESSURE ->
                 ExecutionMode.PASSIVE_MAKER
-            else -> ExecutionMode.CROSS_SPREAD
+            else -> ExecutionMode.DETERMINISTIC
         }
 
         return LiquidityAssessment(

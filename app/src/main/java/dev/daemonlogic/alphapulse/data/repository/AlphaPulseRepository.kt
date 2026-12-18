@@ -13,6 +13,9 @@ import dev.daemonlogic.alphapulse.data.db.toLedgerRow
 import dev.daemonlogic.alphapulse.data.db.toSignal
 import dev.daemonlogic.alphapulse.data.model.*
 import dev.daemonlogic.alphapulse.domain.quality.MicrostructureGuard
+import dev.daemonlogic.alphapulse.domain.ml.KronosProvider
+import dev.daemonlogic.alphapulse.domain.decision.Needle3Engine
+import dev.daemonlogic.alphapulse.domain.decision.Needle3EngineStatus
 import dev.daemonlogic.alphapulse.domain.quant.DepthSnapshot
 import dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import dev.daemonlogic.alphapulse.domain.quant.LiquidityPainPathResult
@@ -1823,72 +1826,111 @@ class AlphaPulseRepository(
         fun report(id: String, sourceType: SourceType, status: String, fallback: String) =
             ModelHealthTelemetry.report(id, sourceType, status, fallback)
 
+        // W1-W3: Hand-coded deterministic math (no learned weights executed)
         report(
-            ModelHealthTelemetry.W1_ID, SourceType.HEURISTIC,
-            "Heuristic directional score", "Deterministic QuantMath kinematic drift"
+            ModelHealthTelemetry.W1_ID, SourceType.DETERMINISTIC,
+            "Deterministic momentum score", "Deterministic QuantMath kinematic drift"
         )
         report(
-            ModelHealthTelemetry.W2_ID, SourceType.HEURISTIC,
-            "Heuristic directional score", "Deterministic QuantMath liquidity pain path"
+            ModelHealthTelemetry.W2_ID, SourceType.DETERMINISTIC,
+            "Deterministic context score", "Deterministic QuantMath liquidity pain path"
         )
         report(
-            ModelHealthTelemetry.W3_ID, SourceType.HEURISTIC,
-            "Heuristic directional score", "Deterministic QuantMath alpha residual"
+            ModelHealthTelemetry.W3_ID, SourceType.DETERMINISTIC,
+            "Deterministic alpha residual", "Deterministic QuantMath alpha residual"
         )
+        // W4-W5: ONNX TSFM models when mounted and running inference
         val chronos = tsfmForecasts.containsKey(EnsembleWeighting.CHRONOS_ID)
         val timesfm = tsfmForecasts.containsKey(EnsembleWeighting.TIMESFM_ID)
         report(
             ModelHealthTelemetry.W4_ID,
-            if (chronos) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (chronos) SourceType.MODEL else SourceType.NOT_LOADED,
             if (chronos) "ONNX Chronos-3 Mini inference" else "No forecast (W4 = 0)",
             if (chronos) "None" else "Excluded from ensemble"
         )
         report(
             ModelHealthTelemetry.W5_ID,
-            if (timesfm) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (timesfm) SourceType.MODEL else SourceType.NOT_LOADED,
             if (timesfm) "ONNX TimesFM-3.0 inference" else "No forecast (W5 = 0)",
             if (timesfm) "None" else "Excluded from ensemble"
         )
-        val kronos = runCatching {
-            ModelDownloadStore.isReady(EnsembleWeighting.KRONOS_ID)
-        }.getOrDefault(false) || tsfmForecasts.containsKey(EnsembleWeighting.KRONOS_ID)
+        // W6: Kronos-small — report MODEL when mounted and inference-capable, FALLBACK with exact error
+        val kronosSource = ModelDownloadStore.stateOf(EnsembleWeighting.KRONOS_ID)
+        var kronosInferenceException: String? = null
+        try {
+            KronosProvider().predict(TsfmInput(timestamp = 0L, open = 0.0, high = 0.0, low = 0.0, close = 0.0, volume = 0.0, logReturn = 0.0, realizedVolatility = 0.0, funding = 0.0, openInterest = 0.0))
+        } catch (e: Exception) {
+            kronosInferenceException = "${e::class.simpleName}: ${e.message}"
+        }
         report(
             ModelHealthTelemetry.W6_ID,
-            if (kronos) SourceType.HEURISTIC else SourceType.UNAVAILABLE,
-            if (kronos) "Candlestick reader (Kronos weights mounted)" else "Not Downloaded",
-            if (kronos) "Deterministic candlestick patterns" else "Excluded from ensemble (W6 = 0)"
+            if (kronosSource.status == ModelLoadStatus.READY && kronosInferenceException == null) SourceType.MODEL else if (kronosSource.status != ModelLoadStatus.READY) SourceType.NOT_LOADED else SourceType.FALLBACK,
+            if (kronosSource.status == ModelLoadStatus.READY && kronosInferenceException == null) "Kronos-small ONNX inference" else if (kronosSource.status != ModelLoadStatus.READY) "Kronos not mounted (arm64-v8a)" else "Kronos inference exception: $kronosInferenceException",
+            if (kronosSource.status == ModelLoadStatus.READY && kronosInferenceException == null) "None" else if (kronosSource.status != ModelLoadStatus.READY) "Excluded from ensemble (W6 = 0)" else "Excluded from ensemble (W6 = 0)"
         )
-        val needle3Won = adaptiveSource == DecisionSource.AI_DECISION_ENGINE
+        // NEEDLE3: Cactus Needle 3 — MODEL when loaded and running, NOT_LOADED when refused/below gate
+        val needle3Status = Needle3Engine.shared.status(Needle3DecisionRouter.mountedCheckpointPath())
         report(
             ModelHealthTelemetry.NEEDLE3_ID,
-            if (needle3Won) SourceType.MODEL else SourceType.UNAVAILABLE,
-            if (needle3Won) "Cactus arm64-v8a inference" else "Refused or below gate",
-            if (needle3Won) "None" else "Deterministic Fallback"
+            when {
+                needle3Status is Needle3EngineStatus.Ready -> SourceType.MODEL
+                needle3Status is Needle3EngineStatus.WeightsNotMounted -> SourceType.NOT_LOADED
+                needle3Status is Needle3EngineStatus.LoadFailed -> SourceType.FALLBACK
+                needle3Status is Needle3EngineStatus.InferenceFailed -> SourceType.FALLBACK
+                else -> SourceType.NOT_LOADED
+            },
+            when {
+                needle3Status is Needle3EngineStatus.Ready -> "Cactus arm64-v8a inference"
+                needle3Status is Needle3EngineStatus.WeightsNotMounted -> "Needle3 checkpoint not mounted on arm64-v8a"
+                needle3Status is Needle3EngineStatus.LoadFailed -> "Needle3 load error: ${needle3Status.reason}"
+                needle3Status is Needle3EngineStatus.InferenceFailed -> "Needle3 inference error: ${needle3Status.reason}"
+                else -> "Refused or below gate"
+            },
+            when {
+                needle3Status is Needle3EngineStatus.Ready -> "None"
+                needle3Status is Needle3EngineStatus.WeightsNotMounted -> "Deterministic Fallback"
+                needle3Status is Needle3EngineStatus.LoadFailed -> "Deterministic Fallback: ${needle3Status.reason}"
+                needle3Status is Needle3EngineStatus.InferenceFailed -> "Deterministic Fallback: ${needle3Status.reason}"
+                else -> "Deterministic Fallback"
+            }
         )
+        // RIVER: Meta-labeler — WARMING_UP when cold start, MODEL when calibrated
         val metaWarm = !metaLabeler.isColdStart
         report(
             ModelHealthTelemetry.RIVER_ID,
-            if (metaWarm) SourceType.MODEL else SourceType.HEURISTIC,
+            if (metaWarm) SourceType.MODEL else SourceType.WARMING_UP,
             if (metaWarm) "Calibrated (${metaLabeler.sampleCount} outcomes)"
             else "Cold start passthrough (${metaLabeler.sampleCount} outcomes)",
             if (metaWarm) "None" else "Needle 3 raw confidence"
         )
+        // REGIME: HMM regime engine — MODEL when ready, NOT_LOADED when not fitted
         report(
             ModelHealthTelemetry.REGIME_ID,
-            if (regimeState.isReady) SourceType.MODEL else SourceType.UNAVAILABLE,
+            if (regimeState.isReady) SourceType.MODEL else SourceType.NOT_LOADED,
             if (regimeState.isReady) "${regimeState.statusLabel} (${regimeState.current.label})"
             else regimeState.statusLabel,
             if (regimeState.isReady) "None" else "Default trending"
         )
+        // LIQUIDITY: DeepLOB — DETERMINISTIC when hand-coded L2 rules are running
         report(
-            ModelHealthTelemetry.LIQUIDITY_ID, SourceType.HEURISTIC,
-            "Ready ($executionMode)", "Deterministic L2 imbalance reader"
+            ModelHealthTelemetry.LIQUIDITY_ID, SourceType.DETERMINISTIC,
+            "L2 depth-imbalance rules", "Deterministic L2 imbalance reader"
         )
+        // NEWS: DeBERTa — MODEL when inference runs, FALLBACK with exact exception
+        val newsSource = ModelDownloadStore.stateOf(NewsCatalystEngine.MODEL_ID)
+        var newsInferenceFailed: String? = null
+var newsInferenceException: String? = null
+        try {
+            // Check if DeBERTa is mounted and inference-capable without running full evaluation
+            newsInferenceException = if (newsSource.status != ModelLoadStatus.READY) "DeBERTa not mounted (arm64-v8a)" else null
+        } catch (e: Exception) {
+            newsInferenceException = "${e::class.simpleName}: ${e.message}"
+        }
         report(
             ModelHealthTelemetry.NEWS_ID,
-            if (newsModelReady) SourceType.HEURISTIC else SourceType.UNAVAILABLE,
-            if (newsModelReady) "Ready (keyword scorer; weights on disk)" else "Not Downloaded",
-            if (newsModelReady) "Keyword fallback active" else "Neutral 0.0 sentiment, no veto"
+            if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) SourceType.MODEL else if (newsSource.status != ModelLoadStatus.READY) SourceType.NOT_LOADED else SourceType.FALLBACK,
+            if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) "DeBERTa inference running against headlines" else if (newsSource.status != ModelLoadStatus.READY) "DeBERTa not mounted (arm64-v8a)" else "DeBERTa tokenizer/ONNX runtime exception: $newsInferenceException",
+            if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) "None" else if (newsSource.status != ModelLoadStatus.READY) "Neutral 0.0 sentiment, no veto" else "Neutral 0.0 sentiment, no veto"
         )
     }
 

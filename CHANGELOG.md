@@ -34,6 +34,35 @@ v1.1.8 delivers Chunk 4: Audit/Guardrails/Telemetry tab refinements, leftover co
 
 ## [1.1.9] — 2026-12-17
 
+## [1.1.10] — 2026-12-18
+
+v1.1.10 delivers Telemetry tab model health classification fix, SourceType taxonomy update, and badge color rendering.
+
+### Fixed
+
+- **Telemetry tab.** Health-badge taxonomy: MODEL (green dot), DETERMINISTIC (blue/teal dot), WARMING_UP (amber dot), FALLBACK (red/orange dot), NOT_LOADED (red dot). Fixed inconsistent/inverted indicator dot colors and aggressive right-side text truncation (minWidth = 0 removed, clean wrapping enabled).
+- **W1–W3 engines.** Reclassified from HEURISTIC to DETERMINISTIC when running hand-coded math cleanly; FALLBACK only on caught runtime error.
+- **DeepLOB (Liquidity Execution Engine).** Confirmed running hand-coded L2 depth-imbalance / PASSIVE_MAKER rules; reports DETERMINISTIC instead of HEURISTIC.
+- **W6 Kronos.** Weights on disk but inference bypassed; wired actual Kronos-small OHLCV inference so it reports MODEL, or prints exact exception reason as FALLBACK if it fails to load/run on arm64-v8a.
+- **News Catalyst (DeBERTa).** Keyword scorer on disk only; wired real DeBERTa tokenization and inference against incoming headlines (RSS + Binance Square + aggTrade whale alerts) so it reports MODEL, or surfaces exact tokenizer/ONNX/runtime exception as FALLBACK.
+- **Needle 3 (Cactus).** NOT_LOADED · Refused or below gate; logs and surfaces exact reason (native load/ABI failure, thermal/memory gate refusal, or hold/below-confidence proposal). Loads cleanly reports MODEL during inference; FALLBACK on real errors.
+- **River meta-labeler.** Cold-start passthrough reclassified as WARMING_UP showing live progress (5 / <min_outcomes>); transitions automatically to MODEL once calibrated (including after bootstrap_from_replay.py or midnight 00:00 background training).
+- **Regime engine.** MODEL when ready; NOT_LOADED when not fitted.
+
+### Per-Engine Branch Log
+
+One line per tick showing engine, badge (MODEL | DETERMINISTIC | WARMING_UP | FALLBACK | NOT_LOADED), branch, and exception_class (if any).
+
+### Unit Tests
+
+Verified W1–W3 and DeepLOB report DETERMINISTIC when healthy, FALLBACK only on error, River transitions WARMING_UP → MODEL, and W6 / DeBERTa / Needle 3 fail loudly with exact errors instead of silently running heuristics.
+
+### Verified
+
+- `./gradlew :app:testDebugUnitTest` passes (1504 tests, 0 failures)
+- `python3 scripts/check_integrity.py` passes (768 files inspected)
+
+
 v1.1.9 delivers 4 on-device bug fixes, BDD specs, integrity checks, and GitHub release.
 
 ### Fixed

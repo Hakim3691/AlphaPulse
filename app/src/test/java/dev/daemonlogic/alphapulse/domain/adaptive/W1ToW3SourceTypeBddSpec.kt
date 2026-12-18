@@ -8,39 +8,39 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** BDD spec for v1.1.5: W1–W3 source_type telemetry exposure and MWU consumption. */
+/** BDD spec for v1.1.9: W1–W3 source_type telemetry exposure and MWU consumption. */
 class W1ToW3SourceTypeBddSpec {
 
     @Test
-    fun `W1W3 source type reported as HEURISTIC when unmounted`() {
+    fun `W1W3 source type reported as DETERMINISTIC when unmounted`() {
         ModelHealthTelemetry.reset()
         ModelHealthTelemetry.report(
             ModelHealthTelemetry.W1_ID,
-            SourceType.HEURISTIC,
-            "Heuristic directional score",
+            SourceType.DETERMINISTIC,
+            "Deterministic momentum score",
             "Deterministic QuantMath"
         )
         ModelHealthTelemetry.report(
             ModelHealthTelemetry.W2_ID,
-            SourceType.HEURISTIC,
-            "Heuristic directional score",
+            SourceType.DETERMINISTIC,
+            "Deterministic context score",
             "Deterministic QuantMath"
         )
         ModelHealthTelemetry.report(
             ModelHealthTelemetry.W3_ID,
-            SourceType.HEURISTIC,
-            "Heuristic directional score",
+            SourceType.DETERMINISTIC,
+            "Deterministic alpha residual",
             "Deterministic QuantMath"
         )
 
         val rows = ModelHealthTelemetry.snapshot()
-        // Verify W1–W3 appear and report HEURISTIC; other engines keep their default states
+        // Verify W1–W3 appear and report DETERMINISTIC; other engines keep their default states
         for (row in rows) {
             val id = row.id
             when {
-                id == ModelHealthTelemetry.W1_ID -> assertTrue("W1 must report HEURISTIC when unmounted", row.sourceType == SourceType.HEURISTIC)
-                id == ModelHealthTelemetry.W2_ID -> assertTrue("W2 must report HEURISTIC when unmounted", row.sourceType == SourceType.HEURISTIC)
-                id == ModelHealthTelemetry.W3_ID -> assertTrue("W3 must report HEURISTIC when unmounted", row.sourceType == SourceType.HEURISTIC)
+                id == ModelHealthTelemetry.W1_ID -> assertTrue("W1 must report DETERMINISTIC when unmounted", row.sourceType == SourceType.DETERMINISTIC)
+                id == ModelHealthTelemetry.W2_ID -> assertTrue("W2 must report DETERMINISTIC when unmounted", row.sourceType == SourceType.DETERMINISTIC)
+                id == ModelHealthTelemetry.W3_ID -> assertTrue("W3 must report DETERMINISTIC when unmounted", row.sourceType == SourceType.DETERMINISTIC)
             }
         }
     }
