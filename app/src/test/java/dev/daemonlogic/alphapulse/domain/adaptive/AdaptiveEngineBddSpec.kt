@@ -327,7 +327,7 @@ class AdaptiveEngineBddSpec {
 
         val rows = ModelHealthTelemetry.snapshot().associateBy { it.id }
         assertEquals(11, rows.size)
-        assertEquals(SourceType.HEURISTIC, rows.getValue(ModelHealthTelemetry.W1_ID).sourceType)
+        assertEquals(SourceType.DETERMINISTIC, rows.getValue(ModelHealthTelemetry.W1_ID).sourceType)
         assertEquals(SourceType.MODEL, rows.getValue(ModelHealthTelemetry.W4_ID).sourceType)
         assertEquals("arm64-v8a", rows.getValue(ModelHealthTelemetry.NEEDLE3_ID).abi)
         ModelHealthTelemetry.reset()

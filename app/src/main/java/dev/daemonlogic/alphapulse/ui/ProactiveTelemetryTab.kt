@@ -155,11 +155,7 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                 SectionTitle("MODEL HEALTH · ${ModelHealthTelemetry.ABI}")
                 ModelHealthTelemetry.snapshot().forEach { base ->
                     val row = modelHealth[base.id] ?: base
-                    HealthRow(
-                        label = "${row.label} · ${row.engine}",
-                        value = "${row.sourceType.label.uppercase(Locale.US)} · ${row.status}",
-                        isPass = row.sourceType == SourceType.MODEL
-                    )
+                    healthBadgeRow(row.sourceType, "${row.label}", row.status)
                 }
             }
         }
@@ -345,6 +341,61 @@ private fun MetricRow(vararg metrics: Metric) {
                 )
             }
         }
+    }
+}
+
+@Composable
+/** Maps SourceType to the badge dot color for the Telemetry tab. */
+private fun SourceType.badgeColor(): Color = when (this) {
+    SourceType.MODEL -> EmeraldBull
+    SourceType.DETERMINISTIC -> CyanAccent
+    SourceType.WARMING_UP -> AmberWarning
+    SourceType.FALLBACK -> CrimsonBear
+    SourceType.NOT_LOADED -> CrimsonBear
+}
+
+@Composable
+private fun healthBadgeRow(sourceType: SourceType, label: String, status: String) {
+    val tint = sourceType.badgeColor()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(tint)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = label,
+                color = SlateTextPrimary,
+                fontSize = 10.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = status,
+            color = tint,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Monospace,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
     }
 }
 

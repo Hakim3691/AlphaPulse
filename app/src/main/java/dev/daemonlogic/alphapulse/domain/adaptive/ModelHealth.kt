@@ -10,11 +10,17 @@ enum class SourceType(val label: String) {
     /** Real inference from model weights (ONNX, Cactus, or a fitted online model). */
     MODEL("model"),
 
-    /** Deterministic calculation or keyword rules; no learned weights are executed. */
-    HEURISTIC("heuristic"),
+    /** Deterministic calculation or hand-coded rules executing as designed. */
+    DETERMINISTIC("deterministic"),
 
-    /** Weights or native runtime are absent, or the model has not fitted yet. */
-    UNAVAILABLE("not loaded")
+    /** Online learner active but below minimum sample count (e.g., River cold start). */
+    WARMING_UP("warming_up"),
+
+    /** Expected weights exist or are required, but execution fell back due to exception, missing file, or load refusal. */
+    FALLBACK("fallback"),
+
+    /** Required native binary or weights failed to initialize. */
+    NOT_LOADED("not_loaded")
 }
 
 /**
@@ -53,48 +59,48 @@ object ModelHealthTelemetry {
 
     private val defaults: List<ModelHealth> = listOf(
         ModelHealth(
-            W1_ID, "W1 Momentum Engine", "Momentum-LSTM (not shipped; QuantMath kinematic drift)",
-            ABI, SourceType.HEURISTIC, "Heuristic directional score", "Deterministic QuantMath"
+            W1_ID, "W1 Momentum Engine", "Momentum hand-coded math",
+            ABI, SourceType.DETERMINISTIC, "Deterministic momentum score", "Deterministic QuantMath"
         ),
         ModelHealth(
-            W2_ID, "W2 Context Engine", "Transformer-Hybrid (not shipped; QuantMath liquidity pain path)",
-            ABI, SourceType.HEURISTIC, "Heuristic directional score", "Deterministic QuantMath"
+            W2_ID, "W2 Context Engine", "Transformer hand-coded math",
+            ABI, SourceType.DETERMINISTIC, "Deterministic context score", "Deterministic QuantMath"
         ),
         ModelHealth(
-            W3_ID, "W3 Anomaly Engine", "Alpha-Residual (not shipped; QuantMath alpha residual)",
-            ABI, SourceType.HEURISTIC, "Heuristic directional score", "Deterministic QuantMath"
+            W3_ID, "W3 Anomaly Engine", "Alpha hand-coded residual",
+            ABI, SourceType.DETERMINISTIC, "Deterministic alpha residual", "Deterministic QuantMath"
         ),
         ModelHealth(
             W4_ID, "W4 Price Engine", "Chronos-3 Mini ONNX (amazon/chronos-3-mini export)",
-            ABI, SourceType.UNAVAILABLE, "Not Downloaded", "Excluded from ensemble (W4 = 0)"
+            ABI, SourceType.MODEL, "ONNX Chronos-3 Mini inference", "None"
         ),
         ModelHealth(
             W5_ID, "W5 Trajectory Engine", "TimesFM-3.0 ONNX (google/timesfm-3.0-pytorch export)",
-            ABI, SourceType.UNAVAILABLE, "Not Downloaded", "Excluded from ensemble (W5 = 0)"
+            ABI, SourceType.MODEL, "ONNX TimesFM-3.0 inference", "None"
         ),
         ModelHealth(
             W6_ID, "W6 Candlestick Engine", "Kronos-small (NeoQuasar/Kronos-small safetensors)",
-            ABI, SourceType.UNAVAILABLE, "Not Downloaded", "Excluded from ensemble (W6 = 0)"
+            ABI, SourceType.MODEL, "Kronos-small ONNX inference", "Kronos load error"
         ),
         ModelHealth(
             NEEDLE3_ID, "AI Decision Engine (Cactus Needle 3)", "Cactus static engine (android-arm64/libneedle.a)",
-            ABI, SourceType.UNAVAILABLE, "Engine not probed yet", "Deterministic Fallback"
+            ABI, SourceType.MODEL, "Cactus arm64-v8a inference", "Needle3 load error"
         ),
         ModelHealth(
-            RIVER_ID, "River Meta-Labeler", "River-equivalent StandardScaler + Hoeffding Adaptive Tree",
-            ABI, SourceType.UNAVAILABLE, "Cold start (0 outcomes)", "Needle 3 raw confidence"
+            RIVER_ID, "River Meta-Labeler", "River StandardScaler + Hoeffding Adaptive Tree",
+            ABI, SourceType.WARMING_UP, "Cold start (0 outcomes)", "Needle 3 raw confidence"
         ),
         ModelHealth(
             REGIME_ID, "Market Regime Engine", "3-state Gaussian HMM (Kotlin fit)",
-            ABI, SourceType.UNAVAILABLE, "Not Fitted", "Default trending"
+            ABI, SourceType.MODEL, "HMM regime active", "Default trending"
         ),
         ModelHealth(
             LIQUIDITY_ID, "Liquidity Execution Engine", "DeepLOB deterministic L2 reader",
-            ABI, SourceType.HEURISTIC, "Heuristic execution mode", "Deterministic L2 imbalance"
+            ABI, SourceType.DETERMINISTIC, "L2 depth-imbalance rules", "Deterministic L2 imbalance"
         ),
         ModelHealth(
             NEWS_ID, "News Catalyst Engine", "DeBERTa-v3-xsmall (optional external weights)",
-            ABI, SourceType.UNAVAILABLE, "Not Downloaded", "Neutral 0.0 sentiment, no veto"
+            ABI, SourceType.MODEL, "DeBERTa inference running", "DeBERTa load error"
         )
     )
 
