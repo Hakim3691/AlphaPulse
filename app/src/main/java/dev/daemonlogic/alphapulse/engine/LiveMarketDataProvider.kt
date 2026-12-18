@@ -194,7 +194,8 @@ class LiveMarketDataProvider(
      */
     fun buildEvidenceFrame(
         asset: CryptoAsset,
-        nowMs: Long = System.currentTimeMillis()
+        nowMs: Long = System.currentTimeMillis(),
+        takerBuyRatio: Double? = null
     ): EvidenceFrame {
         // C-74/v1.1.9: the live strip is measured. Seed the ring when the coin is new,
         // when the newest sample is stale, or when the asset carries a different positive
@@ -212,14 +213,15 @@ class LiveMarketDataProvider(
         // from the taker-buy ratio and 24h volume. These will be updated as streams provide
         // fresh data, but initial values from the asset metadata let the UI render immediately.
         val lobImbalancePct = asset.orderBookSpreadPct * 100.0
-        val rollingVolumeDeltaPct = asset.takerBuyRatio * 100.0
+        val effectiveTakerBuyRatio = takerBuyRatio ?: asset.takerBuyRatio
+        val rollingVolumeDeltaPct = effectiveTakerBuyRatio * 100.0
         return LiveEvidence.assemble(
             asset = asset,
             samples = oiSamplesFor(asset.symbol),
             nowMs = nowMs,
             lobImbalancePct = lobImbalancePct,
             rollingVolumeDeltaPct = rollingVolumeDeltaPct,
-            takerBuyRatio = asset.takerBuyRatio
+            takerBuyRatio = effectiveTakerBuyRatio
         )
     }
 }

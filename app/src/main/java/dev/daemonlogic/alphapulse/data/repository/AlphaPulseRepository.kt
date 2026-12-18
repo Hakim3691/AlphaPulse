@@ -398,6 +398,7 @@ class AlphaPulseRepository(
                 weightAlpha = horizon.weights.weightAlpha,
                 weight4 = horizon.weights.weight4,
                 weight5 = horizon.weights.weight5,
+                weight6 = horizon.weights.weight6,
                 lastUpdated = report.generatedAt,
                 modelVersion = horizon.scores.joinToString(",") { it.modelId }
             )
@@ -1302,6 +1303,7 @@ class AlphaPulseRepository(
                 muAlpha = muAlpha,
                 muW4 = muChronos,
                 muW5 = muTimesFm,
+                muW6 = muCandlestick,
                 modelProvider = modelProvider,
                 settled = false
             )
@@ -1760,6 +1762,7 @@ class AlphaPulseRepository(
                     muAlpha = item.muAlpha,
                     muW4 = item.muW4,
                     muW5 = item.muW5,
+                    muW6 = item.muW6,
                     step = stepCount
                 )
 
@@ -1771,7 +1774,8 @@ class AlphaPulseRepository(
                     EnsembleWeighting.TRANSFORMER_ID to squared(item.muP - muRealized),
                     EnsembleWeighting.ALPHA_ID to squared(item.muAlpha - muRealized),
                     EnsembleWeighting.CHRONOS_ID to squared(item.muW4 - muRealized),
-                    EnsembleWeighting.TIMESFM_ID to squared(item.muW5 - muRealized)
+                    EnsembleWeighting.TIMESFM_ID to squared(item.muW5 - muRealized),
+                    EnsembleWeighting.KRONOS_ID to squared(item.muW6 - muRealized)
                 )
                 EnsembleWeighting.applyMultiplicativeWeightsUpdate(modelState, squaredErrors)
             }
@@ -1918,8 +1922,7 @@ class AlphaPulseRepository(
         )
         // NEWS: DeBERTa — MODEL when inference runs, FALLBACK with exact exception
         val newsSource = ModelDownloadStore.stateOf(NewsCatalystEngine.MODEL_ID)
-        var newsInferenceFailed: String? = null
-var newsInferenceException: String? = null
+        var newsInferenceException: String? = null
         try {
             // Check if DeBERTa is mounted and inference-capable without running full evaluation
             newsInferenceException = if (newsSource.status != ModelLoadStatus.READY) "DeBERTa not mounted (arm64-v8a)" else null

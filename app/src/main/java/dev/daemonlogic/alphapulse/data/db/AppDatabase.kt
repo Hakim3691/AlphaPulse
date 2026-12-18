@@ -36,7 +36,7 @@ import dev.daemonlogic.alphapulse.data.local.CandleEntity
         StrategySignalLedgerEntity::class,
         // C-101: the workspace tables the retired `proactive_ms_db` used to own.
         AssetEntity::class, CampaignEntity::class, AuditTrailEntity::class, CandleEntity::class],
-    version = 16,
+    version = 17,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -259,6 +259,18 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v1.1.12: adds the W6 (Kronos-small) drift term to predictions and the
+         * weight6 column to ensemble_weights, so Kronos contributes real forecast
+         * error feedback to the ensemble weight updates.
+         */
+        internal val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                addColumnIfMissing(db, "predictions", "muW6", "REAL NOT NULL DEFAULT 0.0")
+                addColumnIfMissing(db, "ensemble_weights", "weight6", "REAL NOT NULL DEFAULT 0.0")
+            }
+        }
+
         private fun addColumnIfMissing(
             db: SupportSQLiteDatabase,
             table: String,
@@ -297,7 +309,7 @@ abstract class AppDatabase : RoomDatabase() {
                 ).addMigrations(
                     MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8,
                     MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12,
-                    MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16
+                    MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17
                 )
                     .addCallback(CATALOGUE_SEED)
                     .fallbackToDestructiveMigration().build()

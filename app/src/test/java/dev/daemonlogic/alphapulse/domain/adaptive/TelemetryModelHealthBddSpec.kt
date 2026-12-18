@@ -3,8 +3,6 @@ package dev.daemonlogic.alphapulse.domain.adaptive
 import dev.daemonlogic.alphapulse.domain.adaptive.SourceType
 import dev.daemonlogic.alphapulse.domain.adaptive.ModelHealthTelemetry
 import dev.daemonlogic.alphapulse.domain.decision.Needle3EngineStatus
-import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionEngine
-import dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

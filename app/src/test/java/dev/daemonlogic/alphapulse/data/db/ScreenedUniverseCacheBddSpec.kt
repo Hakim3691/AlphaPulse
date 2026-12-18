@@ -109,8 +109,8 @@ class ScreenedUniverseCacheBddSpec {
         val raw = upgraded.openHelper.writableDatabase
 
         assertEquals(
-            "Room must record the upgraded version (16 adds the v1.1.0 adaptive verdict columns)",
-            16,
+            "Room must record the upgraded version (17 adds the v1.1.12 W6 Kronos drift columns)",
+            17,
             queryInt(raw, "PRAGMA user_version")
         )
         assertEquals(
@@ -482,7 +482,8 @@ class ScreenedUniverseCacheBddSpec {
                 // but an upgraded install must still walk the step to reach version 15,
                 // and 15 -> 16 adds the v1.1.0 adaptive verdict columns.
                 AppDatabase.MIGRATION_14_15,
-                AppDatabase.MIGRATION_15_16
+                AppDatabase.MIGRATION_15_16,
+                AppDatabase.MIGRATION_16_17
             )
             .build()
 

@@ -8,7 +8,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
-## [1.1.11] — 2026-12-18
+## [1.1.12] — 2026-12-18
+
+### Fixed
+
+- **Zero-Shot Weight Pinning.** W4 (`Chronos-3`), W5 (`TimesFM-3.0`), and W6 (`Kronos-small`) now adapt dynamically via MWU error feedback; previously weights were clamped at 0.100 because Kronos was excluded from `squaredErrors` and `muW6` was never recorded or passed to the AdamW step.
+- **Repository:** Added `muW6` drift term to `PredictionEntity` and `weight6` column to `EnsembleWeightsEntity`; wired Kronos error into `squaredErrors` map and `applyAdamWStep`.
+- **Dashboard:** Wired live rolling DELTA into LIVE EVIDENCE so the `Δ Vol` chip renders real taker-buy ratio data instead of static placeholder; CoinGlass latency and thermal throttle diagnostics now surface concisely in the Telemetry tab.
+- **Campaign Deduplication.** Removed duplicate campaign card rendering in Dashboard's SYMMETRIC PROACTIVE CAMPAIGNS list; each of the 6 family cards now renders uniquely without repetition.
+
+### Changed
+
+- **Telemetry:** Removed unused `newsInferenceFailed` variable from `reportModelHealth`; fixed misindented `newsInferenceException` declaration.
+- **Tests:** Cleaned unused `LiquidityExecutionEngine` and `DepthTier` imports from `TelemetryModelHealthBddSpec.kt`.
+
+### Verified — 2026-12-18
 
 v1.1.11 fixes two regressions from v1.1.10 and resolves the repository merge conflict.
 

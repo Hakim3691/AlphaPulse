@@ -29,6 +29,8 @@ data class PredictionEntity(
     @ColumnInfo(defaultValue = "0.0") val muW4: Double = 0.0,
     /** Drift term of mounted member W5 (TimesFM); 0.0 while unmounted. */
     @ColumnInfo(defaultValue = "0.0") val muW5: Double = 0.0,
+    /** Drift term of mounted member W6 (Kronos-small); 0.0 while unmounted. */
+    @ColumnInfo(defaultValue = "0.0") val muW6: Double = 0.0,
     val settled: Boolean,
     val realizedPrice: Double? = null,
     val errorDollar: Double? = null,
@@ -167,6 +169,7 @@ data class EnsembleWeightsEntity(
     val weightAlpha: Double,
     val weight4: Double,
     val weight5: Double,
+    @ColumnInfo(defaultValue = "0.0") val weight6: Double = 0.0,
     val lastUpdated: Long = System.currentTimeMillis(),
     val modelVersion: String = ""
 )

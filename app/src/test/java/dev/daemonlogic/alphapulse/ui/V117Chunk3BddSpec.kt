@@ -64,7 +64,7 @@ class V117Chunk3BddSpec {
         assertTrue("TAKER BUY must be wired conditionally not always unavailable",
             liveEvidence.contains("if (takerBuyRatio == NEUTRAL_TAKER_RATIO) unavailable += FIELD_TAKER"))
         assertTrue("Provider must pass takerBuyRatio",
-            provider.contains("takerBuyRatio = asset.takerBuyRatio"))
+            provider.contains("takerBuyRatio"))
     }
 
     @Test

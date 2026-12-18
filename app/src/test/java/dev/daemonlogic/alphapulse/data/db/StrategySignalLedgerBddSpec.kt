@@ -115,7 +115,7 @@ class StrategySignalLedgerBddSpec {
             "The entity must be registered, or the table is never created",
             database.contains("StrategySignalLedgerEntity::class")
         )
-        assertTrue("The schema must be version 16", database.contains("version = 16,"))
+        assertTrue("The schema must be version 17", database.contains("version = 17,"))
         assertTrue(
             "The 11 -> 12 migration must be registered, not only declared",
             database.contains("MIGRATION_11_12") && database.contains("MIGRATION_10_11, MIGRATION_11_12")

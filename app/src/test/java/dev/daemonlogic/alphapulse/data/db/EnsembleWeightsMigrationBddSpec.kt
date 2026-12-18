@@ -71,8 +71,8 @@ class EnsembleWeightsMigrationBddSpec {
         val raw = upgraded.openHelper.writableDatabase
 
         assertEquals(
-            "Room must record the upgraded version (16 adds the v1.1.0 adaptive verdict columns)",
-            16,
+            "Room must record the upgraded version (17 adds the v1.1.12 W6 Kronos drift columns)",
+            17,
             queryInt(raw, "PRAGMA user_version")
         )
         assertEquals(
@@ -86,7 +86,7 @@ class EnsembleWeightsMigrationBddSpec {
             "The migration must create every column EnsembleWeightsEntity maps",
             listOf(
                 "compositeKey", "symbol", "horizonId",
-                "weightK", "weightP", "weightAlpha", "weight4", "weight5",
+                "weightK", "weightP", "weightAlpha", "weight4", "weight5", "weight6",
                 "lastUpdated", "modelVersion"
             ).toSet(),
             columns.keys
@@ -201,7 +201,8 @@ class EnsembleWeightsMigrationBddSpec {
                 // workspace tables join this database, and 15 -> 16, where the
                 // v1.1.0 adaptive verdict context joins decision_records.
                 AppDatabase.MIGRATION_14_15,
-                AppDatabase.MIGRATION_15_16
+                AppDatabase.MIGRATION_15_16,
+                AppDatabase.MIGRATION_16_17
             )
         }
         return builder.build()

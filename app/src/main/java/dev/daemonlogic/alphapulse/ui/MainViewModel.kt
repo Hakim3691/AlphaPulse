@@ -1306,7 +1306,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
               try {
                 val previousCampaigns = _uiState.value.campaigns
                 val currentLevelMap = _uiState.value.levelMap ?: structureEngine.buildLevelMap(updatedAsset)
-                val evidence = liveProvider.buildEvidenceFrame(updatedAsset)
+                val recentTrades = _uiState.value.takerTrades
+                val liveTakerBuyRatio = if (recentTrades.isNotEmpty()) {
+                    recentTrades.count { !it.isBuyerMaker }.toDouble() / recentTrades.size.toDouble()
+                } else null
+                val evidence = liveProvider.buildEvidenceFrame(updatedAsset, takerBuyRatio = liveTakerBuyRatio)
 
                 // C-57: the inspected coin's pattern and strategy layers are recomputed
                 // on the evaluation cycle, which is also the cadence their ledgers move on.
