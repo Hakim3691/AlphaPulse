@@ -1,11 +1,20 @@
 package dev.daemonlogic.alphapulse.ui
 
+import android.app.Application
+import android.os.Looper
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ApplicationProvider
+import dev.daemonlogic.alphapulse.data.db.AppDatabase as AlphaDatabase
+import dev.daemonlogic.alphapulse.data.local.CandleEntity
 import dev.daemonlogic.alphapulse.data.model.AuditLogAction
 import dev.daemonlogic.alphapulse.data.model.AuditLogEntry
 import dev.daemonlogic.alphapulse.data.model.BacktestMetrics
@@ -24,12 +33,18 @@ import dev.daemonlogic.alphapulse.engine.SimulationHarness
 import dev.daemonlogic.alphapulse.engine.UniverseProvenancePolicy
 import dev.daemonlogic.alphapulse.ui.components.EvidenceItemRow
 import dev.daemonlogic.alphapulse.ui.screens.SimulationScreen
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -101,6 +116,39 @@ class V119BddSpec {
             "ProactiveWorkspace must pass state.newsTickerText to AlphaPulseHeader",
             source.contains("newsTicker = state.newsTickerText")
         )
+    }
+
+    @Test
+    fun `given a VIP workspace header with live news when it renders then it mounts exactly one ticker bar`() {
+        compose.setContent {
+            CompositionLocalProvider(LocalChromeMotionEnabled provides false) {
+                ProactiveWorkspaceScreen(
+                    state = MainUiState(
+                        executionMode = ExecutionMode.PAPER,
+                        riskEnvelope = RiskEnvelope(worstCaseStopOutR = 0.8),
+                        venueHealth = VenueHealth(binancePingMs = 42, availableRamMb = 2_048),
+                        isSessionActive = true,
+                        universeStatus = UniverseProvenancePolicy.assess(12, 12, true),
+                        newsTickerText = "SQUARE: Bitcoin ETF inflows hit record high"
+                    ),
+                    workspace = ProactiveMsWorkspaceState(activeTab = ProactiveMsTab.DASHBOARD),
+                    actions = ProactiveWorkspaceActions(onSelectTab = {}),
+                    alphaPulseTab = {}
+                )
+            }
+        }
+
+        compose.onAllNodesWithTag("alpha_pulse_header", useUnmergedTree = true)
+            .assertCountEquals(1)
+        compose.onAllNodesWithTag("advisory_ticker", useUnmergedTree = true)
+            .assertCountEquals(1)
+        compose.onAllNodesWithTag("news_ticker_bar", useUnmergedTree = true)
+            .assertCountEquals(0)
+        compose.onNodeWithText(
+            "SQUARE: Bitcoin ETF inflows hit record high",
+            substring = true,
+            useUnmergedTree = true
+        ).assertExists()
     }
 
     // ---- 2. Dashboard OI Δ 1H ----
@@ -226,6 +274,72 @@ class V119BddSpec {
         compose.onNodeWithText("12.50%").assertDoesNotExist()
     }
 
+    @Test
+    fun `given fresh persisted history when a scenario completes on the shipped view model then both replay empty states clear`() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+        val db = AlphaDatabase.getDatabase(application)
+        val symbol = "SOLUSDT"
+        val scenario = SimulationHarness().availableScenarios.first()
+        val previousSelection = WorkspaceSelectionStore.shared.selectedSymbol.value
+        WorkspaceSelectionStore.shared.select(symbol)
+        seedFreshCandles(db, symbol, System.currentTimeMillis())
+        try {
+            val viewModel = MainViewModel(application)
+            assertEquals("SOLUSDT", viewModel.uiState.value.selectedAsset?.symbol)
+            assertNull("A fresh view model has no replay yet", viewModel.uiState.value.lastReplay)
+            assertNull("A fresh view model has no replay provenance yet", viewModel.uiState.value.replayProvenance)
+
+            viewModel.runSimulationScenario(scenario)
+            awaitMain {
+                !viewModel.uiState.value.isReplayRunning &&
+                    viewModel.uiState.value.lastReplay != null &&
+                    viewModel.uiState.value.replayProvenance != null
+            }
+            val state = viewModel.uiState.value
+            assertEquals(scenario.id, state.selectedScenario?.id)
+            assertFalse(
+                "The completed scenario must measure real history, not degrade",
+                state.lastReplay?.insufficientHistory == true
+            )
+            assertEquals(symbol, state.lastReplay?.symbol)
+            assertEquals(symbol, state.replayProvenance?.symbol)
+
+            compose.setContent {
+                SimulationScreen(
+                    metrics = state.backtestMetrics,
+                    selectedScenario = state.selectedScenario,
+                    onRunScenario = {},
+                    lastReplay = state.lastReplay,
+                    isReplayRunning = state.isReplayRunning,
+                    onRunReplay = {},
+                    replayNotice = state.replayNotice,
+                    selectedSymbol = state.selectedAsset?.symbol,
+                    provenance = state.replayProvenance
+                )
+            }
+
+            compose.onNodeWithTag("replay_provenance").assertExists()
+            compose.onNodeWithText("MEASURED ON $symbol", substring = true, useUnmergedTree = true)
+                .assertExists()
+            compose.onNodeWithText("NO REPLAY MEASURED", substring = true, useUnmergedTree = true)
+                .assertDoesNotExist()
+            compose.onNodeWithText("No replay measured", substring = true, useUnmergedTree = true)
+                .assertDoesNotExist()
+            compose.onNodeWithTag("replay_benchmark_empty").assertDoesNotExist()
+            compose.onNodeWithTag("simulation_screen")
+                .performScrollToNode(hasTestTag("replay_parameters"))
+            compose.onNodeWithTag("replay_empty").assertDoesNotExist()
+            compose.onNodeWithText(
+                "No replay has run for this coin yet",
+                substring = true,
+                useUnmergedTree = true
+            ).assertDoesNotExist()
+        } finally {
+            clearFreshCandles(db, symbol)
+            if (previousSelection != null) WorkspaceSelectionStore.shared.select(previousSelection)
+        }
+    }
+
     // ---- 4. Audit ledger column alignment ----
 
     @Test
@@ -269,5 +383,52 @@ class V119BddSpec {
         compose.onNodeWithText("CAMPAIGN STAGED", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("PREFLIGHT", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("REASON", useUnmergedTree = true).assertExists()
+    }
+
+    private fun awaitMain(timeoutMs: Long = 20_000, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            if (condition()) return
+            Thread.sleep(20)
+        }
+        fail("The shipped view model did not reach the expected state within ${timeoutMs}ms")
+    }
+
+    private fun seedFreshCandles(db: AlphaDatabase, symbol: String, now: Long) {
+        val intervals = listOf("1h" to 3_600_000L, "5m" to 300_000L, "4h" to 14_400_000L)
+        runBlocking(Dispatchers.IO) {
+            for ((interval, stepMs) in intervals) {
+                db.candleDao().clearCandles(symbol, interval)
+                val rows = (0 until 120).map { index ->
+                    val openTime = now - (120 - index) * stepMs
+                    val open = 100.0 + index * 0.05
+                    val close = open + if (index % 2 == 0) 0.10 else -0.04
+                    CandleEntity(
+                        id = "$symbol|$interval|$openTime",
+                        symbol = symbol,
+                        interval = interval,
+                        openTimeUtcMs = openTime,
+                        closeTimeUtcMs = openTime + stepMs - 1,
+                        open = open,
+                        high = maxOf(open, close) + 0.20,
+                        low = minOf(open, close) - 0.20,
+                        close = close,
+                        volume = 1_000.0,
+                        quoteVolume = 100_000.0,
+                        fetchedAtMs = now
+                    )
+                }
+                db.candleDao().insertCandles(rows)
+            }
+        }
+    }
+
+    private fun clearFreshCandles(db: AlphaDatabase, symbol: String) {
+        runBlocking(Dispatchers.IO) {
+            for (interval in listOf("1h", "5m", "4h")) {
+                db.candleDao().clearCandles(symbol, interval)
+            }
+        }
     }
 }
