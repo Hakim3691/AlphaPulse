@@ -126,4 +126,35 @@ class EnsembleWeightingTest {
         // W5 (Trajectory Engine) should have a non-zero weight after mounting
         assertTrue(vector.filter { it.member.weightSymbol == "W5" }.any { it.weight > 0.0 })
     }
+
+    @Test
+    fun `weightsMoveAwayFromFloor`() {
+        val state = ModelState()
+        EnsembleWeighting.rebalanceForMountedModels(state, listOf("chronos", "timesfm", "kronos"))
+
+        // Baseline: all three external engines start at 0.100
+        assertEquals(0.10, state.weight4, 1e-9)
+        assertEquals(0.10, state.weight5, 1e-9)
+        assertEquals(0.10, state.weight6, 1e-9)
+
+        // Divergent forecast errors: W4 rewarded, W5 penalised, W6 strongly rewarded
+        EnsembleWeighting.applyMultiplicativeWeightsUpdate(
+            state = state,
+            squaredErrors = mapOf(
+                EnsembleWeighting.MOMENTUM_ID to 0.01,
+                EnsembleWeighting.TRANSFORMER_ID to 0.01,
+                EnsembleWeighting.ALPHA_ID to 0.01,
+                EnsembleWeighting.CHRONOS_ID to 0.0,    // low error -> reward
+                EnsembleWeighting.TIMESFM_ID to 100.0,   // high error -> penalise
+                EnsembleWeighting.KRONOS_ID to 0.0       // low error -> reward
+            )
+        )
+
+        // All three must move away from 0.100
+        assertTrue("W4 must move away from 0.100", Math.abs(state.weight4 - 0.10) > 1e-6)
+        assertTrue("W5 must move away from 0.100", Math.abs(state.weight5 - 0.10) > 1e-6)
+        assertTrue("W6 must move away from 0.100", Math.abs(state.weight6 - 0.10) > 1e-6)
+        // Sigma must still be 1.0
+        assertEquals(1.0, state.weightK + state.weightP + state.weightAlpha + state.weight4 + state.weight5 + state.weight6, 1e-9)
+    }
 }

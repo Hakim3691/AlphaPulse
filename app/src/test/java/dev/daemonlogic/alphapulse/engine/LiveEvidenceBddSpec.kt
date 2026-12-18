@@ -108,4 +108,14 @@ class LiveEvidenceBddSpec {
         assertEquals(-5.0, frame.oiDelta1hPct, 1e-9)
         assertFalse(frame.recentImpulseQuality.contains("Random"))
     }
+
+    @Test
+    fun `given live aggTrade taker-buy data when buildEvidenceFrame runs then delta vol is populated not --`() {
+        val provider = LiveMarketDataProvider()
+        val frame = provider.buildEvidenceFrame(asset(), takerBuyRatio = 0.55)
+
+        assertEquals(0.55, frame.takerBuyRatio, 1e-9)
+        assertTrue(frame.rollingVolumeDeltaPct > -10.0)
+        assertTrue("Δ Vol must not be placeholder -- when taker data present", frame.rollingVolumeDeltaPct != -999.0)
+    }
 }
