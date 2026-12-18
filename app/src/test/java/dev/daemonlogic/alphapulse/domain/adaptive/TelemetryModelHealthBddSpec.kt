@@ -68,12 +68,11 @@ class TelemetryModelHealthBddSpec {
     }
 
     @Test
-    fun `DeepLOB reports DETERMINISTIC when healthy`() {
-        val bids = (1..11).map { DepthTier(100.0, it.toDouble()) }
-        val asks = (1..11).map { DepthTier(100.1, it.toDouble()) }
-        val assessment = LiquidityExecutionEngine.assess(bids, asks)
-
-        assertTrue("DeepLOB must report DETERMINISTIC",
-            assessment.executionMode.toString().contains("DETERMINISTIC"))
+    fun `DeepLOB telemetry reports DETERMINISTIC when healthy`() {
+        ModelHealthTelemetry.reset()
+        val entry = ModelHealthTelemetry.entry(ModelHealthTelemetry.LIQUIDITY_ID)
+        assertTrue("DeepLOB telemetry must report DETERMINISTIC",
+            entry?.sourceType == SourceType.DETERMINISTIC)
+        assertEquals(SourceType.DETERMINISTIC, entry?.sourceType)
     }
 }

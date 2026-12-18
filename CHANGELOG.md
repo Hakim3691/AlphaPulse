@@ -8,6 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.11] — 2026-12-18
+
+v1.1.11 fixes two regressions from v1.1.10 and resolves the repository merge conflict.
+
+### Fixed
+
+- **Liquidity Execution Engine.** Removed `ExecutionMode.DETERMINISTIC`; `assess()` returns the real order execution mode again (`PASSIVE_MAKER`, `CROSS_SPREAD`, `DELAY_ENTRY`). `SourceType.DETERMINISTIC` is used only in telemetry.
+- **AlphaPulseRepository.** Resolved the merge conflict in `reportModelHealth`. W6 (Kronos) keeps `"${e::class.simpleName}: ${e.message}"` for its error status, and no dummy `"test headline"` value is used.
+
+### Verified
+
+- `./gradlew :app:testDebugUnitTest` passes (more than 1504 tests, 0 failures).
+- `python3 scripts/check_integrity.py` passes.
+
 ## [1.1.8] — 2026-12-17
 
 v1.1.8 delivers Chunk 4: Audit/Guardrails/Telemetry tab refinements, leftover copy cleanup, and the Model & Engine Audit Table.

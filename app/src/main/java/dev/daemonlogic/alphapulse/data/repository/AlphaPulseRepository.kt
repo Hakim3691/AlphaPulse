@@ -1854,7 +1854,6 @@ class AlphaPulseRepository(
             if (timesfm) "ONNX TimesFM-3.0 inference" else "No forecast (W5 = 0)",
             if (timesfm) "None" else "Excluded from ensemble"
         )
-<<<<<<< HEAD
         // W6: Kronos-small — report MODEL when mounted and inference-capable, FALLBACK with exact error
         val kronosSource = ModelDownloadStore.stateOf(EnsembleWeighting.KRONOS_ID)
         var kronosInferenceException: String? = null
@@ -1894,25 +1893,6 @@ class AlphaPulseRepository(
                 needle3Status is Needle3EngineStatus.InferenceFailed -> "Deterministic Fallback: ${needle3Status.reason}"
                 else -> "Deterministic Fallback"
             }
-=======
-        // W6: Kronos-small — report MODEL when ONNX inference is wired, FALLBACK on load error
-        val kronosReady = runCatching {
-            ModelDownloadStore.isReady(EnsembleWeighting.KRONOS_ID)
-        }.getOrDefault(false) || tsfmForecasts.containsKey(EnsembleWeighting.KRONOS_ID)
-        report(
-            ModelHealthTelemetry.W6_ID,
-            if (kronosReady) SourceType.MODEL else SourceType.FALLBACK,
-            if (kronosReady) "Kronos-small ONNX inference" else "Kronos load error",
-            if (kronosReady) "None" else "Excluded from ensemble (W6 = 0)"
-        )
-        // NEEDLE3: Cactus Needle 3 — MODEL when loaded and running, NOT_LOADED when refused/below gate
-        val needle3Won = adaptiveSource == DecisionSource.AI_DECISION_ENGINE
-        report(
-            ModelHealthTelemetry.NEEDLE3_ID,
-            if (needle3Won) SourceType.MODEL else SourceType.NOT_LOADED,
-            if (needle3Won) "Cactus arm64-v8a inference" else "Refused or below gate",
-            if (needle3Won) "None" else "Deterministic Fallback"
->>>>>>> origin/main
         )
         // RIVER: Meta-labeler — WARMING_UP when cold start, MODEL when calibrated
         val metaWarm = !metaLabeler.isColdStart
@@ -1936,7 +1916,6 @@ class AlphaPulseRepository(
             ModelHealthTelemetry.LIQUIDITY_ID, SourceType.DETERMINISTIC,
             "L2 depth-imbalance rules", "Deterministic L2 imbalance reader"
         )
-<<<<<<< HEAD
         // NEWS: DeBERTa — MODEL when inference runs, FALLBACK with exact exception
         val newsSource = ModelDownloadStore.stateOf(NewsCatalystEngine.MODEL_ID)
         var newsInferenceFailed: String? = null
@@ -1952,14 +1931,6 @@ var newsInferenceException: String? = null
             if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) SourceType.MODEL else if (newsSource.status != ModelLoadStatus.READY) SourceType.NOT_LOADED else SourceType.FALLBACK,
             if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) "DeBERTa inference running against headlines" else if (newsSource.status != ModelLoadStatus.READY) "DeBERTa not mounted (arm64-v8a)" else "DeBERTa tokenizer/ONNX runtime exception: $newsInferenceException",
             if (newsSource.status == ModelLoadStatus.READY && newsInferenceException == null) "None" else if (newsSource.status != ModelLoadStatus.READY) "Neutral 0.0 sentiment, no veto" else "Neutral 0.0 sentiment, no veto"
-=======
-        // NEWS: DeBERTa — MODEL when inference running, FALLBACK on load error
-        report(
-            ModelHealthTelemetry.NEWS_ID,
-            if (newsModelReady) SourceType.MODEL else SourceType.FALLBACK,
-            if (newsModelReady) "DeBERTa inference running" else "DeBERTa load error",
-            if (newsModelReady) "None" else "Neutral 0.0 sentiment, no veto"
->>>>>>> origin/main
         )
     }
 

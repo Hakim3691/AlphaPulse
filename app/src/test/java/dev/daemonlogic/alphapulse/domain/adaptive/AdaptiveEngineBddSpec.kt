@@ -177,7 +177,7 @@ class AdaptiveEngineBddSpec {
 
         assertEquals(MicroPressure.NEUTRAL, assessment.pressure)
         assertEquals(0.0, assessment.pressureScore, 1e-12)
-        assertEquals(ExecutionMode.DETERMINISTIC, assessment.executionMode)
+        assertEquals(ExecutionMode.CROSS_SPREAD, assessment.executionMode)
     }
 
     @Test
