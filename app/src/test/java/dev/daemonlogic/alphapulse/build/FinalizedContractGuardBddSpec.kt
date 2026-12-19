@@ -249,4 +249,3 @@ class FinalizedContractGuardBddSpec {
         throw AssertionError("Could not locate repository root from ${File("").absolutePath}")
     }
 }
----
