@@ -86,10 +86,6 @@ VENDORED_ENGINE = {
     ),
 }
 
-SMART_QUOTES = {
-    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-",
-}
-
 problems: list[str] = []
 
 
@@ -250,20 +246,33 @@ def check_finalized_contracts() -> None:
         )
 
     specs_root = os.path.join(REPO_ROOT, "app", "src", "test", "java")
-    known: set[str] = set()
+    known_base: set[str] = set()
+    known_rel: set[str] = set()
     for _root, _dirs, files in os.walk(specs_root):
-        known.update(files)
+        for name in files:
+            known_base.add(name)
+            rel = os.path.relpath(os.path.join(_root, name), specs_root)
+            known_rel.add(rel.replace(os.sep, "/"))
 
     for reference in sorted(set(re.findall(r"`([^`]+\.kt)`", text))):
         # Prose globs such as `*BddSpec.kt` name a convention, not one file.
         if "*" in reference:
             continue
-        if os.path.basename(reference) not in known:
-            fail(
-                f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
-                "exist under app/src/test/java (deleted or renamed? update the registry and "
-                "the test together)"
-            )
+        norm = reference.replace("\\", "/").lstrip("/")
+        if "/" in norm:
+            if not any(p == norm or p.endswith("/" + norm) for p in known_rel):
+                fail(
+                    f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
+                    "exist under app/src/test/java (deleted or renamed? update the registry and "
+                    "the test together)"
+                )
+        else:
+            if norm not in known_base:
+                fail(
+                    f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
+                    "exist under app/src/test/java (deleted or renamed? update the registry and "
+                    "the test together)"
+                )
 
 
 # Items the contributor/agent instructions must keep. Removing one of these is how
