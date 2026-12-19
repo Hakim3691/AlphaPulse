@@ -66,6 +66,25 @@ Deleting a row, deleting a guard spec, or relaxing an assertion is a regression.
 - Ask for a user decision instead of guessing when the correct behaviour is
   genuinely ambiguous.
 
+## Permanent test policy: no upper limit on BDD or unit tests
+
+There is **no upper limit** on the number of BDD or unit tests in this project.
+Tests may be added freely provided every test asserts real observable behaviour:
+
+- Each test must exercise a real code path, model state, or data flow —
+  not a filler, placeholder, or empty assertion.
+- Marker tests that add no behavioural assertion are prohibited.
+- New tests must be written as `*BddSpec.kt` scenarios (BDD) or `*Test.kt`
+  unit tests, following the project's existing patterns.
+- Test count is verified via `./gradlew :app:testDebugUnitTest` and must
+  exceed 1510. If adding tests causes a regression, fix the cause, do not
+  skip or weaken the gate.
+
+Test count is a health metric, not a quota. Adding real assertions is always
+encouraged; adding empty marker tests is not.
+
+---
+
 ## Paperwork that is already covered
 
 Do not restate the process in a pull request description beyond the template:

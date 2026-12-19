@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config
  * Spec Ref: §5 Heavy Data, §37 Room Database, C-36, C-101
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class WorkspaceMergeBddSpec {
 
     private val mainDatabaseName = "one-database-merge-spec.db"

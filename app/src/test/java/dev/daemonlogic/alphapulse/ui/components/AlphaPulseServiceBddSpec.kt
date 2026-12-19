@@ -28,7 +28,7 @@ import dev.daemonlogic.alphapulse.service.AlphaPulseService
  * Spec Ref: §24 Persistent Background Engine, §39 User Interface
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "w411dp-h891dp-xhdpi")
+@Config(sdk = [33])
 class AlphaPulseServiceBddSpec {
 
     @Test

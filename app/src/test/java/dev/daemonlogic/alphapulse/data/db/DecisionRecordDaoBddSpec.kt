@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * Spec Ref: §21 Prediction Audit Ledger, §29 Quantitative Decision Router, §37 Room Database
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class DecisionRecordDaoBddSpec {
 
     private lateinit var db: AppDatabase

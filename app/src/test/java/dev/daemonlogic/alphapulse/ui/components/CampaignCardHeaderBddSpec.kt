@@ -127,7 +127,7 @@ class CampaignCardHeaderBddSpec {
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    @Config(sdk = [33], qualifiers = "w320dp-h640dp-xhdpi")
     fun `given a 320dp phone when the card renders then every header element stays inside the card`() {
         val campaign = board()
 

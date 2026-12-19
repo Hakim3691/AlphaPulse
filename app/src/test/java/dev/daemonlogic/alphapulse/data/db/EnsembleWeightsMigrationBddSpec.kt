@@ -40,7 +40,7 @@ import org.robolectric.annotation.Config
  * §52 Testing Requirements
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class EnsembleWeightsMigrationBddSpec {
 
     private val databaseName = "ensemble-weights-migration.db"

@@ -10,6 +10,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.net.URLDecoder
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -23,6 +24,7 @@ import javax.crypto.spec.SecretKeySpec
  * app builds. They do not prove a real venue accepted one.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class BinanceSignedWireBddSpec {
 
     private class RecordingWire(private val response: Pair<Int, String?>) : Wire {

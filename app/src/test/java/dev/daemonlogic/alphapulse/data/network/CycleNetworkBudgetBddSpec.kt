@@ -51,7 +51,7 @@ import org.robolectric.annotation.Config
  * Spec Ref: §24 Persistent Background Engine, §52 Testing Requirements, C-30/C-31
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class CycleNetworkBudgetBddSpec {
 
     private lateinit var db: AppDatabase

@@ -37,7 +37,7 @@ import org.robolectric.annotation.Config
  * Spec Ref: Phase 2 §38
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class ShippedScaledLiveSurfaceBddSpec {
 
     private lateinit var application: Application

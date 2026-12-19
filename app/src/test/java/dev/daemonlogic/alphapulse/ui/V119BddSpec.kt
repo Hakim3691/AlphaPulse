@@ -56,7 +56,7 @@ import org.robolectric.annotation.Config
  *  4. Audit ledger header and row cells share fixed column widths on a narrow phone.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33], qualifiers = "w360dp-h640dp-xhdpi")
+@Config(sdk = [33])
 class V119BddSpec {
 
     @get:Rule

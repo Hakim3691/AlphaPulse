@@ -13,6 +13,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.robolectric.annotation.Config
 
 /**
  * Behaviour of the AlphaPulse foreground service, specified as Given/When/Then.
@@ -28,6 +29,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
  * - Battery mode management
  */
 @RunWith(AndroidJUnit4::class)
+@Config(sdk = [33])
 class AlphaPulseServiceBddSpec {
 
     private lateinit var context: Context

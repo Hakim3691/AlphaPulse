@@ -41,7 +41,7 @@ import org.robolectric.annotation.Config
  * §37 Room Database, §52 Testing Requirements
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class CoinCalibrationPersistenceBddSpec {
 
     private lateinit var db: AppDatabase

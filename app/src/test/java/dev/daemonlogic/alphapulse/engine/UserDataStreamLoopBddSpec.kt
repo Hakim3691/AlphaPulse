@@ -16,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.IOException
 
 /**
@@ -30,6 +31,7 @@ import java.io.IOException
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class UserDataStreamLoopBddSpec {
 
     private val creds = "key".toCharArray() to "secret".toCharArray()

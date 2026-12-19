@@ -8,6 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Venue user-data events feeding the one reconcile path, specified as Given/When/Then.
@@ -19,6 +20,7 @@ import org.robolectric.RobolectricTestRunner
  * Spec Ref: §22 Order Staging, §25 Monitoring, §27 Invalidation/Cancellation
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [33])
 class UserDataReconcileBddSpec {
 
     private fun frame(

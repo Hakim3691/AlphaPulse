@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * restores production wiring for subsequent components.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [33])
 class ServiceLocatorRobolectricTest {
 
     private lateinit var context: Context
@@ -42,12 +42,6 @@ class ServiceLocatorRobolectricTest {
 
     @After
     fun tearDown() {
-        val graph = try {
-            ServiceLocator.graph(context)
-        } catch (e: Exception) {
-            null
-        }
-        graph?.database?.close()
         ServiceLocator.reset()
         ServiceLocator.clearProduction()
     }
