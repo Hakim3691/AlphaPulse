@@ -35,6 +35,7 @@ import dev.daemonlogic.alphapulse.domain.quality.MicrostructureGuard
 import dev.daemonlogic.alphapulse.domain.quant.ModelState
 import dev.daemonlogic.alphapulse.data.model.ScreenedCoin
 import dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseRevalidation
+import dev.daemonlogic.alphapulse.domain.screener.UniverseCatalog
 import dev.daemonlogic.alphapulse.domain.screener.UniverseRefreshOutcome
 import dev.daemonlogic.alphapulse.ui.WorkspaceSelection
 import dev.daemonlogic.alphapulse.ui.WorkspaceSelectionStore
@@ -74,6 +75,12 @@ data class AlphaPulseUiState(
     val pipelineSecondsRemaining: Int = 60,
     val isReady: Boolean = false,
     val screenedCoins: List<ScreenedCoin> = emptyList(),
+    /**
+     * Full active USDT-perpetual universe before the quant screen. `SHOW ALL` reads this
+     * list so coins rejected by Calmar/Sharpe become selectable instead of only changing
+     * the header chrome.
+     */
+    val allActiveCoins: List<ScreenedCoin> = emptyList(),
     val selectedSymbol: String = "",
     val under10Only: Boolean = false,
     /** v1.1.3: SHOW ALL — true bypasses the quant screen and offers every active pair. */
@@ -245,6 +252,39 @@ internal fun AlphaPulseUiState.withSelection(
 internal fun AlphaPulseUiState.acceptsEvaluation(evaluatedSymbol: String): Boolean =
     evaluatedSymbol.isNotBlank() && selectedSymbol == evaluatedSymbol
 
+/**
+ * Applies the two universe switches without touching either source list.
+ *
+ * `SHOW ALL` and `<= $10 Only` are independent: the full active list is the base for the
+ * former, the quant-screened list for the latter, and [UniverseCatalog] composes them
+ * fresh on every read. Nothing is cached on the state, so switching back restores the
+ * screened list and loading a new active snapshot cannot leave old rows behind.
+ */
+internal fun AlphaPulseUiState.withUniverseSwitches(
+    showAllActive: Boolean = this.showAllActive,
+    under10Only: Boolean = this.under10Only
+): AlphaPulseUiState = copy(showAllActive = showAllActive, under10Only = under10Only)
+
+/** The dropdown rows for [query], including the selected coin safety rule (C-99). */
+internal fun AlphaPulseUiState.visibleUniverse(query: String = ""): List<ScreenedCoin> =
+    UniverseCatalog.visible(
+        screenedCoins = screenedCoins,
+        activeCoins = allActiveCoins,
+        selectedSymbol = selectedSymbol,
+        under10Only = under10Only,
+        showAllActive = showAllActive,
+        query = query
+    )
+
+/** The rows after both switches, without the selected-coin safety rule (CSV export). */
+internal fun AlphaPulseUiState.universeCandidates(): List<ScreenedCoin> =
+    UniverseCatalog.candidates(
+        screenedCoins = screenedCoins,
+        activeCoins = allActiveCoins,
+        showAllActive = showAllActive,
+        under10Only = under10Only
+    )
+
 class AlphaPulseViewModel(application: Application) : AndroidViewModel(application) {
 
     // Resolved through the ServiceLocator seam so tests can substitute an
@@ -259,6 +299,7 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     private var assetCycleJob: Job? = null
     private var countdownJob: Job? = null
     private var calibrationJob: Job? = null
+    private var activeUniverseJob: Job? = null
     /**
      * C-71: the session clock is persisted, so a recreated view model resumes it instead
      * of restarting the header at 00:00:00 (which made the displayed session go backwards).
@@ -341,6 +382,23 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     private var bootStarted = false
 
     /**
+     * Fetches the full active universe off the evaluation cycle.
+     *
+     * A fresh screen already returns it; this fills the gap after a warm launch that
+     * reused a cached screened universe, and when `SHOW ALL` is tapped before that fetch
+     * has finished. A failed fetch leaves the previous list rather than clearing it.
+     */
+    private fun refreshActiveUniverseInBackground() {
+        if (activeUniverseJob?.isActive == true) return
+        activeUniverseJob = viewModelScope.launch {
+            val coins = runCatching { repository.loadActiveUniverse() }.getOrNull().orEmpty()
+            if (coins.isNotEmpty()) {
+                _uiState.update { it.copy(allActiveCoins = coins) }
+            }
+        }
+    }
+
+    /**
      * C-62: this view model is not the only writer of the shared selection (the engine
      * records its own adoptions), so it follows the store as well as publishing to it.
      */
@@ -349,7 +407,10 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
             selectionStore.selectedSymbol.collect { symbol ->
                 if (symbol.isNullOrBlank()) return@collect
                 if (symbol == _uiState.value.selectedSymbol) return@collect
-                if (_uiState.value.screenedCoins.none { it.symbol == symbol }) return@collect
+                val state = _uiState.value
+                if (state.screenedCoins.none { it.symbol == symbol } &&
+                    state.allActiveCoins.none { it.symbol == symbol }
+                ) return@collect
                 selectCoin(symbol)
             }
         }
@@ -626,6 +687,7 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
                 if (!forceRefresh && cached.isFresh(System.currentTimeMillis())) {
                     _uiState.update { it.copy(pipelineRunning = false, pipelineProgress = 1.0f) }
+                    refreshActiveUniverseInBackground()
                     return@launch
                 }
             }
@@ -685,6 +747,9 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                     pipelineProgress = 1.0f,
                     isReady = true,
                     screenedCoins = screened,
+                    // A successful run replaces the full active list outright; a failed
+                    // run (empty list) keeps what was loaded before, like the cache rule.
+                    allActiveCoins = refresh.activeCoins.ifEmpty { it.allActiveCoins },
                     snackbarMessage = retainedNotice ?: it.snackbarMessage
                 )
             }
@@ -706,7 +771,12 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun selectCoin(symbol: String) {
-        val coin = _uiState.value.screenedCoins.find { it.symbol == symbol } ?: return
+        val state = _uiState.value
+        // A coin visible only under SHOW ALL is selectable too; prefer the screened row
+        // when the symbol is in both because it carries the quant metrics.
+        val coin = state.screenedCoins.firstOrNull { it.symbol == symbol }
+            ?: state.allActiveCoins.firstOrNull { it.symbol == symbol }
+            ?: return
         // C-62: the workspace's one selection is written here and read by the engine.
         selectionStore.select(symbol)
         _uiState.update { it.withSelection(symbol, coin) }
@@ -747,7 +817,7 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun toggleUnder10Only(enabled: Boolean) {
-        _uiState.update { it.copy(under10Only = enabled) }
+        _uiState.update { it.withUniverseSwitches(under10Only = enabled) }
         val filtered = getFilteredCoins()
         if (filtered.isNotEmpty() && filtered.none { it.symbol == _uiState.value.selectedSymbol }) {
             selectCoin(filtered.first().symbol)
@@ -772,7 +842,8 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun toggleShowAllUniverse(enabled: Boolean) {
-        _uiState.update { it.copy(showAllActive = enabled) }
+        _uiState.update { it.withUniverseSwitches(showAllActive = enabled) }
+        if (enabled && _uiState.value.allActiveCoins.isEmpty()) refreshActiveUniverseInBackground()
         val filtered = getFilteredCoins()
         if (filtered.isNotEmpty() && filtered.none { it.symbol == _uiState.value.selectedSymbol }) {
             selectCoin(filtered.first().symbol)
@@ -1067,17 +1138,5 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(snackbarMessage = null) }
     }
 
-    fun getFilteredCoins(): List<ScreenedCoin> {
-        val state = _uiState.value
-        val quant = if (state.showAllActive) {
-            state.screenedCoins
-        } else {
-            state.screenedCoins.filter { it.calmarRatio > 0.0 && it.sharpeRatio > 0.0 }
-        }
-        return if (state.under10Only) {
-            quant.filter { it.lastPrice <= 10.0 }
-        } else {
-            quant
-        }
-    }
+    fun getFilteredCoins(): List<ScreenedCoin> = _uiState.value.universeCandidates()
 }

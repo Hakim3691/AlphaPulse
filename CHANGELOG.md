@@ -8,6 +8,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.16] — 2026-12-20
+
+### Fixed
+
+- **SHOW ALL now shows the full active coin universe.** `SHOW ALL` switches from the quant-screened list to every active USDT perpetual contract that passes the status and liquidity filter. The previous build only re-applied the quant filters to the screened list, so active-only coins stayed hidden.
+- **One selector controls universe precedence.** `UniverseCatalog` now applies `SHOW ALL`, `<= $10 Only`, selected-coin safety and the search query in one place. `SHOW ALL` plus a search includes matching active-only coins, and toggling it off restores the screened list without stale cache results.
+- **Active-only coins remain selectable.** Coin lookup and the selected-coin path now search the active universe as well as the screened list, and the active universe loads in the background when cached screening data is restored or `SHOW ALL` is turned on.
+- **Contract registry scan checks only guard specs.** `scripts/check_integrity.py` now reads only the Guard spec(s) column of `FINALIZED_CONTRACTS.md`. Production filenames in the "Also enforced by" column, such as `KronosProvider.kt` and `ProactiveTelemetryTab.kt`, no longer fail as missing guard specs.
+- **CI incident log formatting.** Reflowed the remaining sections of `docs/ci-incidents.md` to single-line paragraphs to match the introduction, keeping every incident, table, ProGuard rule and data-budget ceiling.
+- **Bundled Needle 3 asset.** Bundled and verified the pinned `needle3.cact` checkpoint (35,335,380 bytes, SHA-256 `c9d915ec…8170c38`) before packaging.
+
+### Changed
+
+- **Tests:** Added BDD coverage for the active-universe builder, `SHOW ALL` state transitions and search precedence, the Compose card wiring, and the guard-spec column scan.
+- **Documentation:** README and release notes now describe the `SHOW ALL` fix and the 1.1.16 release.
+
+### Verified
+
+- `./gradlew :app:testDebugUnitTest` passes (1527 tests, 0 failures, 4 skipped).
+- `python3 scripts/check_integrity.py` passes (520 files inspected).
+- `python3 scripts/check_ci_preflight.py` passes.
+- `./gradlew :app:assembleDebug` and `./gradlew :app:verifyPackagedWeights` pass.
+
 ## [1.1.14] — 2026-12-19
 
 ### Fixed

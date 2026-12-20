@@ -128,7 +128,12 @@ enum class UniverseRefreshOutcome {
 data class ScreenedUniverseRefresh(
     val snapshot: ScreenedUniverseSnapshot?,
     val outcome: UniverseRefreshOutcome,
-    val funnel: UniverseFunnel? = null
+    val funnel: UniverseFunnel? = null,
+    /**
+     * Every active USDT pair the run read before the quant screen, so `SHOW ALL` can
+     * offer coins the screen rejected instead of re-reading the screened list.
+     */
+    val activeCoins: List<ScreenedCoin> = emptyList()
 )
 
 /**

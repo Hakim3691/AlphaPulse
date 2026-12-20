@@ -47,7 +47,15 @@ The authoritative, release-by-release record is [`CHANGELOG.md`](./CHANGELOG.md)
 `v*` release publishes its newest section as the GitHub Release body. The summary below is
 the current release at a glance.
 
-### 🟢 Version 14.4 (Current Release)
+### 🟢 Version 1.1.16 (Current Release)
+- **SHOW ALL returns the full active universe**:
+  - `SHOW ALL` switches from the quant-screened list to every active USDT perpetual contract that passes the status and liquidity filter.
+  - A single `UniverseCatalog` selector applies `SHOW ALL`, `<= $10 Only`, selected-coin safety and the search query in one place, with no stale cache results.
+  - Active-only coins are selectable, and the active universe loads in the background when cached screening data is restored or `SHOW ALL` is enabled.
+- **Integrity registry scan narrowed**: `scripts/check_integrity.py` validates only the Guard spec(s) column of `FINALIZED_CONTRACTS.md`.
+- **Bundled Needle 3 checkpoint verified**: the pinned `needle3.cact` asset (35,335,380 bytes, SHA-256 `c9d915ec…8170c38`) is bundled and checked before packaging.
+
+### 🟢 Version 14.4
 - **TSFM ensemble in the Pattern Prediction & Learning Ledger**:
   - Every pattern horizon records the mounted **Chronos-3** and/or **TimesFM 3.0** forecast (`tsfmProvider`, `tsfmDriftPct`, `tsfmAligned`) from the same inference pass that feeds the price ledger.
   - The formation remains the deterministic classifier's; the ensemble moves only the prior, within the bounded agreement bonus / contradiction penalty. No model, no claim.
@@ -213,4 +221,4 @@ VERIFY_ARTIFACT_NETWORK=true ./gradlew :app:testDebugUnitTest \
 ## 📄 License & Project Identity
 * **App Name**: AlphaPulse
 * **Package / Application ID**: `dev.daemonlogic.alphapulse`
-* **Version**: Pro Quant v14.4
+* **Version**: Pro Quant v1.1.16

@@ -28,19 +28,48 @@ class V117Chunk3BddSpec {
     @Test
     fun `given SHOW ALL toggle when off then Calmar gt 0 and Sharpe gt 0`() {
         val vm = source("ui/viewmodel/AlphaPulseViewModel.kt")
+        val catalog = source("domain/screener/UniverseCatalog.kt")
 
         assertTrue("SHOW ALL must filter by Calmar and Sharpe when off",
-            vm.contains("it.calmarRatio > 0.0 && it.sharpeRatio > 0.0"))
-        assertTrue("SHOW ALL must bypass filter when on",
-            vm.contains("state.showAllActive"))
+            catalog.contains("it.calmarRatio > 0.0 && it.sharpeRatio > 0.0"))
+        assertTrue("SHOW ALL must read the full active universe when on",
+            catalog.contains("activeCoins.isNotEmpty()") && catalog.contains("showAllActive"))
+        assertTrue("ViewModel must hold the full active universe and pass it to the selector",
+            vm.contains("allActiveCoins") && vm.contains("UniverseCatalog.visible"))
+    }
+
+    @Test
+    fun `given SHOW ALL end to end wiring when read then repository returns active universe and viewmodel stores it`() {
+        val repo = source("data/repository/AlphaPulseRepository.kt")
+        val vm = source("ui/viewmodel/AlphaPulseViewModel.kt")
+        val cache = source("domain/screener/ScreenedUniverseCache.kt")
+        val cards = source("ui/components/TopWorkspaceCards.kt")
+        val screen = source("ui/AlphaPulseScreen.kt")
+
+        assertTrue("repository must expose the active universe loader",
+            repo.contains("suspend fun loadActiveUniverse()"))
+        assertTrue("screening refresh must carry the full active universe",
+            repo.contains("activeCoins = activeUniverse"))
+        assertTrue("refresh model must expose activeCoins",
+            cache.contains("val activeCoins: List<ScreenedCoin>"))
+        assertTrue("viewmodel must store the full active universe from screening",
+            vm.contains("allActiveCoins = refresh.activeCoins"))
+        assertTrue("viewmodel must load the active universe when SHOW ALL needs it",
+            vm.contains("repository.loadActiveUniverse()"))
+        assertTrue("selectCoin must accept active-only coins",
+            vm.contains("state.allActiveCoins.firstOrNull { it.symbol == symbol }"))
+        assertTrue("cards must pass the active universe into the selector",
+            cards.contains("activeCoins = allActiveCoins"))
+        assertTrue("screen must pass allActiveCoins to the cards",
+            screen.contains("allActiveCoins = uiState.allActiveCoins"))
     }
 
     @Test
     fun `given under10Only when active then price filter applied`() {
-        val vm = source("ui/viewmodel/AlphaPulseViewModel.kt")
+        val catalog = source("domain/screener/UniverseCatalog.kt")
 
         assertTrue("under10Only must filter by price",
-            vm.contains("quant.filter { it.lastPrice <= 10.0 }"))
+            catalog.contains("if (under10Only) base.filter { it.lastPrice <= 10.0 } else base"))
     }
 
     @Test

@@ -55,6 +55,7 @@ import dev.daemonlogic.alphapulse.domain.strategy.SignalDirection
 import dev.daemonlogic.alphapulse.domain.strategy.StrategySignal
 import dev.daemonlogic.alphapulse.domain.quant.ModelState
 import dev.daemonlogic.alphapulse.domain.ensemble.EnsembleWeighting
+import dev.daemonlogic.alphapulse.domain.screener.UniverseCatalog
 import dev.daemonlogic.alphapulse.data.model.ScreenedCoin
 import dev.daemonlogic.alphapulse.ui.theme.*
 import dev.daemonlogic.alphapulse.core.Formatters
@@ -64,6 +65,7 @@ import java.util.Locale
 fun TopWorkspaceCards(
     screenedCoins: List<ScreenedCoin>,
     selectedSymbol: String,
+    allActiveCoins: List<ScreenedCoin> = emptyList(),
     under10Only: Boolean,
     onSelectCoin: (String) -> Unit,
     onToggleUnder10: (Boolean) -> Unit,
@@ -99,6 +101,7 @@ fun TopWorkspaceCards(
             ScreenedUniverseCard(
                 modifier = Modifier.weight(1.3f),
                 screenedCoins = screenedCoins,
+                allActiveCoins = allActiveCoins,
                 selectedSymbol = selectedSymbol,
                 under10Only = under10Only,
                 liveSpotPrice = spotPrice,
@@ -154,6 +157,8 @@ fun TopWorkspaceCards(
 fun ScreenedUniverseCard(
     modifier: Modifier = Modifier,
     screenedCoins: List<ScreenedCoin>,
+    /** Full active universe for SHOW ALL; defaults to the screened rows when omitted. */
+    allActiveCoins: List<ScreenedCoin> = emptyList(),
     selectedSymbol: String,
     under10Only: Boolean,
     /** C-99: used when the selected row has no usable price of its own. */
@@ -175,12 +180,11 @@ fun ScreenedUniverseCard(
         screens = screenedCoins,
         selectedSymbol = selectedSymbol,
         under10Only = under10Only,
-        showAllActive = showAllActive
+        showAllActive = showAllActive,
+        activeCoins = allActiveCoins
     )
     val matches = remember(visibleCoins, query) {
-        val term = query.trim()
-        if (term.isEmpty()) visibleCoins
-        else visibleCoins.filter { it.symbol.contains(term, ignoreCase = true) }
+        UniverseSelectionLabel.matches(visibleCoins, query)
     }
 
     fun choose(symbol: String) {
@@ -335,7 +339,7 @@ fun ScreenedUniverseCard(
                 ) {
                     val displayLabel = UniverseSelectionLabel.of(
                         selectedSymbol = selectedSymbol,
-                        coins = screenedCoins,
+                        coins = screenedCoins + allActiveCoins,
                         liveSpotPrice = liveSpotPrice
                     )
 
@@ -862,28 +866,36 @@ object UniverseSelectionLabel {
     }
 
     /**
-     * v1.1.3: the rows the chooser offers under both switches.
+     * The rows the chooser offers under both switches and the type-to-filter query.
      *
-     * `showAllActive = false` applies the quant screen (Calmar > 0 and Sharpe > 0);
-     * `true` bypasses it and offers every active pair. The wallet cap narrows the
-     * result, and the selected coin is always kept so it cannot vanish on a filter
-     * change (C-99).
+     * `showAllActive = false` applies the quant screen (Calmar > 0 and Sharpe > 0) to
+     * `screens`; `true` reads the full `activeCoins` universe instead, so coins the
+     * quant screen rejected are listed. The ten-dollar cap narrows whichever base is
+     * active, and the selected coin is always kept so it cannot vanish on a filter
+     * change (C-99). [UniverseCatalog] owns the ordering so the ViewModel and the
+     * card cannot drift apart.
      */
     fun visible(
         screens: List<ScreenedCoin>,
         selectedSymbol: String,
         under10Only: Boolean,
-        showAllActive: Boolean
-    ): List<ScreenedCoin> {
-        val quantFiltered = if (showAllActive) {
-            screens
-        } else {
-            screens.filter { it.calmarRatio > 0.0 && it.sharpeRatio > 0.0 }
-        }
-        val capped = if (!under10Only) quantFiltered else quantFiltered.filter { it.lastPrice <= 10.0 }
-        if (selectedSymbol.isBlank()) return capped
-        return if (capped.any { it.symbol == selectedSymbol }) capped
-        else screens.filter { it.symbol == selectedSymbol } + capped
+        showAllActive: Boolean,
+        activeCoins: List<ScreenedCoin> = emptyList(),
+        query: String = ""
+    ): List<ScreenedCoin> = UniverseCatalog.visible(
+        screenedCoins = screens,
+        activeCoins = activeCoins,
+        selectedSymbol = selectedSymbol,
+        under10Only = under10Only,
+        showAllActive = showAllActive,
+        query = query
+    )
+
+    /** Case-insensitive symbol search used by the dropdown and tests. */
+    fun matches(rows: List<ScreenedCoin>, query: String): List<ScreenedCoin> {
+        val term = query.trim()
+        return if (term.isEmpty()) rows
+        else rows.filter { it.symbol.contains(term, ignoreCase = true) }
     }
 
     fun dropdown(

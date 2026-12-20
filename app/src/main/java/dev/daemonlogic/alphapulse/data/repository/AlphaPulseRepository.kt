@@ -61,6 +61,7 @@ import dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
 import dev.daemonlogic.alphapulse.data.network.CycleNetworkBudget
 import dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
 import dev.daemonlogic.alphapulse.domain.quant.KlineData
+import dev.daemonlogic.alphapulse.domain.screener.ActiveUniverse
 import dev.daemonlogic.alphapulse.domain.screener.DailyFilterSnapshot
 import dev.daemonlogic.alphapulse.domain.screener.ScreeningLegs
 import dev.daemonlogic.alphapulse.domain.screener.ScreenedUniverseFilter
@@ -537,41 +538,95 @@ class AlphaPulseRepository(
      * is the cached one. It also carries the [UniverseFunnel] for the run, so a universe
      * that shrank says which leg rejected the pairs.
      */
+    /**
+     * The venue's full active USDT-perpetual universe (C-17 / SHOW ALL), before the
+     * institutional quant screen. Used when the screen is bypassed and when a cached
+     * screened universe is resumed without re-running the scan.
+     */
+    suspend fun loadActiveUniverse(): List<ScreenedCoin> = withContext(Dispatchers.IO) {
+        val tickers = parseTickerRows(fetchTickerArray())
+        ActiveUniverse.fromTickers(tickers, fetchTradingStatuses())
+    }
+
+    /**
+     * The 24h ticker array, trying futures first and the spot mirror second. Kept in one
+     * place so the active-universe load and the screen cannot disagree about the venue.
+     */
+    private suspend fun fetchTickerArray(): JSONArray = try {
+        client.getJsonArray("/fapi/v1/ticker/24hr")
+    } catch (e: Exception) {
+        Log.e("Repository", "Failed to fetch fapi 24hr tickers: ${e.message}, falling back to spot mirror")
+        try {
+            client.getJsonArray("/api/v3/ticker/24hr")
+        } catch (e2: Exception) {
+            Log.e("Repository", "Failed to fetch spot 24hr tickers: ${e2.message}")
+            JSONArray()
+        }
+    }
+
+    private fun parseTickerRows(arr: JSONArray): List<ActiveUniverse.Ticker> {
+        val rows = ArrayList<ActiveUniverse.Ticker>(arr.length())
+        for (i in 0 until arr.length()) {
+            val t = arr.optJSONObject(i) ?: continue
+            val symbol = t.optString("symbol")
+            if (symbol.isBlank()) continue
+            rows.add(
+                ActiveUniverse.Ticker(
+                    symbol = symbol,
+                    lastPrice = t.optDouble("lastPrice", 0.0),
+                    highPrice = t.optDouble("highPrice", 0.0),
+                    lowPrice = t.optDouble("lowPrice", 0.0),
+                    openPrice = t.optDouble("openPrice", 0.0),
+                    quoteVolume = t.optDouble("quoteVolume", 0.0),
+                    priceChangePercent = t.optDouble("priceChangePercent", 0.0)
+                )
+            )
+        }
+        return rows
+    }
+
+    /**
+     * Symbol -> venue status from futures exchangeInfo. Null when the endpoint is
+     * unavailable so the active-universe gate can fall back to the ticker alone; when
+     * present, only `TRADING` USDT perpetuals remain active.
+     */
+    private suspend fun fetchTradingStatuses(): Map<String, String>? = try {
+        val root = client.getJsonObject("/fapi/v1/exchangeInfo")
+        val symbols = root.optJSONArray("symbols") ?: return null
+        val statuses = LinkedHashMap<String, String>()
+        for (i in 0 until symbols.length()) {
+            val row = symbols.optJSONObject(i) ?: continue
+            val symbol = row.optString("symbol")
+            if (!symbol.endsWith("USDT")) continue
+            val contractType = row.optString("contractType")
+            if (contractType.isNotEmpty() && contractType != "PERPETUAL") continue
+            val status = row.optString("status")
+            if (status.isNotEmpty()) statuses[symbol] = status
+        }
+        statuses.takeIf { it.isNotEmpty() }
+    } catch (_: Exception) {
+        null
+    }
+
     suspend fun runInstitutionalScreening(
         onProgressUpdate: (stepTitle: String, subtitle: String, progress: Float) -> Unit
     ): ScreenedUniverseRefresh = withContext(Dispatchers.IO) {
         onProgressUpdate("Step 1: Institutional 4-Filter Screen", "Retrieving global live ticker universe...", 0.05f)
 
-        val tickerArr = try {
-            client.getJsonArray("/fapi/v1/ticker/24hr")
-        } catch (e: Exception) {
-            Log.e("Repository", "Failed to fetch fapi 24hr tickers: ${e.message}, falling back to spot mirror")
-            try {
-                client.getJsonArray("/api/v3/ticker/24hr")
-            } catch (e2: Exception) {
-                Log.e("Repository", "Failed to fetch spot 24hr tickers: ${e2.message}")
-                JSONArray()
-            }
-        }
-
-        val activePairs = mutableListOf<Map<String, Any>>()
-        for (i in 0 until tickerArr.length()) {
-            val t = tickerArr.getJSONObject(i)
-            val symbol = t.getString("symbol")
-            val quoteVol = t.optDouble("quoteVolume", 0.0)
-            if (symbol.endsWith("USDT") && quoteVol > 1000000.0) {
-                activePairs.add(
-                    mapOf(
-                        "symbol" to symbol,
-                        "lastPrice" to t.optDouble("lastPrice", 0.0),
-                        "highPrice" to t.optDouble("highPrice", 0.0),
-                        "lowPrice" to t.optDouble("lowPrice", 0.0),
-                        "openPrice" to t.optDouble("openPrice", 0.0),
-                        "quoteVolume" to quoteVol,
-                        "priceChangePercent" to t.optDouble("priceChangePercent", 0.0)
-                    )
-                )
-            }
+        val tickerRows = parseTickerRows(fetchTickerArray())
+        val tradingStatuses = fetchTradingStatuses()
+        val activeTickers = ActiveUniverse.eligible(tickerRows, tradingStatuses)
+        val activeUniverse = ActiveUniverse.fromTickers(tickerRows, tradingStatuses)
+        val activePairs = activeTickers.map {
+            mapOf(
+                "symbol" to it.symbol,
+                "lastPrice" to it.lastPrice,
+                "highPrice" to it.highPrice,
+                "lowPrice" to it.lowPrice,
+                "openPrice" to it.openPrice,
+                "quoteVolume" to it.quoteVolume,
+                "priceChangePercent" to it.priceChangePercent
+            )
         }
 
         onProgressUpdate("Step 1: Institutional 4-Filter Screen", "Screening active universe across ${activePairs.size} pairs...", 0.08f)
@@ -833,7 +888,7 @@ class AlphaPulseRepository(
             admittedPairs = finalRankedCoins.size
         )
         val refresh = ScreenedUniverseRevalidation.decide(previous, run)
-            .copy(funnel = funnel)
+            .copy(funnel = funnel, activeCoins = activeUniverse)
 
         var carriedCoins: List<ScreenedCoin> = emptyList()
         if (refresh.outcome == UniverseRefreshOutcome.REFRESHED) {
@@ -868,7 +923,10 @@ class AlphaPulseRepository(
         } else {
             // The served universe is the run's coins plus the ones held over, so the
             // dropdown and the workspace show the same list the cache now holds.
-            refresh.copy(snapshot = run.copy(coins = finalRankedCoins + carriedCoins))
+            refresh.copy(
+                snapshot = run.copy(coins = finalRankedCoins + carriedCoins),
+                activeCoins = activeUniverse
+            )
         }
     }
 
