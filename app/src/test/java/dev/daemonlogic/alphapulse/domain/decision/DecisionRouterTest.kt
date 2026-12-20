@@ -257,7 +257,7 @@ class DecisionRouterTest {
     fun `decision_router_interface_decision_confidence_accessible`() {
         val deterministic = DeterministicDecisionRouter()
         val neural = NeuralDecisionRouter()
-        // Deterministic has confidence 0.0 (not applicable)
+        // Deterministic has no confidence until it has routed (0.0 before routing)
         assertEquals(0.0, deterministic.decisionConfidence, 0.0)
         // Neural has confidence based on strongThreshold
         assertNotNull(neural.decisionConfidence)
