@@ -1,21 +1,14 @@
 # CI/CD incidents
 
-A record of what failed in the pipeline, why it got past the gates, and the check
-that now catches it first. Read this before changing `.github/workflows/`, the
-release job, or any step that decides whether an APK exists.
+A record of what failed in the pipeline, why it got past the gates, and the check that now catches it first. Read this before changing `.github/workflows/`, the release job, or any step that decides whether an APK exists.
 
-The registry row for the guarantees below is **C-28** in
-[`FINALIZED_CONTRACTS.md`](../FINALIZED_CONTRACTS.md). The checks are
-`scripts/check_ci_preflight.py` (runs first, no Gradle) and
-`app/src/test/java/dev/daemonlogic/alphapulse/build/CiGateIntegrityBddSpec.kt`
-(runs with the suite).
+The registry row for the guarantees below is **C-28** in [`FINALIZED_CONTRACTS.md`](../FINALIZED_CONTRACTS.md). The checks are `scripts/check_ci_preflight.py` (runs first, no Gradle) and `app/src/test/java/dev/daemonlogic/alphapulse/build/CiGateIntegrityBddSpec.kt` (runs with the suite). Model-health and ensemble contracts (`W1`–`W6`, `Kronos-small`, `DeBERTa`, `River Meta-Labeler`, `Adaptive MWU`) are tracked in `FINALIZED_CONTRACTS.md` (`C-103`–`C-105`), not in CI incident logs.
 
 ---
 
 ## v1.0.20 — 2026-11-18 — every gate green, no release
 
-Commit `9f72f794eddd6afcacc0a16d78081ce9366464bd`, run
-[44386061928](https://github.com/Hakim3691/AlphaPulse/actions/runs/44386061928).
+Commit `9f72f794eddd6afcacc0a16d78081ce9366464bd`, run [44386061928](https://github.com/Hakim3691/AlphaPulse/actions/runs/44386061928).
 
 | Job | Result |
 | :--- | :--- |
@@ -28,7 +21,7 @@ Commit `9f72f794eddd6afcacc0a16d78081ce9366464bd`, run
 
 The release job failed at *Require both arm64-v8a APKs before publishing*:
 
-```
+```text
 ::error::The release is missing app-arm64-v8a-release.apk. A release must attach both the debug and the release APK.
 ```
 
