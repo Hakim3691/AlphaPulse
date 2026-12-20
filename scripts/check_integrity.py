@@ -237,6 +237,19 @@ def check_traceability() -> None:
         )
 
 
+def guard_spec_references(text: str) -> list[str]:
+    """Backticked .kt guard specs named only in the Guard spec(s) column."""
+    references: set[str] = set()
+    for line in text.splitlines():
+        if not CONTRACT_ROW_PATTERN.match(line):
+            continue
+        cells = line.split("|")
+        if len(cells) <= 3:
+            continue
+        references.update(re.findall(r"`([^`]+\.kt)`", cells[3]))
+    return sorted(references)
+
+
 def check_finalized_contracts() -> None:
     """The registry of locked decisions must still point at real guard specs."""
     path = os.path.join(REPO_ROOT, "FINALIZED_CONTRACTS.md")
@@ -271,7 +284,7 @@ def check_finalized_contracts() -> None:
     known: set[str] = set()
     for _root, _dirs, files in os.walk(specs_root):
         known.update(files)
-    for reference in sorted(set(re.findall(r"`([^`]+\.kt)`", text))):
+    for reference in guard_spec_references(text):
         # Prose globs such as `*BddSpec.kt` name a convention, not one file.
         if "*" in reference:
             continue

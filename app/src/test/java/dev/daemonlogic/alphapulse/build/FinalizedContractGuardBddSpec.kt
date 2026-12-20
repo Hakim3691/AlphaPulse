@@ -76,6 +76,35 @@ class FinalizedContractGuardBddSpec {
     }
 
     @Test
+    fun `given the integrity script when the registry has production filenames outside the guard column then only guard specs are checked`() {
+        val script = repoFile("scripts/check_integrity.py").absolutePath
+        val sample = """
+            | ID | Finalized behaviour | Guard spec(s) | Also enforced by |
+            | C-77 | test | `engine/BackgroundEvaluationBddSpec.kt` | `KronosProvider.kt`, `ProactiveTelemetryTab.kt` |
+            | C-103 | test | `data/model/MissingGuard.kt` | `ProactiveTelemetryTab.kt` |
+        """.trimIndent()
+        val python = """
+            import importlib.util, sys
+            spec = importlib.util.spec_from_file_location("integrity", sys.argv[1])
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            print(",".join(module.guard_spec_references(sys.argv[2])))
+        """.trimIndent()
+        val process = ProcessBuilder("python3", "-c", python, script, sample)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }.trim()
+        val exit = process.waitFor()
+
+        assertEquals("python helper failed: $output", 0, exit)
+        assertEquals(
+            "only the Guard spec(s) column may be treated as guard specs",
+            "data/model/MissingGuard.kt,engine/BackgroundEvaluationBddSpec.kt",
+            output
+        )
+    }
+
+    @Test
     fun `given the doc when read then the recorded checkpoint pin is the one the code verifies`() {
         val needle = ModelArtifacts.NEEDLE3
         assertTrue(
