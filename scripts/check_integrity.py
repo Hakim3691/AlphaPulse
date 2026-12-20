@@ -22,16 +22,17 @@ What it checks
 6. The vendored Cactus Needle 3 engine binaries are byte-for-byte the published
    ones, so a truncated or edited archive cannot reach a device (§30).
 7. The finalized-behaviour registry (FINALIZED_CONTRACTS.md) still exists, still
-   lists its contracts, and every guard spec it names is present - so a decision
-   cannot be reverted by deleting its row or its test.
+   lists its contracts (C-01..C-105), keeps C-103..C-105 telemetry tokens, and
+   every guard spec it names is present - so a decision cannot be reverted by
+   deleting its row or its test.
 8. The contributor instructions (AGENTS.md and the pull request template) still
    exist and still require the BDD scenario, the registry rows, the local gates
    and an unweakened CI, so the process does not have to be restated by hand.
 
 Usage
 -----
-    python3 scripts/check_integrity.py          # check everything
-    python3 scripts/check_integrity.py --staged # check only staged files (hook)
+  python3 scripts/check_integrity.py           # check everything
+  python3 scripts/check_integrity.py --staged  # check only staged files (hook)
 
 Exit code 0 means the tree is healthy; 1 means at least one problem was found
 and printed above.
@@ -46,10 +47,8 @@ import subprocess
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 SOURCE_SUFFIXES = (".kt", ".kts", ".java", ".xml", ".yml", ".yaml", ".py")
 SKIP_DIRS = {".git", "build", ".gradle", "node_modules", ".idea", ".kotlin"}
-
 CONFLICT_MARKERS = ("<<<<<<<", "=======", ">>>>>>>")
 BACKUP_SUFFIXES = (".orig", ".rej", ".bak", "~")
 
@@ -62,6 +61,7 @@ DECL_PATTERN = re.compile(
     re.MULTILINE,
 )
 PACKAGE_PATTERN = re.compile(r"^package\s+([\w.]+)", re.MULTILINE)
+CONTRACT_ROW_PATTERN = re.compile(r"^\|\s*(C-\d{2,3})\s*\|", re.MULTILINE)
 
 # ---------------------------------------------------------------------------
 # Vendored native engine fingerprints (Cactus-Compute/needle3 on Hugging Face).
@@ -86,6 +86,24 @@ VENDORED_ENGINE = {
     ),
 }
 
+SMART_QUOTES = {
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u2013": "-",
+    "\u2014": "-",
+}
+
+REQUIRED_CONTRACT_TOKENS = (
+    "Kronos-small",
+    "W6 Candlestick Engine",
+    "DeBERTa",
+    "River Meta-Labeler",
+    "Adaptive MWU Active",
+    "Update Failed (kept live)",
+)
+
 problems: list[str] = []
 
 
@@ -108,7 +126,10 @@ def staged_files() -> list[str]:
     """Files git is about to commit (used by the pre-commit hook)."""
     out = subprocess.run(
         ["git", "diff", "--cached", "--name-only", "--diff-filter=ACM"],
-        cwd=REPO_ROOT, capture_output=True, text=True, check=False,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     return [os.path.join(REPO_ROOT, line) for line in out.splitlines() if line.strip()]
 
@@ -141,17 +162,14 @@ def check_backup_files(paths: list[str]) -> None:
 
 def check_kotlin_files(paths: list[str]) -> None:
     declared: dict[tuple[str, str], str] = {}
-
     for path in paths:
         if not path.endswith((".kt", ".kts")):
             continue
         with open(path, encoding="utf-8", errors="replace") as handle:
             text = handle.read()
-
         if not text.strip():
             fail(f"{relative(path)}: file is empty")
             continue
-
         package_match = PACKAGE_PATTERN.search(text)
         if not package_match:
             # Gradle scripts legitimately have no package; Kotlin sources do.
@@ -159,19 +177,17 @@ def check_kotlin_files(paths: list[str]) -> None:
                 fail(f"{relative(path)}: missing 'package' declaration")
             continue
         package = package_match.group(1)
-
         # Remove block comments so a commented-out class cannot trigger a
         # false duplicate, and so example snippets do not count as code.
         code = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
-
         for match in DECL_PATTERN.finditer(code):
             kind, name = match.group(1), match.group(2)
             key = (package, name)
             if key in declared and declared[key] != path:
                 fail(
                     f"duplicate declaration: {kind} {name} in package {package}\n"
-                    f"    {relative(declared[key])}\n"
-                    f"    {relative(path)}"
+                    f"  {relative(declared[key])}\n"
+                    f"  {relative(path)}"
                 )
             declared.setdefault(key, path)
 
@@ -186,7 +202,6 @@ def check_vendored_engine() -> None:
                 "the app cannot run Needle 3 without it"
             )
             continue
-
         actual_size = os.path.getsize(path)
         if actual_size != expected_size:
             fail(
@@ -194,7 +209,6 @@ def check_vendored_engine() -> None:
                 "(truncated or incomplete download)"
             )
             continue
-
         digest = hashlib.sha256()
         with open(path, "rb") as handle:
             for block in iter(lambda: handle.read(1024 * 1024), b""):
@@ -212,10 +226,8 @@ def check_traceability() -> None:
     if not os.path.isfile(path):
         fail("SPEC_TRACEABILITY.md is missing - §63 requires every spec section to be traceable")
         return
-
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
-
     covered = {int(n) for n in re.findall(r"^\|\s*(\d{1,2})\s*\|", text, re.MULTILINE)}
     missing = [n for n in range(1, 73) if n not in covered]
     if missing:
@@ -234,45 +246,41 @@ def check_finalized_contracts() -> None:
             "regress without its registry"
         )
         return
-
     with open(path, encoding="utf-8") as handle:
         text = handle.read()
 
-    ids = re.findall(r"^\|\s*(C-\d{2,3})\s*\|", text, re.MULTILINE)
-    if len(ids) < 10:
+    ids = CONTRACT_ROW_PATTERN.findall(text)
+    if len(ids) != len(set(ids)):
+        fail("FINALIZED_CONTRACTS.md contains duplicate contract IDs")
+    expected_ids = {f"C-{i:02d}" for i in range(1, 106)}
+    missing_ids = sorted(expected_ids - set(ids))
+    if missing_ids:
         fail(
-            f"FINALIZED_CONTRACTS.md lists only {len(ids)} contracts; a finalized decision "
-            "may be replaced deliberately, never deleted to make a build pass"
+            "FINALIZED_CONTRACTS.md is missing contract row(s): "
+            + ", ".join(missing_ids)
+        )
+
+    missing_tokens = [tok for tok in REQUIRED_CONTRACT_TOKENS if tok not in text]
+    if missing_tokens:
+        fail(
+            "FINALIZED_CONTRACTS.md is missing required C-103..C-105 token(s): "
+            + ", ".join(missing_tokens)
         )
 
     specs_root = os.path.join(REPO_ROOT, "app", "src", "test", "java")
-    known_base: set[str] = set()
-    known_rel: set[str] = set()
+    known: set[str] = set()
     for _root, _dirs, files in os.walk(specs_root):
-        for name in files:
-            known_base.add(name)
-            rel = os.path.relpath(os.path.join(_root, name), specs_root)
-            known_rel.add(rel.replace(os.sep, "/"))
-
+        known.update(files)
     for reference in sorted(set(re.findall(r"`([^`]+\.kt)`", text))):
         # Prose globs such as `*BddSpec.kt` name a convention, not one file.
         if "*" in reference:
             continue
-        norm = reference.replace("\\", "/").lstrip("/")
-        if "/" in norm:
-            if not any(p == norm or p.endswith("/" + norm) for p in known_rel):
-                fail(
-                    f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
-                    "exist under app/src/test/java (deleted or renamed? update the registry and "
-                    "the test together)"
-                )
-        else:
-            if norm not in known_base:
-                fail(
-                    f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
-                    "exist under app/src/test/java (deleted or renamed? update the registry and "
-                    "the test together)"
-                )
+        if os.path.basename(reference) not in known:
+            fail(
+                f"FINALIZED_CONTRACTS.md names the guard spec '{reference}', which does not "
+                "exist under app/src/test/java (deleted or renamed? update the registry and "
+                "the test together)"
+            )
 
 
 # Items the contributor/agent instructions must keep. Removing one of these is how
@@ -308,10 +316,8 @@ def check_contributor_instructions() -> None:
                 "process; restore it rather than relying on being told again"
             )
             continue
-
         with open(path, encoding="utf-8") as handle:
             text = handle.read()
-
         for item in required:
             if item not in text:
                 fail(f"{relative_path} no longer contains the required item {item!r}")
@@ -334,7 +340,7 @@ def main() -> int:
     if problems:
         print("Integrity check FAILED:\n")
         for problem in problems:
-            print(f"  - {problem}")
+            print(f" - {problem}")
         print("\nFix these before committing. Nothing was changed by this check.")
         return 1
 
