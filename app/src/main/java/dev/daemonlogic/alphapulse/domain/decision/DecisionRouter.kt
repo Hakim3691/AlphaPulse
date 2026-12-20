@@ -192,11 +192,25 @@ class DeterministicDecisionRouter : DecisionRouter {
     private val coneBreachMaximum: Int = 3
 
     override val lastReason: String = "Deterministic router: rule-based evaluation"
-    override val decisionConfidence: Double = 0.0 // Not applicable for pure deterministic
+    override var decisionConfidence: Double = 0.0
+        private set
 
     init {}
 
     override fun router(inputs: DecisionInputs): DecisionState {
+        // Calibrated confidence for the deterministic rules: a real score so a
+        // rules answer is never reported as UNSCORED. Derived from the same
+        // inputs the rules score, not from a placeholder constant.
+        val bullishConv = inputs.triFactorForecast > 0.0 && inputs.tsfmForecast > 0.0
+        val bearishConv = inputs.triFactorForecast < 0.0 && inputs.tsfmForecast < 0.0
+        decisionConfidence = when {
+            inputs.dataFreshness < dataFreshnessMinimum -> 0.15
+            inputs.coneBreaches >= coneBreachMaximum -> 0.20
+            inputs.modelDisagreement > disagreementThreshold -> 0.35
+            bullishConv || bearishConv ->
+                (minOf(inputs.lobConfidence, inputs.liquidityConfidence) * 0.9 + 0.1).coerceIn(0.0, 1.0)
+            else -> 0.40
+        }.coerceIn(0.0, 1.0)
         // Rule 1: Data freshness guard — if data is stale, NO TRADE
         if (inputs.dataFreshness < dataFreshnessMinimum) {
             return DecisionState.NO_TRADE

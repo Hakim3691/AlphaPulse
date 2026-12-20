@@ -127,7 +127,7 @@ class Needle3DecisionRouterBddSpec {
             "The gate must say why it deferred: ${router.lastReason}",
             router.lastReason.contains("below the 0.70 act threshold")
         )
-        assertEquals("A deferred route reports the fallback's confidence", 0.0, router.decisionConfidence, 0.0)
+        assertEquals("A deferred route reports the fallback's confidence", rules.decisionConfidence, router.decisionConfidence, 1e-9)
     }
 
     @Test

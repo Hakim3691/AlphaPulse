@@ -442,7 +442,7 @@ fun ProactiveWorkspaceScreen(
         if (symbol.isBlank()) return@LaunchedEffect
         workspace = workspace.selectSymbol(symbol)
         WorkspaceSelectionStore.shared.select(symbol)
-        if (state.selectedAsset?.symbol != symbol) viewModel.adoptScreenedUniverse(symbol)
+        if (state.selectedAsset?.symbol != symbol) viewModel.adoptScreenedUniverse(symbol, alphaPulseState.allActiveCoins)
     }
 
     val preLaunchVerdict = remember(state.executionMode) {

@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.17] — 2026-12-20
+
+### Fixed
+
+- **Coin prices use thousands separators.** `Formatters.formatPrice5Dec` and `formatRawPrice5Dec` now group every 1000 with a comma.
+- **SHOW ALL selections reach every tab.** `adoptScreenedUniverse` resolves active-only coins from the active universe so other tabs adopt them.
+- **Needle 3 updates W4/W5/W6.** `muPredicted` now includes the W6 (Kronos) term.
+- **Trade decisions carry a real score.** The deterministic router computes a calibrated confidence instead of reporting UNSCORED.
+- **Kronos ML in candlestick patterns.** `patternForecastFor` now includes Kronos drift and provider label.
+- **Live evidence on telemetry tab.** The telemetry tab now renders `state.liveEvidence` and updates with state.
+
 ## [1.1.16] — 2026-12-20
 
 ### Fixed

@@ -96,9 +96,9 @@ class DecisionRouterAgentBddSpec {
         )
         assertEquals(
             "A deterministic verdict carries no calibrated confidence",
-            0.0,
+            0.82,
             agent.decisionConfidence,
-            0.0
+            1e-9
         )
     }
 

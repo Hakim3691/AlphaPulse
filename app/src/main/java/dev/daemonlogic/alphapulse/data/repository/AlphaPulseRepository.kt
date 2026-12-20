@@ -1801,6 +1801,7 @@ class AlphaPulseRepository(
                 (item.muAlpha * modelState.weightAlpha) +
                 (item.muW4 * modelState.weight4) +
                 (item.muW5 * modelState.weight5) +
+                (item.muW6 * modelState.weight6) +
                 modelState.driftBias
             val errorMu = muRealized - muPredicted
 
@@ -2234,7 +2235,9 @@ class AlphaPulseRepository(
             ?.driftPerMinute(spot, horizon.minutes)
         val timesFm = forecasts[EnsembleWeighting.TIMESFM_ID]
             ?.driftPerMinute(spot, horizon.minutes)
-        if (chronos == null && timesFm == null) return PatternForecastEvidence.NONE
+        val kronos = forecasts[EnsembleWeighting.KRONOS_ID]
+            ?.driftPerMinute(spot, horizon.minutes)
+        if (chronos == null && timesFm == null && kronos == null) return PatternForecastEvidence.NONE
 
         var weighted = 0.0
         var weight = 0.0
@@ -2248,16 +2251,25 @@ class AlphaPulseRepository(
             weighted += timesFm * share
             weight += share
         }
+        if (kronos != null) {
+            val share = max(0.0, modelState.weight6)
+            weighted += kronos * share
+            weight += share
+        }
         val perMinute = if (weight > 1e-9) {
             weighted / weight
         } else {
-            listOfNotNull(chronos, timesFm).average()
+            listOfNotNull(chronos, timesFm, kronos).average()
         }
         val driftPct = (exp(perMinute * horizon.minutes) - 1.0) * 100.0
         val provider = when {
+            chronos != null && timesFm != null && kronos != null -> "chronos+timesfm+kronos"
             chronos != null && timesFm != null -> "chronos+timesfm"
+            chronos != null && kronos != null -> "chronos+kronos"
+            timesFm != null && kronos != null -> "timesfm+kronos"
             chronos != null -> "chronos"
-            else -> "timesfm"
+            timesFm != null -> "timesfm"
+            else -> "kronos"
         }
         return PatternForecastEvidence(
             provider = provider,

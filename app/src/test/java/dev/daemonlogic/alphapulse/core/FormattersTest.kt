@@ -13,8 +13,8 @@ class FormattersTest {
     @Test
     fun `5 decimal formatting covers high mid and microcap prices`() {
         // High-priced asset (Bitcoin)
-        assertEquals("$64520.12345", Formatters.formatPrice5Dec(64520.12345))
-        assertEquals("64520.12345", Formatters.formatRawPrice5Dec(64520.12345))
+        assertEquals("$64,520.12345", Formatters.formatPrice5Dec(64520.12345))
+        assertEquals("64,520.12345", Formatters.formatRawPrice5Dec(64520.12345))
         // Medium-priced asset (Solana)
         assertEquals("$145.20000", Formatters.formatPrice5Dec(145.2))
         // Micro-cap asset

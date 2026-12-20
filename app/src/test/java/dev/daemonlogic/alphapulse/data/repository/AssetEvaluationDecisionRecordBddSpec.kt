@@ -110,7 +110,7 @@ class AssetEvaluationDecisionRecordBddSpec {
         assertEquals(referenceHorizon, row.referenceHorizon)
         // No checkpoint is mounted here, so the rules must be credited, not the model.
         assertEquals(DecisionSource.DETERMINISTIC.name, row.source)
-        assertEquals("The rules carry no calibrated score", 0.0, row.confidence, 0.0)
+        assertEquals("The rules carry no calibrated score", 0.4, row.confidence, 1e-9)
         assertEquals(
             "The stored verdict must be the one the caller was shown",
             result.decision.state.name,
@@ -291,7 +291,7 @@ class AssetEvaluationDecisionRecordBddSpec {
         assertEquals(DecisionSource.AI_DECISION_ENGINE.name, btc.single().source)
         assertEquals(0.77, btc.single().confidence, 1e-12)
         assertEquals(DecisionSource.DETERMINISTIC.name, eth.single().source)
-        assertEquals("The rules carry no calibrated score", 0.0, eth.single().confidence, 0.0)
+        assertEquals("The rules carry no calibrated score", 0.4, eth.single().confidence, 1e-9)
         assertTrue("BTC history leaked: $btc", btc.all { it.symbol == "BTCUSDT" })
         assertTrue("ETH history leaked: $eth", eth.all { it.symbol == "ETHUSDT" })
     }

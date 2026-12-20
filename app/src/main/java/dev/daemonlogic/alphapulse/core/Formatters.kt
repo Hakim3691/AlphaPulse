@@ -11,7 +11,7 @@ object Formatters {
      */
     fun formatPrice5Dec(value: Double): String {
         if (value.isNaN() || value <= 0.0) return "$0.00000"
-        return String.format(Locale.US, "$%.5f", value)
+        return String.format(Locale.US, "$%,.5f", value)
     }
 
     /**
@@ -19,7 +19,7 @@ object Formatters {
      */
     fun formatRawPrice5Dec(value: Double): String {
         if (value.isNaN() || value <= 0.0) return "0.00000"
-        return String.format(Locale.US, "%.5f", value)
+        return String.format(Locale.US, "%,.5f", value)
     }
 
     /**

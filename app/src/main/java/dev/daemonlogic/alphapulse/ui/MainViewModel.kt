@@ -8,6 +8,7 @@ import dev.daemonlogic.alphapulse.BuildConfig
 import dev.daemonlogic.alphapulse.data.local.AssetEntity
 import dev.daemonlogic.alphapulse.data.local.CampaignEntity
 import dev.daemonlogic.alphapulse.data.db.AppDatabase as AlphaDatabase
+import dev.daemonlogic.alphapulse.data.db.ScreenedCoinEntity
 import dev.daemonlogic.alphapulse.data.local.DatabaseRepository
 import dev.daemonlogic.alphapulse.data.local.ExecutionModeStore
 import dev.daemonlogic.alphapulse.data.local.SessionStartStore
@@ -21,6 +22,7 @@ import dev.daemonlogic.alphapulse.data.model.CampaignState
 import dev.daemonlogic.alphapulse.data.model.CandidatePath
 import dev.daemonlogic.alphapulse.data.model.CoinCalibration
 import dev.daemonlogic.alphapulse.data.model.CryptoAsset
+import dev.daemonlogic.alphapulse.data.model.ScreenedCoin
 import dev.daemonlogic.alphapulse.data.model.EvidenceFrame
 import dev.daemonlogic.alphapulse.data.model.ExecutionMode
 import dev.daemonlogic.alphapulse.data.model.ForecastTarget
@@ -727,7 +729,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * from the same store the campaign universe comes from and adopts the coin only if
      * the screen actually admitted it — a symbol with no screened row is never invented.
      */
-    fun adoptScreenedUniverse(symbol: String) {
+    fun adoptScreenedUniverse(symbol: String, activeCoins: List<ScreenedCoin> = emptyList()) {
         if (symbol.isBlank()) return
         selectionStore.select(symbol)
         if (_uiState.value.assets.any { it.symbol == symbol }) {
@@ -741,10 +743,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // real screened row, so it is inspected with its boards held rather than
             // silently replaced by another coin.
             val chosen = snapshot.assets.find { it.symbol == symbol }
+                ?: activeCoinAsset(symbol, activeCoins)
                 ?: inspectedAssetFor(symbol)
                 ?: return@launch
             if (_uiState.value.selectedAsset?.symbol == symbol) return@launch
-            applyUniverseAndRecompute(snapshot.assets, chosen, snapshot.isLive)
+            val assets = if (snapshot.assets.any { it.symbol == symbol }) snapshot.assets else snapshot.assets + chosen
+            applyUniverseAndRecompute(assets, chosen, snapshot.isLive)
         }
     }
 
@@ -757,6 +761,41 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * tab has to be able to say which of its layers are still waiting. Built from the same
      * screen row and prediction ladder the universe bridge reads, so nothing is invented.
      */
+    private fun activeCoinAsset(symbol: String, activeCoins: List<ScreenedCoin>): CryptoAsset? {
+        val coin = activeCoins.find { it.symbol == symbol } ?: return null
+        val entity = ScreenedCoinEntity(
+            symbol = coin.symbol,
+            lastPrice = coin.lastPrice,
+            highPrice = coin.highPrice,
+            lowPrice = coin.lowPrice,
+            openPrice = coin.openPrice,
+            volume = coin.volume,
+            realTakerBuyRatio = coin.realTakerBuyRatio,
+            displacement = coin.displacement,
+            exactOI = coin.exactOI,
+            volToOiRatio = coin.volToOiRatio,
+            priceChangePercent = coin.priceChangePercent,
+            calmarRatio = coin.calmarRatio,
+            sharpeRatio = coin.sharpeRatio,
+            annualizedVol = coin.annualizedVol,
+            maxDrawdown = coin.maxDrawdown,
+            daysPassedAll = coin.daysPassedAll,
+            passedTodayAll = coin.passedTodayAll,
+            passed10DRule = coin.passed10DRule,
+            filter1Passed = coin.filter1.passed,
+            filter1Val = coin.filter1.valueStr,
+            filter2Passed = coin.filter2.passed,
+            filter2Val = coin.filter2.valueStr,
+            filter3Passed = coin.filter3.passed,
+            filter3Val = coin.filter3.valueStr,
+            filter4Passed = coin.filter4.passed,
+            filter4Val = coin.filter4.valueStr,
+            rank = 0,
+            firstAdmittedAtMillis = coin.firstAdmittedAtMillis
+        )
+        return universeBridge.toCryptoAsset(entity, emptyList())
+    }
+
     private suspend fun inspectedAssetFor(symbol: String): CryptoAsset? {
         val alphaDb = AlphaDatabase.getDatabase(getApplication())
         val entity = runCatching { alphaDb.screenedCoinDao().getAllScreenedCoins() }
