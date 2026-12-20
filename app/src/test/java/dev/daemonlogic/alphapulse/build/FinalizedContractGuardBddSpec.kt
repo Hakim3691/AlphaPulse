@@ -26,7 +26,7 @@ class FinalizedContractGuardBddSpec {
 
     @Test
     fun `given the finalized contracts doc when read then every contract is present and names a guard scenario`() {
-        val expected = (1..102).map { "C-%02d".format(it) }.toSet()
+        val expected = (1..105).map { "C-%02d".format(it) }.toSet()
         assertEquals(
             "A contract row was deleted or renumbered. Removing a finalized decision requires " +
                 "a deliberate commit updating its guard scenario and this registry.",
@@ -90,6 +90,16 @@ class FinalizedContractGuardBddSpec {
             "Registry must record that only arm64-v8a is built and shipped",
             doc.contains("Only `arm64-v8a` is built and shipped")
         )
+        for (requiredToken in listOf(
+            "Kronos-small",
+            "W6 Candlestick Engine",
+            "DeBERTa",
+            "River Meta-Labeler",
+            "Adaptive MWU Active",
+            "Update Failed (kept live)"
+        )) {
+            assertTrue("Registry missing required token '$requiredToken'", doc.contains(requiredToken))
+        }
     }
 
     @Test
@@ -122,12 +132,12 @@ class FinalizedContractGuardBddSpec {
         }
 
         val stepMarker = "- name: Execute Unit & Robolectric Tests"
-        val testStepStart = workflow.indexOf(stepMarker).takeIf { it >= 0 }
+        val markerIdx = workflow.indexOf(stepMarker).takeIf { it >= 0 }
             ?: workflow.indexOf("Execute Unit & Robolectric Tests")
-        assertTrue("Workflow must include the unit-test step", testStepStart >= 0)
-        val afterStart = workflow.substring(testStepStart + stepMarker.length.coerceAtMost(workflow.length - testStepStart))
-        val nextStepIdx = afterStart.indexOf("\n      - name:")
-        val testStep = if (nextStepIdx >= 0) afterStart.substring(0, nextStepIdx) else afterStart
+        assertTrue("Workflow must include the unit-test step", markerIdx >= 0)
+        val afterMarker = workflow.substring(markerIdx)
+        val nextStepIdx = afterMarker.indexOf("\n      - name:", startIndex = 1)
+        val testStep = if (nextStepIdx >= 0) afterMarker.substring(0, nextStepIdx) else afterMarker
         assertTrue(
             "Unit-test gate piping into tee must set pipefail: $testStep",
             !testStep.contains("| tee") || testStep.contains("set -o pipefail")
