@@ -99,7 +99,7 @@ class EmergencyControlsBddSpec {
         header(engaged = false, width = 600.dp)
 
         compose.onNodeWithText("KILL-SWITCH · ARMED").assertIsDisplayed()
-        compose.onNodeWithText("ORPHAN ORDER GUARD").assertIsDisplayed()
+        compose.onNodeWithText("ORPHAN GUARD · 0 ORPHANS").assertIsDisplayed()
     }
 
     @Test
@@ -148,7 +148,7 @@ class EmergencyControlsBddSpec {
         ).readText()
         assertTrue(header.contains("KILL-SWITCH · ARMED"))
         assertTrue(header.contains("KILL-SWITCH · ENGAGED"))
-        assertTrue(header.contains("ORPHAN ORDER GUARD"))
+        assertTrue(header.contains("ORPHAN GUARD · 0 ORPHANS"))
     }
 
     private fun repoFile(relativePath: String): File {
