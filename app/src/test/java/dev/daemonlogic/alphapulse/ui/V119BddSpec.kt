@@ -79,7 +79,7 @@ class V119BddSpec {
                     ),
                     workspace = ProactiveMsWorkspaceState(activeTab = ProactiveMsTab.DASHBOARD),
                     actions = ProactiveWorkspaceActions(onSelectTab = {}),
-                    alphaPulseTab = {}
+                    alphaPulseTab = { _ -> }
                 )
             }
         }
@@ -133,7 +133,7 @@ class V119BddSpec {
                     ),
                     workspace = ProactiveMsWorkspaceState(activeTab = ProactiveMsTab.DASHBOARD),
                     actions = ProactiveWorkspaceActions(onSelectTab = {}),
-                    alphaPulseTab = {}
+                    alphaPulseTab = { _ -> }
                 )
             }
         }

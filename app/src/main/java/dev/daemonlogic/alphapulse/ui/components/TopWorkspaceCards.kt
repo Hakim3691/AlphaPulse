@@ -573,10 +573,7 @@ fun MlEnsembleWeightsCard(
     trainingStatus: String = "Idle",
     onRunBackgroundTraining: () -> Unit = {}
 ) {
-    // Rebalance so core members sum to the remaining budget after mounted TSFMs.
-    val mutableModelState = modelState.copy()
-    EnsembleWeighting.rebalanceForMountedModels(mutableModelState, mountedModelIds)
-    val weightedMembers = EnsembleWeighting.weightVector(mutableModelState, mountedModelIds)
+    val weightedMembers = EnsembleWeighting.weightVector(modelState, mountedModelIds)
     val totalWeight = weightedMembers.sumOf { it.weight }
     val modelCount = weightedMembers.size
     // 3-4 members flex to the card width; 5 members keep their width and scroll.

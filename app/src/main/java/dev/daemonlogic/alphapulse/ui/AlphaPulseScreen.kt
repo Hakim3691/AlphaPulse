@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,15 @@ fun AlphaPulseScreen(
     // The host's chrome state when mounted in AppShell; a local one for standalone use.
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
+
+    // Industry-standard scroll behaviour: hide the header on scroll down, reveal on scroll up.
+    LaunchedEffect(scrollState, chrome) {
+        var lastOffset = scrollState.value
+        snapshotFlow { scrollState.value }.collect { offset ->
+            chrome.onScroll(offset - lastOffset)
+            lastOffset = offset
+        }
+    }
 
     // C-102: the header shows only advisories this session has not shown yet, and
     // records these as shown so a recomposition does not repeat them.
@@ -149,7 +159,8 @@ fun AlphaPulseScreen(
  */
 @Composable
 fun AlphaPulseScreenContent(
-    viewModel: AlphaPulseViewModel
+    viewModel: AlphaPulseViewModel,
+    scrollState: androidx.compose.foundation.ScrollState = androidx.compose.foundation.rememberScrollState()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -168,7 +179,7 @@ fun AlphaPulseScreenContent(
                 AlphaPulseAnalysis(
                     viewModel = viewModel,
                     uiState = uiState,
-                    scrollState = rememberScrollState()
+                    scrollState = scrollState
                 )
             }
         }

@@ -26,6 +26,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.alphapulse.contract.ModuleInstallState
@@ -43,9 +45,16 @@ fun AppShell(
     chrome: ChromeVisibilityState = rememberChromeVisibility(),
     coreContent: @Composable (scrollState: androidx.compose.foundation.ScrollState) -> Unit
 ) {
-    // One auto-hide state machine for both pieces of chrome. Four seconds of no
-    // interaction hides the footer and the screen's header; touching either edge — or
-    // any interaction with the chrome itself — brings them back.
+    // One auto-hide state machine for both pieces of chrome. Industry-standard
+    // scroll behaviour hides the header and footer on scroll down and reveals them
+    // on scroll up; touching either edge also brings them back.
+    LaunchedEffect(scrollState, chrome) {
+        var lastOffset = scrollState.value
+        snapshotFlow { scrollState.value }.collect { offset ->
+            chrome.onScroll(offset - lastOffset)
+            lastOffset = offset
+        }
+    }
     CompositionLocalProvider(LocalChromeVisibility provides chrome) {
         Box(
             modifier = Modifier

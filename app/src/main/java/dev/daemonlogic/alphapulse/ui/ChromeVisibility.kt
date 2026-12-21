@@ -100,21 +100,35 @@ class ChromeVisibilityState {
     }
 
     /**
-     * Hides the chrome after [idleMillis] without interaction, restarts the window on
-     * every interaction, and never hides while pinned.
-     * After 2 minutes of inactivity, the first touch anywhere shows the chrome.
+     * Industry-standard scroll behaviour: scrolling down (content moving up,
+     * a positive delta) hides the header and footer; scrolling up (a negative
+     * delta) brings them back. Pinned chrome never hides. Small deltas are
+     * ignored so a resting finger cannot flicker the bars.
      */
-    suspend fun monitorIdle(idleMillis: Long) {
-        interaction.collectLatest {
-            if (pinned) {
-                visible = true
-                awaitCancellation()
-            }
-            delay(idleMillis)
-            // A pin that arrived during the window keeps the chrome on screen without
-            // restarting the clock; releasing it bumps `interaction`.]
-            if (!pinned) visible = false
+    fun onScroll(delta: Int) = onScrollDelta(delta.toFloat())
+
+    fun onScroll(delta: Float) = onScrollDelta(delta)
+
+    fun onScrollDelta(delta: Float) {
+        if (pinned) {
+            visible = true
+            return
         }
+        if (delta > 2f) {
+            visible = false
+        } else if (delta < -2f) {
+            visible = true
+        }
+        noteInteraction()
+    }
+
+    /** Convenience aliases for scroll-direction callers. */
+    fun onScrollDown() {
+        if (!pinned) visible = false
+    }
+
+    fun onScrollUp() {
+        visible = true
     }
 
     /**
@@ -147,12 +161,8 @@ class ChromeVisibilityState {
 }
 
 @Composable
-fun rememberChromeVisibility(
-    idleMillis: Long = ChromeVisibilityDefaults.IDLE_MILLIS
-): ChromeVisibilityState {
-    val state = remember { ChromeVisibilityState() }
-    LaunchedEffect(state, idleMillis) { state.monitorIdle(idleMillis) }
-    return state
+fun rememberChromeVisibility(): ChromeVisibilityState {
+    return remember { ChromeVisibilityState() }
 }
 
 /** True when [y] sits within [proximity] of the top or bottom edge of a [height] surface. */

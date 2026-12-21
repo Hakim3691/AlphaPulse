@@ -58,7 +58,7 @@ class ProactiveTabsBddSpec {
         state: MainUiState = MainUiState(),
         workspace: ProactiveMsWorkspaceState = this.workspace,
         actions: ProactiveWorkspaceActions = ProactiveWorkspaceActions(onSelectTab = {}),
-        alphaPulseTab: @androidx.compose.runtime.Composable () -> Unit = {}
+        alphaPulseTab: @androidx.compose.runtime.Composable (androidx.compose.foundation.ScrollState) -> Unit = { _ -> }
     ) {
         compose.setContent {
             // The header's perpetual ticker must not keep the compose clock busy.
@@ -292,7 +292,7 @@ class ProactiveTabsBddSpec {
     fun `given the AlphaPulse tab when it renders then the workspace supplies the only header and the tab body adds none`() {
         render(
             workspace = workspace.copy(activeTab = ProactiveMsTab.ALPHA_PULSE),
-            alphaPulseTab = { Text("ALPHA_PULSE_BODY") }
+            alphaPulseTab = { _ -> Text("ALPHA_PULSE_BODY") }
         )
 
         compose.onNodeWithText("ALPHA_PULSE_BODY").assertExists()
@@ -317,7 +317,7 @@ class ProactiveTabsBddSpec {
 
         assertTrue(
             "The workspace must mount the body-only AlphaPulse entry",
-            workspace.contains("AlphaPulseScreenContent(viewModel = alphaPulseViewModel)")
+            workspace.contains(            "AlphaPulseScreenContent(viewModel = alphaPulseViewModel, scrollState = scrollState)")
         )
         assertFalse(
             "Nesting the full AlphaPulse screen would double the header and the insets",

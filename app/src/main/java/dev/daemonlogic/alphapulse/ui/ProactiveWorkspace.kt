@@ -26,7 +26,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -183,8 +185,9 @@ fun ProactiveWorkspaceScreen(
     state: MainUiState,
     workspace: ProactiveMsWorkspaceState,
     actions: ProactiveWorkspaceActions,
-    alphaPulseTab: @Composable () -> Unit,
+    alphaPulseTab: @Composable (androidx.compose.foundation.ScrollState) -> Unit,
     preLaunchVerdict: String = "",
+    scrollState: androidx.compose.foundation.ScrollState = androidx.compose.foundation.rememberScrollState(),
     headerChrome: AlphaPulseHeaderChrome = AlphaPulseHeaderChrome(),
     modifier: Modifier = Modifier
 ) {
@@ -196,6 +199,16 @@ fun ProactiveWorkspaceScreen(
     val localChrome = rememberChromeVisibility()
     val chrome = LocalChromeVisibility.current ?: localChrome
 
+    // Industry-standard scroll behaviour: hide the header and footer on scroll down,
+    // reveal them on scroll up. Touching either edge also brings them back.
+    LaunchedEffect(scrollState, chrome) {
+        var lastOffset = scrollState.value
+        snapshotFlow { scrollState.value }.collect { offset ->
+            chrome.onScroll(offset - lastOffset)
+            lastOffset = offset
+        }
+    }
+
     // C-102: the header shows only advisories this session has not shown yet, and
     // records these as shown so a tab switch or a recomposition does not repeat them.
     // The callback defaults to a no-op, so previews and the stateless spec stay quiet.
@@ -205,6 +218,7 @@ fun ProactiveWorkspaceScreen(
     }
     LaunchedEffect(advisories) { actions.onAdvisoriesShown(advisories) }
 
+    CompositionLocalProvider(LocalChromeVisibility provides chrome) {
     Scaffold(
         modifier = modifier
             .fillMaxSize()
@@ -285,7 +299,7 @@ fun ProactiveWorkspaceScreen(
                     when (workspace.activeTab) {
                     // C-22: the AlphaPulse tab is AlphaPulse, not a summary of it — its
                     // analysis body, under this workspace's single header and insets.
-                    ProactiveMsTab.ALPHA_PULSE -> alphaPulseTab()
+                    ProactiveMsTab.ALPHA_PULSE -> alphaPulseTab(scrollState)
 
                     ProactiveMsTab.DASHBOARD -> DashboardScreen(
                         asset = state.selectedAsset,
@@ -331,6 +345,7 @@ fun ProactiveWorkspaceScreen(
                 }
             }
         }
+    }
     }
 
     ModeRefusalDialog(
@@ -498,7 +513,7 @@ fun ProactiveWorkspaceScreen(
                 viewModel.dismissLiveModeGate()
             }
         ),
-        alphaPulseTab = { AlphaPulseScreenContent(viewModel = alphaPulseViewModel) }
+        alphaPulseTab = { scrollState -> AlphaPulseScreenContent(viewModel = alphaPulseViewModel, scrollState = scrollState) }
     )
 }
 

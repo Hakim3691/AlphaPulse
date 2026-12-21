@@ -43,7 +43,6 @@ import dev.daemonlogic.alphapulse.ui.theme.EmeraldBull
 import dev.daemonlogic.alphapulse.ui.theme.SlateTextMuted
 import dev.daemonlogic.alphapulse.ui.theme.SlateTextPrimary
 import dev.daemonlogic.alphapulse.ui.theme.SlateTextSecondary
-import dev.daemonlogic.alphapulse.ui.components.EvidenceItemRow
 import java.util.Locale
 
 /**
@@ -226,21 +225,6 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                     state.liveWalletUsd?.let { String.format(Locale.US, "%.2f USDT", it) } ?: "PAPER WALLET",
                     isWalletPass(state.liveWalletUsd != null, planOnlyMode)
                 )
-            }
-        }
-
-        if (state.liveEvidence != null) {
-            item(key = "live_evidence") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(CardBackground, RoundedCornerShape(10.dp))
-                        .border(1.dp, CardBorder, RoundedCornerShape(10.dp))
-                        .padding(12.dp)
-                ) {
-                    SectionTitle("LIVE EVIDENCE")
-                    EvidenceItemRow(evidence = state.liveEvidence!!)
-                }
             }
         }
 
