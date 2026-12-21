@@ -8,6 +8,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.18] — 2026-12-21
+
+### Changed
+
+- **Scroll-based chrome hiding.** Header and footer now hide on scroll down and reveal on scroll up, plus edge-proximity reveal. The idle auto-hide timer was removed.
+- **Scroll wiring.** Scroll state is wired into `ProactiveWorkspace`, `AppShell`, and `AlphaPulseScreen` (optional `scrollState` on `AlphaPulseScreenContent`).
+- **LIVE EVIDENCE dedup.** The duplicate LIVE EVIDENCE card was removed from the Telemetry tab; it stays in the Dashboard tab.
+- **W4/W5/W6 weights card.** `MlEnsembleWeightsCard` no longer rebalances on every recomposition, so adapted/calibrated weights display.
+
+### Tests
+
+- **BDD guard specs added:** `ChromeVisibilityBddSpec` (rewritten for scroll behaviour), `LiveEvidencePlacementBddSpec`, `WeightsCardNoRebalanceBddSpec`.
+
 ## [1.1.17] — 2026-12-20
 
 ### Fixed
