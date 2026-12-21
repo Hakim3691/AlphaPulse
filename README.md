@@ -221,4 +221,4 @@ VERIFY_ARTIFACT_NETWORK=true ./gradlew :app:testDebugUnitTest \
 ## 📄 License & Project Identity
 * **App Name**: AlphaPulse
 * **Package / Application ID**: `dev.daemonlogic.alphapulse`
-* **Version**: Pro Quant v1.1.16
+* **Version**: Pro Quant v1.1.18
