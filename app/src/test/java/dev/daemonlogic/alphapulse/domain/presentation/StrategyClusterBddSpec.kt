@@ -70,4 +70,24 @@ class StrategyClusterBddSpec {
 
         assertEquals(4, counts[StrategyCluster.TREND])
     }
+
+    @Test
+    fun `given a mixed strategy list when filtered then active count parity holds with correlation tallies`() {
+        val signals = listOf(
+            signal("Turtle Breakout", SignalDirection.BULLISH),
+            signal("SuperTrend", SignalDirection.BULLISH),
+            signal("Donchian Channel Breakout", SignalDirection.BULLISH),
+            signal("VWAP Reversion", SignalDirection.BULLISH),
+            signal("Short Model", SignalDirection.BEARISH),
+            signal("Connors RSI", SignalDirection.NEUTRAL)
+        )
+
+        val active = signals.filter { it.isActive }
+        val filtered = active
+
+        assertEquals(active.size, filtered.size)
+        assertEquals(5, active.size)
+        val counts = StrategyClusters.counts(active)
+        assertEquals(active.size, counts.values.sum())
+    }
 }

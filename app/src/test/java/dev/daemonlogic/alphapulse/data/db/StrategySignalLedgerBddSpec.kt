@@ -208,6 +208,16 @@ class StrategySignalLedgerBddSpec {
         assertFalse(row.toSignal().isActive)
     }
 
+    @Test
+    fun `given a row whose direction text is lowercase when read back then it still restores the direction`() {
+        val row = signal("orb", "Opening Range Breakout", SignalDirection.BULLISH)
+            .toLedgerRow("ARBUSDT", barOpenTime = 1L, issuedTimestamp = 1L)
+            .copy(direction = "bullish")
+
+        assertEquals(SignalDirection.BULLISH, row.toSignal().direction)
+        assertTrue(row.toSignal().isActive)
+    }
+
     private fun signal(id: String, name: String, direction: SignalDirection) = StrategySignal(
         id = id,
         name = name,

@@ -59,8 +59,6 @@ import dev.daemonlogic.alphapulse.ui.theme.BrandBullish
 import dev.daemonlogic.alphapulse.ui.theme.BrandSurface
 import java.util.Locale
 
-private const val COLLAPSED_ROWS = 3
-
 private fun directionColor(direction: SignalDirection): Color = when (direction) {
     SignalDirection.BULLISH -> BrandBullish
     SignalDirection.BEARISH -> BrandBearish
@@ -89,12 +87,14 @@ fun QuantStrategyBoardSection(
     var catalogueOpen by remember { mutableStateOf(false) }
     val catalogue = catalogueIdeas.ifEmpty { TradeIdeasCatalog.all }
     // C-90: several rows are the same observation (SMA, MA alignment, MACD and Supertrend
-    // are all trend reads). The collapsed board keeps three rows; SHOW ALL keeps the stack.
-    val activeRows = strategySignals.filter { it.direction != SignalDirection.NEUTRAL }
+    // are all trend reads). SHOW ALL reveals FLAT rows; the default view keeps every
+    // non-FLAT strategy so the rendered list matches the ACTIVE counter and correlation
+    // breakdown (no truncation / stale projection).
+    val activeRows = strategySignals.filter { it.isActive }
     val visibleStrategies = if (showAll) {
         strategySignals
     } else {
-        StrategyClusters.primaryRows(activeRows, limit = COLLAPSED_ROWS)
+        activeRows
     }
     val clusterSummary = StrategyClusters.counts(activeRows).entries
         .joinToString("  ") { (cluster, count) -> "${cluster.label} $count" }
@@ -153,7 +153,7 @@ fun QuantStrategyBoardSection(
                     )
                 }
             }
-            val active = strategySignals.count { it.isActive }
+            val active = activeRows.size
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)

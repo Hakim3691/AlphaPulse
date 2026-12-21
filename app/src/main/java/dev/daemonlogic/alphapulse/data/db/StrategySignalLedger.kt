@@ -182,8 +182,8 @@ fun StrategySignal.toLedgerRow(
 fun StrategySignalLedgerEntity.toSignal(): StrategySignal = StrategySignal(
     id = strategyId,
     name = strategyName,
-    direction = runCatching { SignalDirection.valueOf(direction) }
-        .getOrDefault(SignalDirection.NEUTRAL),
+    direction = SignalDirection.values().firstOrNull { it.name.equals(direction, ignoreCase = true) }
+        ?: SignalDirection.NEUTRAL,
     entry = entry,
     exit = exit,
     invalidation = invalidation,
