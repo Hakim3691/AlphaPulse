@@ -74,16 +74,23 @@ class LiveMarketDataProvider(
         if (symbol.isBlank() || openInterestUsd <= 0.0) return
         val ring = oiSamples.getOrPut(symbol) { ArrayDeque() }
         synchronized(ring) {
+            // Dedup by timestamp: replace an existing sample with the same timestamp.
+            val existing = ring.indexOfFirst { it.timestampMs == atMs }
+            if (existing >= 0) ring.removeAt(existing)
             ring.addLast(OiSample(atMs, openInterestUsd))
             // Keep a little over an hour so the baseline never falls out of the window.
             val cutoff = atMs - LiveEvidence.OI_WINDOW_MS - LiveEvidence.OI_BASELINE_TOLERANCE_MS * 2
-            while (ring.isNotEmpty() && ring.first().timestampMs < cutoff) ring.removeFirst()
+            // Evict by timestamp, not by insertion order, so out-of-order backfill samples
+            // cannot strand the ring.
+            val kept = ring.filter { it.timestampMs >= cutoff }
+            ring.clear()
+            ring.addAll(kept)
         }
     }
 
-    /** The samples the evidence assembler will read for [symbol]. */
+    /** The samples the evidence assembler will read for [symbol], in ascending time order. */
     fun oiSamplesFor(symbol: String): List<OiSample> =
-        oiSamples[symbol]?.let { ring -> synchronized(ring) { ring.toList() } }.orEmpty()
+        oiSamples[symbol]?.let { ring -> synchronized(ring) { ring.toList().sortedBy { it.timestampMs } } }.orEmpty()
 
     /**
      * Maps one AlphaPulse screen + forecast snapshot onto the engine's universe.
@@ -119,31 +126,41 @@ class LiveMarketDataProvider(
 
     /** C-74: fetch historical open-interest samples covering the last ~65 minutes
      *  on startup or coin-switch, so OI Δ 1H can render immediately instead of
-     *  waiting for a full hour of live ticks. Falls back silently if the endpoint
-     *  is unavailable; the ongoing stream will continue populating the ring. */
+     *  waiting for a full hour of live ticks. Falls back to daily snapshots if the
+     *  hourly endpoint is unavailable. Records an explicit status; never fabricates. */
+    @Volatile
+    var lastOiBackfillStatus: String = "PENDING"
+        private set
+
     suspend fun fetchAndRecordHistoricalOi(symbol: String) {
+        if (symbol.isBlank()) {
+            lastOiBackfillStatus = "UNAVAILABLE:blank symbol"
+            return
+        }
+        val now = System.currentTimeMillis()
         try {
             // Try hourly granularity first; fall back to daily if the API does not
-            // support the requested period. 65 samples @ 1h = ~65 min of coverage.
+            // support the requested period.
             val historical: List<Double> = try {
-                ResilientBinanceClient().fetchHistoricalOi(symbol, 65) // period=1h implicit
+                ResilientBinanceClient().fetchHistoricalOi(symbol, 65, "1h")
             } catch (_: Exception) {
-                // Fall back to daily snapshots; take what we can get.
-                ResilientBinanceClient().fetchHistoricalOi(symbol, 10) // period=1d
+                ResilientBinanceClient().fetchHistoricalOi(symbol, 10, "1d")
             }
-            val now = System.currentTimeMillis()
-            // Distribute samples evenly across the last 65 minutes (or less if daily).
-            val step = if (historical.size >= 2) 65_000L / (historical.size - 1) else 0L
+            if (historical.isEmpty()) {
+                lastOiBackfillStatus = "UNAVAILABLE:no samples"
+                return
+            }
+            val spanMinutes = if (historical.size >= 2) 65 else 0
             for (i in historical.indices) {
-                val ageMinutes = when {
-                    historical.size >= 2 -> i * 65 / (historical.size - 1)
-                    else -> 0
-                }
-                val sampleTs = now - 65_000L + ageMinutes * 60_000L
+                val ageMinutes = if (historical.size >= 2) {
+                    i * spanMinutes / (historical.size - 1)
+                } else 0
+                val sampleTs = now - spanMinutes * 60_000L + ageMinutes * 60_000L
                 recordOi(symbol, historical[i], sampleTs)
             }
-        } catch (_: Exception) {
-            // Silent fallback – no UI impact if the endpoint is unreachable.
+            lastOiBackfillStatus = "OK:${historical.size} samples"
+        } catch (e: Exception) {
+            lastOiBackfillStatus = "FAILED:${e.javaClass.simpleName}"
         }
     }
 

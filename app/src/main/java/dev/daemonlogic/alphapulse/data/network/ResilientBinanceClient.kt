@@ -351,14 +351,14 @@ open class ResilientBinanceClient {
         notionals.sorted()
     }
 
-    suspend fun fetchHistoricalOi(symbol: String, limit: Int = 10): List<Double> = withContext(Dispatchers.IO) {
+    suspend fun fetchHistoricalOi(symbol: String, limit: Int = 60, period: String = "1h"): List<Double> = withContext(Dispatchers.IO) {
         try {
-            val arr = getJsonArray("/futures/data/openInterestHist?symbol=$symbol&period=1d&limit=$limit")
+            val arr = getJsonArray("/futures/data/openInterestHist?symbol=$symbol&period=$period&limit=$limit")
             val list = mutableListOf<Double>()
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
                 val sumOiVal = obj.optDouble("sumOpenInterestValue", 0.0)
-                list.add(sumOiVal)
+                if (sumOiVal > 0.0) list.add(sumOiVal)
             }
             list
         } catch (_: Exception) {
