@@ -130,7 +130,14 @@ data class EvidenceFrame(
      * values, not readings, so the UI prints an em dash and the invalidation engines skip
      * them instead of cancelling a board on a number nobody observed.
      */
-    val unavailableFields: Set<String> = emptySet()
+    val unavailableFields: Set<String> = emptySet(),
+    /**
+     * Status of the last open-interest backfill (LiveMarketDataProvider.lastOiBackfillStatus),
+     * surfaced so a failed or unavailable backfill is not mistaken for warmup.
+     */
+    val oiBackfillStatus: String = "PENDING",
+    val backfillStatus: String = "PENDING",
+    val lastOiBackfillStatus: String = "PENDING"
 ) {
     fun isAvailable(field: String): Boolean = field !in unavailableFields
 }

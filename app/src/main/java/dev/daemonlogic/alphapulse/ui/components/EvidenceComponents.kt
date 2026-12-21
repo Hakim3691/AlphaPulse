@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.daemonlogic.alphapulse.data.model.Campaign
 import dev.daemonlogic.alphapulse.data.model.EvidenceFrame
+import dev.daemonlogic.alphapulse.engine.LiveEvidence
 import dev.daemonlogic.alphapulse.ui.theme.AmberWarning
 import dev.daemonlogic.alphapulse.ui.theme.CardBackground
 import dev.daemonlogic.alphapulse.ui.theme.CardBorder
@@ -39,10 +40,24 @@ import java.util.Locale
  * shows zero rather than an invented number.
  */
 @Composable
-fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
+fun EvidenceItemRow(
+    evidence: EvidenceFrame?,
+    modifier: Modifier = Modifier,
+    oiBackfillStatus: String? = null,
+    backfillStatus: String? = null,
+    lastOiBackfillStatus: String? = null
+) {
+    val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus
+        ?: evidence?.lastOiBackfillStatus ?: evidence?.backfillStatus ?: evidence?.oiBackfillStatus
+        ?: "PENDING"
+    val backfillFailed = effectiveBackfillStatus.startsWith("FAILED") || effectiveBackfillStatus.startsWith("UNAVAILABLE")
     if (evidence == null) {
         Text(
-            text = "LIVE EVIDENCE: waiting for the first real sample",
+            text = if (backfillFailed) {
+                "LIVE EVIDENCE: open interest backfill $effectiveBackfillStatus"
+            } else {
+                "LIVE EVIDENCE: waiting for the first real sample"
+            },
             color = SlateTextMuted,
             fontSize = 10.sp,
             fontFamily = FontFamily.Monospace,
@@ -70,10 +85,11 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
             modifier = Modifier.testTag("evidence_title")
         )
         // C-74: a field this feed did not measure prints an em dash, never a number.
-        val takerAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_TAKER)
-        val oiAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_OI_1H)
-        val lobAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_LOB_IMPBALANCE)
-        val deltaAvailable = evidence.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_ROLLING_VOLUME_DELTA)
+        val takerAvailable = evidence.isAvailable(LiveEvidence.FIELD_TAKER)
+        val oiAvailable = evidence.isAvailable(LiveEvidence.FIELD_OI_1H)
+        val fundingAvailable = evidence.isAvailable(LiveEvidence.FIELD_FUNDING)
+        val lobAvailable = evidence.isAvailable(LiveEvidence.FIELD_LOB_IMPBALANCE)
+        val deltaAvailable = evidence.isAvailable(LiveEvidence.FIELD_ROLLING_VOLUME_DELTA)
         // C-88: four SpaceBetween chips printed over the title at phone width. The strip is
         // a two-row grid with measured spacing, so every reading stays legible.
         Column(
@@ -143,8 +159,10 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
                 EvidenceChip(
                     modifier = Modifier.weight(1f),
                     label = "FUNDING",
-                    value = String.format(Locale.US, "%.4f%%", evidence.fundingRateChangePct),
-                    tint = CyanAccent
+                    value = if (fundingAvailable) {
+                        String.format(Locale.US, "%.4f%%", evidence.fundingRateChangePct)
+                    } else "\u2014",
+                    tint = if (fundingAvailable) CyanAccent else SlateTextMuted
                 )
                 EvidenceChip(
                     modifier = Modifier.weight(1f),
@@ -158,8 +176,13 @@ fun EvidenceItemRow(evidence: EvidenceFrame?, modifier: Modifier = Modifier) {
                 )
             }
         }
+        val impulseText = if (!oiAvailable && backfillFailed) {
+            "Open interest backfill $effectiveBackfillStatus"
+        } else {
+            evidence.recentImpulseQuality
+        }
         Text(
-            text = evidence.recentImpulseQuality,
+            text = impulseText,
             color = SlateTextMuted,
             fontSize = 9.sp,
             fontFamily = FontFamily.Monospace,

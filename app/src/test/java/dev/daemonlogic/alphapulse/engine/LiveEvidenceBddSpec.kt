@@ -110,6 +110,30 @@ class LiveEvidenceBddSpec {
     }
 
     @Test
+    fun `given a missing funding feed when the frame is assembled then funding is marked unavailable`() {
+        val noFundingAsset = asset().copy(fundingRatePct = 0.0)
+        val frame = LiveEvidence.assemble(noFundingAsset, emptyList(), now)
+
+        assertFalse(frame.isAvailable(LiveEvidence.FIELD_FUNDING))
+        assertEquals(0.0, frame.fundingRateChangePct, 1e-9)
+    }
+
+    @Test
+    fun `given a non-finite funding value when the frame is assembled then funding is marked unavailable`() {
+        val badFundingAsset = asset().copy(fundingRatePct = Double.NaN)
+        val frame = LiveEvidence.assemble(badFundingAsset, emptyList(), now)
+
+        assertFalse(frame.isAvailable(LiveEvidence.FIELD_FUNDING))
+    }
+
+    @Test
+    fun `given a real funding rate when the frame is assembled then funding is available`() {
+        val frame = LiveEvidence.assemble(asset(), emptyList(), now)
+
+        assertTrue(frame.isAvailable(LiveEvidence.FIELD_FUNDING))
+    }
+
+    @Test
     fun `given live aggTrade taker-buy data when buildEvidenceFrame runs then delta vol is populated not --`() {
         val provider = LiveMarketDataProvider()
         val frame = provider.buildEvidenceFrame(asset(), takerBuyRatio = 0.55)

@@ -58,6 +58,7 @@ object LiveEvidence {
     const val MAX_PLAUSIBLE_OI_DELTA_PCT = 25.0
 
     const val FIELD_OI_1H = "OI_DELTA_1H"
+    const val FIELD_FUNDING = "FUNDING"
     const val FIELD_TAKER = "TAKER_BUY_RATIO"
     const val FIELD_BASIS = "BASIS_DELTA_BPS"
     const val FIELD_LOB_IMPBALANCE = "LOB_IMBALANCE_PCT"
@@ -105,12 +106,17 @@ object LiveEvidence {
         nowMs: Long = System.currentTimeMillis(),
         lobImbalancePct: Double = 0.0,
         rollingVolumeDeltaPct: Double = 0.0,
-        takerBuyRatio: Double = NEUTRAL_TAKER_RATIO
+        takerBuyRatio: Double = NEUTRAL_TAKER_RATIO,
+        oiBackfillStatus: String = "PENDING",
+        backfillStatus: String? = null,
+        lastOiBackfillStatus: String? = null
     ): EvidenceFrame {
+        val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus
         val oiDelta = oiDelta1hPct(samples, nowMs)
         val unavailable = linkedSetOf<String>()
         if (oiDelta == null) unavailable += FIELD_OI_1H
         if (takerBuyRatio == NEUTRAL_TAKER_RATIO) unavailable += FIELD_TAKER
+        if (asset.fundingRatePct == 0.0 || !asset.fundingRatePct.isFinite()) unavailable += FIELD_FUNDING
         unavailable += FIELD_BASIS
 
         val bias = asset.tacticalBias
@@ -137,10 +143,15 @@ object LiveEvidence {
             liquidationContext = LiquidationContext.EMPTY,
             recentImpulseQuality = if (oiDelta != null) {
                 "Measured from live open interest and funding"
+            } else if (effectiveBackfillStatus.startsWith("FAILED") || effectiveBackfillStatus.startsWith("UNAVAILABLE")) {
+                "Open interest backfill $effectiveBackfillStatus"
             } else {
                 "Open interest warming up (needs a full hour of samples)"
             },
-            unavailableFields = unavailable
+            unavailableFields = unavailable,
+            oiBackfillStatus = effectiveBackfillStatus,
+            backfillStatus = effectiveBackfillStatus,
+            lastOiBackfillStatus = effectiveBackfillStatus
         )
     }
 }

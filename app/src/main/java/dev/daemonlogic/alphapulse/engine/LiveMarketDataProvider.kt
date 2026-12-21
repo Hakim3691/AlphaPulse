@@ -55,6 +55,35 @@ class LiveMarketDataProvider(
 
         /** A fresh asset reading is recorded at most once a minute when it has not changed. */
         const val OI_RESAMPLE_MIN_MS = 60_000L
+
+        /** Hourly backfill covers [now - 65m, now]. */
+        const val OI_HOURLY_BACKFILL_SPAN_MS = 65 * 60_000L
+
+        /** One daily OI sample per day, so N daily samples span (N - 1) days. */
+        const val OI_DAILY_SAMPLE_SPACING_MS = 24 * 60 * 60_000L
+
+        /**
+         * Evenly spaced timestamps for [sampleCount] backfill values ending at [nowMs].
+         * Hourly data spans 65 minutes. Daily data spans the actual range of the
+         * returned daily samples, (count - 1) days.
+         */
+        internal fun backfillSampleTimestamps(
+            nowMs: Long,
+            sampleCount: Int,
+            dailyPeriod: Boolean
+        ): List<Long> {
+            if (sampleCount <= 0) return emptyList()
+            if (sampleCount == 1) return listOf(nowMs)
+            val spanMs = if (dailyPeriod) {
+                (sampleCount - 1).toLong() * OI_DAILY_SAMPLE_SPACING_MS
+            } else {
+                OI_HOURLY_BACKFILL_SPAN_MS
+            }
+            val startMs = nowMs - spanMs
+            return List(sampleCount) { i ->
+                startMs + i.toLong() * spanMs / (sampleCount - 1)
+            }
+        }
     }
 
     /** Last successfully bridged universe (kept for evidence-frame context). */
@@ -141,22 +170,19 @@ class LiveMarketDataProvider(
         try {
             // Try hourly granularity first; fall back to daily if the API does not
             // support the requested period.
-            val historical: List<Double> = try {
-                ResilientBinanceClient().fetchHistoricalOi(symbol, 65, "1h")
-            } catch (_: Exception) {
-                ResilientBinanceClient().fetchHistoricalOi(symbol, 10, "1d")
+            var dailyFallback = false
+            var historical = ResilientBinanceClient().fetchHistoricalOi(symbol, 65, "1h")
+            if (historical.isEmpty()) {
+                dailyFallback = true
+                historical = ResilientBinanceClient().fetchHistoricalOi(symbol, 10, "1d")
             }
             if (historical.isEmpty()) {
                 lastOiBackfillStatus = "UNAVAILABLE:no samples"
                 return
             }
-            val spanMinutes = if (historical.size >= 2) 65 else 0
+            val timestamps = backfillSampleTimestamps(now, historical.size, dailyFallback)
             for (i in historical.indices) {
-                val ageMinutes = if (historical.size >= 2) {
-                    i * spanMinutes / (historical.size - 1)
-                } else 0
-                val sampleTs = now - spanMinutes * 60_000L + ageMinutes * 60_000L
-                recordOi(symbol, historical[i], sampleTs)
+                recordOi(symbol, historical[i], timestamps[i])
             }
             lastOiBackfillStatus = "OK:${historical.size} samples"
         } catch (e: Exception) {
@@ -243,7 +269,10 @@ class LiveMarketDataProvider(
     fun buildEvidenceFrame(
         asset: CryptoAsset,
         nowMs: Long = System.currentTimeMillis(),
-        takerBuyRatio: Double? = null
+        takerBuyRatio: Double? = null,
+        oiBackfillStatus: String? = null,
+        backfillStatus: String? = null,
+        lastOiBackfillStatus: String? = null
     ): EvidenceFrame {
         // C-74/v1.1.9: the live strip is measured. Seed the ring when the coin is new,
         // when the newest sample is stale, or when the asset carries a different positive
@@ -273,13 +302,17 @@ class LiveMarketDataProvider(
             0.5
         }
         val rollingVolumeDeltaPct = effectiveTakerBuyRatio * 100.0
+        val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus ?: this.lastOiBackfillStatus
         return LiveEvidence.assemble(
             asset = asset,
             samples = oiSamplesFor(asset.symbol),
             nowMs = nowMs,
             lobImbalancePct = lobImbalancePct,
             rollingVolumeDeltaPct = rollingVolumeDeltaPct,
-            takerBuyRatio = effectiveTakerBuyRatio
+            takerBuyRatio = effectiveTakerBuyRatio,
+            oiBackfillStatus = effectiveBackfillStatus,
+            backfillStatus = effectiveBackfillStatus,
+            lastOiBackfillStatus = effectiveBackfillStatus
         )
     }
 }

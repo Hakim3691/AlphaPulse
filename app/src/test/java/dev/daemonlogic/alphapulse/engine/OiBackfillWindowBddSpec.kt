@@ -95,6 +95,60 @@ class OiBackfillWindowBddSpec {
     }
 
     @Test
+    fun `given daily fallback samples when timestamps are built then they span the returned daily range`() {
+        val timestamps = LiveMarketDataProvider.backfillSampleTimestamps(now, 3, dailyPeriod = true)
+
+        assertEquals(now - 2 * 86_400_000L, timestamps[0])
+        assertEquals(now - 86_400_000L, timestamps[1])
+        assertEquals(now, timestamps[2])
+    }
+
+    @Test
+    fun `given a single daily fallback sample when recorded then one fresh sample remains and no fake delta is made`() {
+        val provider = LiveMarketDataProvider()
+        val timestamps = LiveMarketDataProvider.backfillSampleTimestamps(now, 1, dailyPeriod = true)
+
+        assertEquals(listOf(now), timestamps)
+        provider.recordOi("SOLUSDT", 1_000_000.0, timestamps.single())
+        val samples = provider.oiSamplesFor("SOLUSDT")
+        assertEquals(1, samples.size)
+        assertEquals(now, samples.single().timestampMs)
+        val frame = provider.buildEvidenceFrame(asset(oi = 1_000_000.0), nowMs = now)
+        assertFalse(frame.isAvailable(LiveEvidence.FIELD_OI_1H))
+    }
+
+    @Test
+    fun `given ten daily fallback samples when recorded then eviction keeps the newest sample`() {
+        val provider = LiveMarketDataProvider()
+        val timestamps = LiveMarketDataProvider.backfillSampleTimestamps(now, 10, dailyPeriod = true)
+
+        for ((i, ts) in timestamps.withIndex()) {
+            provider.recordOi("SOLUSDT", 1_000_000.0 + i, ts)
+        }
+        val samples = provider.oiSamplesFor("SOLUSDT")
+        assertEquals(1, samples.size)
+        assertEquals(now, samples.single().timestampMs)
+    }
+
+    @Test
+    fun `given ten daily fallback samples when timestamps are built then they spread across nine days not 65 minutes`() {
+        val timestamps = LiveMarketDataProvider.backfillSampleTimestamps(now, 10, dailyPeriod = true)
+
+        assertEquals(10, timestamps.size)
+        assertEquals(now - 9 * 86_400_000L, timestamps.first())
+        assertEquals(now, timestamps.last())
+        assertEquals(86_400_000L, timestamps[1] - timestamps[0])
+    }
+
+    @Test
+    fun `given hourly samples when timestamps are built then they still span 65 minutes`() {
+        val timestamps = LiveMarketDataProvider.backfillSampleTimestamps(now, 3, dailyPeriod = false)
+
+        assertEquals(now - 65 * 60_000L, timestamps.first())
+        assertEquals(now, timestamps.last())
+    }
+
+    @Test
     fun `given historical backfill with hourly samples when recorded then window is covered`() {
         val provider = LiveMarketDataProvider()
         val n = 3
