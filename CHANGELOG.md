@@ -8,6 +8,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.20] — 2026-12-21
+
+### Fixed
+
+- **LIVE EVIDENCE FUNDING shows unavailable.** FUNDING now shows an em dash with a muted tint when CoinGlass returns no rate for the coin or the rate is the `0.0`/non-finite fallback, instead of `0.0000%`. `LiveEvidence.FIELD_FUNDING` marks it unavailable.
+- **OI Δ 1H backfill window repaired.** Hourly backfill now spans `[now - 65m, now]` so the delta computes from real historical samples. When the hourly fetch returns no samples, backfill falls back to daily history and spreads the samples across the actual daily span, `(N - 1)` days. A single daily sample becomes one sample at `now`.
+- **Backfill status in LIVE EVIDENCE.** When no OI delta exists yet, the status text reports the OI backfill result (`OK`, `UNAVAILABLE`, or `FAILED`).
+- **Dashboard campaign section copy.** Removed the stray `Tap to Inspect Plan` text.
+
+### Changed
+
+- **Header restyle.** The AlphaPulse header is now a compact rounded-rectangle card.
+
+### Tests
+
+- **BDD guard specs added/updated:** `LiveEvidenceBddSpec` (missing and non-finite funding), `OiBackfillWindowBddSpec` (hourly span, daily span, single sample, daily eviction), and `EmergencyControlsBddSpec` (header label).
+
+### Verified
+
+- `./gradlew :app:testDebugUnitTest` passes.
+- `python3 scripts/check_integrity.py` passes (524 files inspected).
+- `./gradlew :app:assembleDebug` passes.
+
 ## [1.1.19] — 2026-12-21
 
 ### Fixed
