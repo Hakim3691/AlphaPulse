@@ -172,13 +172,6 @@ fun DashboardScreen(
                         letterSpacing = 0.5.sp
                     )
                 )
-                Text(
-                    text = "Tap to Inspect Plan",
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = SlateTextMuted,
-                        fontSize = 10.sp
-                    )
-                )
             }
         }
 
