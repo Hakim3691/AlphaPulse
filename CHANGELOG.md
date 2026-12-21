@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.19] — 2026-12-21
+
+### Fixed
+
+- **Quant Strategy Board shows every non-FLAT strategy.** Filtered (non-SHOW ALL) view now renders all non-FLAT strategies instead of capping at 3 rows. Header `ACTIVE` count derives from `activeRows.size` (single source). `StrategySignalLedger.toSignal()` parses direction case-insensitively so non-FLAT rows no longer degrade to NEUTRAL.
+- **C-90 contract reversal.** Board shows every non-FLAT strategy by default; SHOW ALL reveals FLAT rows; ACTIVE counter, correlation counts, and rendered non-FLAT list stay in parity.
+
+### Tests
+
+- **BDD guard specs added/updated:** `QuantStrategyBoardBddSpec`, `StrategyClusterBddSpec` (parity), `StrategySignalLedgerBddSpec` (lowercase direction).
+
 ## [1.1.18] — 2026-12-21
 
 ### Changed
