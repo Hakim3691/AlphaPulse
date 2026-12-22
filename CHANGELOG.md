@@ -8,6 +8,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.21] — 2026-12-22
+
+### Added
+
+- **Liquidity mode routing.** The computed liquidity placement mode (PASSIVE_MAKER / CROSS_SPREAD / DELAY_ENTRY) now flows through OrderStager, LiveOrderCoordinator, the signed adapter, and LiveOrderDesk, with BDD coverage.
+- **LIVE EVIDENCE OI reason codes and per-coin backfill status.** Focused BDD specs for OI reason codes, per-coin backfill status isolation/fallback/cooldown, taker 0.50, funding 0.0, LOB/Δ Vol, TRAP metadata, and status propagation.
+
+### Changed
+
+- **Live evidence availability.** `LiveEvidence.assemble` uses nullable `takerBuyRatio` and `rollingVolumeDeltaPct`; funding availability driven by fetched-state flags. OI warmup reason computed via `oiUnavailableReason`. TRAP metadata distinguishes RULE_FALLBACK from MEASURED. LOB surfaced as spread keyed on `FIELD_ORDER_BOOK_SPREAD`.
+
 ## [1.1.20] — 2026-12-21
 
 ### Fixed
