@@ -127,6 +127,11 @@ data class AlphaPulseUiState(
     /** §29 verdict for the selected asset: null until the first evaluation completes. */
     val decision: DecisionReport? = null,
 
+    /** True while an evaluation triggered by the current selection is in flight. */
+    val isEvaluating: Boolean = false,
+    /** Last error from a selection-triggered evaluation, if any. */
+    val evaluationError: String? = null,
+
     /**
      * The newest recorded §29 verdicts for the selected asset, newest first.
      *
@@ -324,6 +329,9 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     private var sessionTimerJob: Job? = null
     private var assetCycleJob: Job? = null
+    /** Dedicated job for the evaluation triggered by a coin selection, so a switch can
+     *  cancel and supersede an evaluation still running for the previous symbol. */
+    private var evaluationJob: Job? = null
     private var countdownJob: Job? = null
     private var calibrationJob: Job? = null
     private var activeUniverseJob: Job? = null
@@ -807,9 +815,29 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
             ?: return
         // C-62: the workspace's one selection is written here and read by the engine.
         selectionStore.select(symbol)
-        _uiState.update { it.withSelection(symbol, coin) }
+        _uiState.update { it.withSelection(symbol, coin).copy(isEvaluating = true, evaluationError = null) }
         repository.wsManager.connect(symbol)
-        startAssetCycle()
+        // Supersede any evaluation still running for the previous symbol: cancel it
+        // first, then start a fresh cycle that also drives the periodic loop.
+        evaluationJob?.cancel()
+        startAssetCycle(immediate = false)
+        evaluationJob = viewModelScope.launch {
+            try {
+                evaluateSelectedAsset()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { current ->
+                    if (current.selectedSymbol != symbol) current
+                    else current.copy(evaluationError = e.message ?: e.javaClass.simpleName)
+                }
+            } finally {
+                _uiState.update { current ->
+                    if (current.selectedSymbol != symbol) current
+                    else current.copy(isEvaluating = false)
+                }
+            }
+        }
         calibrateSelectedCoin(symbol)
     }
 
@@ -882,7 +910,7 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         _uiState.update { it.copy(horizonFilter = filter) }
     }
 
-    private fun startAssetCycle() {
+    private fun startAssetCycle(immediate: Boolean = true) {
         assetCycleJob?.cancel()
         // C-77: the cycle body is registered with the process-wide engine, so the
         // foreground service's tick and this loop drive the same single-flight cycle.
@@ -890,9 +918,12 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
         // than leaving the engine to tick a destroyed screen's state.
         BackgroundEvaluationEngine.register { evaluateSelectedAsset() }
         assetCycleJob = viewModelScope.launch {
-            while (isActive) {
+            if (immediate) {
                 BackgroundEvaluationEngine.tick()
+            }
+            while (isActive) {
                 delay(10_000) // 10-second institutional evaluation cycle
+                BackgroundEvaluationEngine.tick()
             }
         }
     }
@@ -941,6 +972,8 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                                 modelState = currentModel.copy()
                             )
                         }
+                    } catch (e: CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
@@ -1143,6 +1176,8 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     override fun onCleared() {
         super.onCleared()
+        evaluationJob?.cancel()
+        assetCycleJob?.cancel()
         // C-77: the worker is this view model's body; a cleared screen must not leave
         // the service ticking it.
         BackgroundEvaluationEngine.unregister()

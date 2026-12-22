@@ -225,6 +225,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * engine's only coin source. Crypto Trader Pro's own Binance discovery is gone.
      */
     private val universeBridge = ScreenedUniverseBridge()
+    private var lastScreenedCount: Int = 0
 
     /** Latest forecast ladder per symbol, refreshed with each universe load. */
     @Volatile
@@ -420,7 +421,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val alphaDb = db
         val screened = runCatching { alphaDb.screenedCoinDao().getAllScreenedCoins() }
             .getOrDefault(emptyList())
+        lastScreenedCount = screened.size
         if (screened.isEmpty()) {
+            lastScreenedCount = 0
             // No AlphaPulse screen yet: show the labelled seed placeholder instead of
             // inventing a universe.
             return UniverseSnapshot(marketDataRepo.getInitialUniverse(), isLive = false)
@@ -477,6 +480,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // been admitted, or the universe has not loaded). Reload it rather than
             // repointing the desk at another coin.
             if (chosen == null) {
+                _uiState.value = _uiState.value.copy(
+                    universeStatus = UniverseProvenancePolicy.assess(
+                        screenedCount = initialAssets.size,
+                        provenCount = 0,
+                        universeIsLive = false
+                    )
+                )
                 adoptScreenedUniverse(wanted ?: return@launch)
                 return@launch
             }
@@ -502,7 +512,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             selectedCampaign = null,
             liveEvidence = initialEvidence,
             selectedScenario = simulationHarness.availableScenarios.first(),
-            admittedSymbols = TradingAdmission.admittedSymbols(initialAssets, universeIsLive = false)
+            admittedSymbols = TradingAdmission.admittedSymbols(initialAssets, universeIsLive = false),
+            universeStatus = UniverseProvenancePolicy.assess(
+                screenedCount = initialAssets.size,
+                provenCount = 0,
+                universeIsLive = false
+            )
         )
 
         // Sync with local Room persistence
@@ -606,7 +621,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             calibration = calibration,
             isLiveUniverse = isLive,
             universeStatus = UniverseProvenancePolicy.assess(
-                screenedCount = universe.size,
+                screenedCount = if (lastScreenedCount > 0) lastScreenedCount else universe.size,
                 provenCount = admitted.size,
                 universeIsLive = isLive
             ),

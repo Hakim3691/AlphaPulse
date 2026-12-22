@@ -170,8 +170,15 @@ fun AlphaPulseHeader(
                 ) {
                     vip?.let { DataSourceChip(status = it.universeStatus) }
                     HeaderStatusPill(pipelineRunning, pipelineSecondsRemaining)
+                    val lastRefreshTapMs = remember { mutableStateOf(0L) }
                     IconButton(
-                        onClick = onRefreshClick,
+                        onClick = {
+                            val now = System.currentTimeMillis()
+                            if (now - lastRefreshTapMs.value >= 500L) {
+                                lastRefreshTapMs.value = now
+                                onRefreshClick()
+                            }
+                        },
                         modifier = Modifier
                             .testTag("manual_refresh_button")
                             .size(28.dp)
@@ -183,7 +190,7 @@ fun AlphaPulseHeader(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Manual Refresh",
                             tint = Color(0xFF4EC287),
-                            modifier = Modifier.size(15.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }

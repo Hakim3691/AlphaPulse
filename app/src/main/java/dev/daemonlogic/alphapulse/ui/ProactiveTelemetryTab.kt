@@ -136,7 +136,11 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                 )
                 HealthRow(
                     "Thermal / low power",
-                    if (health.isLowPowerMode || health.isThermallyThrottled) "THROTTLED" else "NOMINAL",
+                    when {
+                        health.isThermallyThrottled -> "THROTTLED"
+                        health.isLowPowerMode -> "POWER SAVE"
+                        else -> "NOMINAL"
+                    },
                     !health.isLowPowerMode && !health.isThermallyThrottled
                 )
             }
@@ -463,12 +467,18 @@ private fun StatusPill(label: String, tint: Color) {
     }
 }
 
-/** v1.0.57 (item 2): the 9999 ms sentinel is "unreachable", never a measured latency. */
-private fun pingLabel(ms: Long): String =
-    if (ms >= HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS) "UNREACHABLE" else "$ms ms"
+/** v1.0.57 (item 2): sentinel latencies are never measured latencies. */
+private fun pingLabel(ms: Long): String = when (ms) {
+    HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS -> "UNREACHABLE"
+    HardwareDiagnosticsProvider.AUTH_ERROR_LATENCY_MS -> "AUTH_ERROR"
+    HardwareDiagnosticsProvider.RATE_LIMITED_LATENCY_MS -> "RATE_LIMITED"
+    else -> "$ms ms"
+}
 
 private fun pingColor(ms: Long, spike: Boolean): Color = when {
-    ms >= HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS -> AmberWarning
+    ms == HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS -> AmberWarning
+    ms == HardwareDiagnosticsProvider.AUTH_ERROR_LATENCY_MS -> AmberWarning
+    ms == HardwareDiagnosticsProvider.RATE_LIMITED_LATENCY_MS -> AmberWarning
     spike -> CrimsonBear
     else -> EmeraldBull
 }

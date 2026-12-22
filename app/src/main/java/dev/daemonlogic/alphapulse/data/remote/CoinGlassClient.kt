@@ -26,7 +26,7 @@ import java.net.URLEncoder
  */
 object CoinGlassClient {
 
-    const val BASE = "https://open-api.coinglass.com"
+    const val BASE = "https://open-api-v4.coinglass.com"
 
     /** Set from the secrets-managed COINGLASS_API_KEY (empty = anonymous, lower limits). */
     @Volatile
@@ -187,7 +187,12 @@ object CoinGlassClient {
                 useCaches = false
             }
             val code = connection.responseCode
-            if (code in 200..299) connection.inputStream.bufferedReader().use { it.readText() } else null
+            if (code !in 200..299) return null
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            // CoinGlass returns HTTP 200 with a non-zero business code on auth/plan/rate errors.
+            val jsonCode = runCatching { org.json.JSONObject(body).opt("code")?.toString() }.getOrNull()
+            if (jsonCode != null && jsonCode != "0") return null
+            body
         } catch (_: Exception) {
             null
         } finally {

@@ -227,7 +227,7 @@ fun ScreenedUniverseCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     // SHOW ALL toggle: reveal every active pair and bypass the quant screen.
                     Row(

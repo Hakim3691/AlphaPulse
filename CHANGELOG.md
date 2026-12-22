@@ -8,6 +8,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.22] — 2026-12-22
+
+### Added
+
+- **Universe telemetry states.** The Proactive Telemetry tab now renders the four universe provenance states (EMPTY/SEED/PARTIAL/LIVE) with their screened/proven counts, and MainViewModel keeps the screened count alive when a screen produces no qualifiers.
+- **POWER SAVE label.** Thermal/low-power readout now distinguishes a thermally throttled device (`THROTTLED`) from a low-power device (`POWER SAVE`) instead of collapsing both into `THROTTLED`.
+- **Refresh-button debounce.** The header manual-refresh button ignores taps within 500 ms of the previous tap.
+- **Binance latency tracker and v4 CoinGlass client.** Rolling/EWMA Binance latency classification with OK/ELEVATED/SPIKE/UNREACHABLE states; CoinGlass client moved to the v4 endpoint with HTTP 200 business-code handling.
+- **Coin-selection evaluation control.** `AlphaPulseViewModel.selectCoin` now cancels and supersedes in-flight evaluations for the previous symbol, with `isEvaluating`/`evaluationError` state.
+
+### Changed
+
+- **Thermal threshold is SEVERE-only.** `HardwareDiagnosticsProvider` now throttles staging only at `THERMAL_STATUS_SEVERE` or worse; LIGHT/MODERATE are reported as warm.
+- **Latency spike threshold.** `SessionSecurityManager` uses a 500 ms Binance spike threshold with rolling/EWMA classification instead of a single 120 ms sample.
+
+### Tests
+
+- Added BDD/unit specs: `UniverseTelemetryStatesBddSpec`, `ThermalThresholdBddSpec`, `RefreshButtonDebounceBddSpec`, `CoinGlassClientBddSpec`, `BinanceLatencyClassificationBddSpec`, plus existing Binance/CoinGlass ping and coin-selection specs.
+
 ## [1.1.21] — 2026-12-22
 
 ### Added

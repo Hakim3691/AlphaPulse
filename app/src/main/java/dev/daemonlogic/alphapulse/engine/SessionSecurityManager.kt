@@ -26,6 +26,9 @@ class SessionSecurityManager {
     private val _venueHealth = MutableStateFlow(VenueHealth())
     val venueHealth: StateFlow<VenueHealth> = _venueHealth.asStateFlow()
 
+    private val recentBinancePings = ArrayDeque<Long>(5)
+    private var binancePingEwma: Double? = null
+
     fun startSession(key: String, secret: String) {
         if (key.isNotBlank() && secret.isNotBlank()) {
             // Replace any prior credentials, zeroizing them first.
@@ -81,8 +84,21 @@ class SessionSecurityManager {
         // C-63: the mandatory execution feed is Binance. The optional CoinGlass probe
         // answering slowly must not mark that feed stale — it was the reason every Paper
         // board was suppressed on a device whose CoinGlass endpoint was unreachable.
-        val isLatencySpike = pingBinance > LATENCY_SPIKE_BINANCE_MS
         val isFeedStale = pingBinance >= HardwareDiagnosticsProvider.UNREACHABLE_LATENCY_MS
+
+        // Rolling/EWMA classification to avoid single-sample spike flapping.
+        val isLatencySpike = if (pingBinance >= HardwareDiagnosticsProvider.RATE_LIMITED_LATENCY_MS) {
+            true
+        } else {
+            recentBinancePings.addLast(pingBinance)
+            if (recentBinancePings.size > 5) recentBinancePings.removeFirst()
+            binancePingEwma = if (binancePingEwma == null) {
+                pingBinance.toDouble()
+            } else {
+                0.3 * pingBinance + 0.7 * binancePingEwma!!
+            }
+            (binancePingEwma ?: pingBinance.toDouble()) > LATENCY_SPIKE_BINANCE_MS
+        }
 
         _venueHealth.value = _venueHealth.value.copy(
             binancePingMs = pingBinance,
@@ -98,7 +114,8 @@ class SessionSecurityManager {
 
     companion object {
         const val RAM_FLOOR_MB = 800
-        const val LATENCY_SPIKE_BINANCE_MS = 120L
+        const val LATENCY_SPIKE_BINANCE_MS = 500L
+        const val BINANCE_LATENCY_ELEVATED_MS = 250L
         const val LATENCY_SPIKE_COINGLASS_MS = 150L
     }
 }
