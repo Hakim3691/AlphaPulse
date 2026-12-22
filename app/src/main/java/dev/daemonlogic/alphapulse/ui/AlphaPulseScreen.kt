@@ -319,7 +319,6 @@ private fun AlphaPulseAnalysis(
                 horizonFilter = uiState.horizonFilter
             )
             PredictionLedgerSection(
-                predictions = uiState.predictions,
                 horizonFilter = uiState.horizonFilter,
                 scope = forecastScope,
                 onFilterChange = { viewModel.setHorizonFilter(it) },

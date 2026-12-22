@@ -92,7 +92,6 @@ class PriceLedgerAssetScopeBddSpec {
         )
         compose.setContent {
             PredictionLedgerSection(
-                predictions = predictions,
                 horizonFilter = "ALL",
                 onFilterChange = {},
                 onClearClick = {},
@@ -117,7 +116,6 @@ class PriceLedgerAssetScopeBddSpec {
         )
         compose.setContent {
             PredictionLedgerSection(
-                predictions = predictions,
                 horizonFilter = "ALL",
                 onFilterChange = {},
                 onClearClick = {},
@@ -142,7 +140,6 @@ class PriceLedgerAssetScopeBddSpec {
         )
         compose.setContent {
             PredictionLedgerSection(
-                predictions = predictions,
                 horizonFilter = "ALL",
                 onFilterChange = {},
                 onClearClick = {},

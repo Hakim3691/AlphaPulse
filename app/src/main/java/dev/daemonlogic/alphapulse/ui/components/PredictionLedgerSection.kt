@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.daemonlogic.alphapulse.data.db.PredictionEntity
 import dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedger
 import dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedgerInfo
 import dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
@@ -50,7 +49,6 @@ import kotlin.math.max
 
 @Composable
 fun PredictionLedgerSection(
-    predictions: List<PredictionEntity>,
     horizonFilter: String,
     onFilterChange: (String) -> Unit,
     onClearClick: () -> Unit,

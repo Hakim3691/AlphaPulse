@@ -35,7 +35,6 @@ class LedgerHarmonizationBddSpec {
     fun `given an empty price ledger when it renders then it carries the shared actions and no universe export`() {
         compose.setContent {
             PredictionLedgerSection(
-                predictions = emptyList(),
                 horizonFilter = "ALL",
                 onFilterChange = {},
                 onClearClick = {},

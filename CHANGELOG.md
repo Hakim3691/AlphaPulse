@@ -8,8 +8,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
-## [Unreleased]
-
 ## [1.1.24] — 2026-12-22
 
 ### Fixed
