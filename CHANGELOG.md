@@ -8,6 +8,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [1.1.23] — 2026-12-22
+
+### Added
+
+- **Derivatives provenance telemetry.** `PublicDerivativesDataSource` now records per-field provenance (Binance REST / Crypto Jargon shadow / cache / unavailable) and a new `DerivativesTelemetry` StateFlow surfaces funding, open-interest and historical-OI sources plus shadow divergence counts; the Proactive Telemetry tab renders a DERIVATIVES PROVENANCE section.
+- **Binance retry/backoff and rate-limit cooldown.** `BinanceFuturesClient.getJson` retries 5xx/IOException with exponential backoff and enters a process-wide cooldown on HTTP 429/418 (honouring `Retry-After`).
+- **LiveEvidence provenance.** `EvidenceFrame` and `LiveEvidence.assemble` now carry `sourceProvenance`, `fundingSource` and `openInterestSource`.
+
+### Tests
+
+- Added `BinanceFuturesClientBddSpec` (retry, cooldown, 429/418) and extended `PublicDerivativesDataSourceBddSpec` (Binance primary success, 0.0 funding preservation, degradation→shadow fallback, unsupported-endpoint gating, shadow divergence logging).
+
 ## [1.1.22] — 2026-12-22
 
 ### Added
