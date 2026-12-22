@@ -259,7 +259,7 @@ class LiveMarketDataProvider(
                     BinanceFuturesClient.fetchOpenInterest(asset.symbol)?.let { oiCoin ->
                         lastOi = oiCoin * current.lastPrice
                     }
-                    CoinGlassClient.fetchFundingRates()[asset.symbol]?.first?.let { lastFunding = it }
+                    BinanceFuturesClient.fetchPremiumIndexes().firstOrNull { it.symbol == asset.symbol }?.lastFundingRate?.let { lastFunding = it }
                 }
             }
             recordOi(asset.symbol, lastOi)

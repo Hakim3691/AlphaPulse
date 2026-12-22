@@ -519,8 +519,9 @@ class AlphaPulseRepository(
             val contracts = live.optDouble("openInterest", 0.0)
             if (contracts > 0.0) return contracts * lastPrice
         } catch (_: Exception) { }
-        val coinglass = client.fetchCoinglassOI(symbol)
-        return if (coinglass != null && coinglass > 0.0) coinglass * lastPrice else 0.0
+        // CoinGlass is no longer a required dependency; Binance public REST is primary.
+        // Crypto Jargon shadow is consulted only when Binance degrades (see PublicDerivativesDataSource).
+        return 0.0
     }
 
     /** The historical open interest of the session at [dayIndex], in quote terms. */

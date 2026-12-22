@@ -142,6 +142,20 @@ object BinanceFuturesClient {
         runCatching { JSONObject(body).optDoubleOrNull("openInterest") }.getOrNull()
     }
 
+    /** Historical open interest (Binance Futures, public, no API key). Periods: 5m,15m,30m,1h,2h,4h,6h,12h,1d. */
+    suspend fun fetchOpenInterestHist(symbol: String, period: String = "5m", limit: Int = 30): List<Double> =
+        withContext(Dispatchers.IO) {
+            val q = "?symbol=${urlEncode(symbol)}&period=${urlEncode(period)}&limit=$limit"
+            val body = getJson("$BASE_FUTURES/futures/data/openInterestHist$q") ?: return@withContext emptyList()
+            runCatching {
+                val arr = JSONArray(body)
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    o.optDoubleOrNull("sumOpenInterest")
+                }
+            }.getOrDefault(emptyList())
+        }
+
     suspend fun fetchKlines(symbol: String, interval: String, limit: Int = 200): List<Candle> =
         withContext(Dispatchers.IO) {
             val q = "?symbol=${urlEncode(symbol)}&interval=${urlEncode(interval)}&limit=$limit"

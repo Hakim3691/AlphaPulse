@@ -30,6 +30,7 @@ import dev.daemonlogic.alphapulse.data.model.LevelMap
 import dev.daemonlogic.alphapulse.data.model.OrderType
 import dev.daemonlogic.alphapulse.data.model.RiskEnvelope
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
+import dev.daemonlogic.alphapulse.data.remote.BinanceFuturesClient
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
 import dev.daemonlogic.alphapulse.data.remote.BinanceUserDataClient
 import dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
@@ -443,11 +444,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             _uiState.value.selectedAsset?.symbol?.let { refreshAdditiveEvidence(it) }
         val snapshot = liveProvider.universeFrom(screened, forecasts)
-        // Wire CoinGlass funding so FUNDING availability reflects a fetched sample,
-        // including a legitimate 0.0 rate.
-        val fundingRates = runCatching { CoinGlassClient.fetchFundingRates() }.getOrDefault(emptyMap())
+        // Wire Binance Futures public funding so FUNDING availability reflects a fetched
+        // sample, including a legitimate 0.0 rate. Crypto Jargon is a non-blocking shadow.
+        val fundingRates = runCatching {
+            BinanceFuturesClient.fetchPremiumIndexes().associate { it.symbol to it.lastFundingRate }
+        }.getOrDefault(emptyMap())
         val enriched = snapshot.assets.map { asset ->
-            val rate = fundingRates[asset.symbol]?.first
+            val rate = fundingRates[asset.symbol]
             if (rate != null) asset.copy(fundingRatePct = rate, fundingFetched = true) else asset
         }
         if (enriched.isNotEmpty()) liveProvider.updateLastUniverse(enriched)
