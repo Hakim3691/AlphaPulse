@@ -83,7 +83,10 @@ object LiveEvidence {
         fundingSampleAvailable: Boolean? = null,
         takerMeasured: Boolean? = null,
         takerAvailable: Boolean? = null,
-        hasTakerData: Boolean? = null
+        hasTakerData: Boolean? = null,
+        sourceProvenance: Map<String, String> = emptyMap(),
+        fundingSource: String? = null,
+        openInterestSource: String? = null
     ): EvidenceFrame {
         val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus
         val oiDelta = oiDelta1hPct(samples, nowMs)
@@ -149,7 +152,10 @@ object LiveEvidence {
             isTrapMeasured = !trapIsHeuristic,
             trapProbabilityMeasured = !trapIsHeuristic,
             trapSource = trapSource,
-            trapProbabilityBasis = trapSource
+            trapProbabilityBasis = trapSource,
+            sourceProvenance = sourceProvenance,
+            fundingSource = fundingSource ?: if (fundingAvailableResolved) "BINANCE_REST" else "UNAVAILABLE",
+            openInterestSource = openInterestSource ?: if (oiDelta != null) "BINANCE_REST" else "UNAVAILABLE"
         )
     }
 }

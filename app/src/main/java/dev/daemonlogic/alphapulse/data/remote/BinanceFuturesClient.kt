@@ -25,6 +25,34 @@ object BinanceFuturesClient {
     const val BASE_FUTURES = "https://fapi.binance.com"
     const val BASE_SPOT = "https://api.binance.com"
 
+    // ---------------------------------------------------------------- retry / backoff / rate-limit cooldown
+
+    /** Maximum number of retries on 5xx / IOException before giving up. */
+    const val MAX_RETRIES = 2
+
+    /** Base backoff in milliseconds; doubles per attempt. */
+    const val BASE_BACKOFF_MS = 100L
+
+    /** Default cooldown applied on HTTP 429 (rate limited). */
+    const val DEFAULT_429_COOLDOWN_MS = 10_000L
+
+    /** Default cooldown applied on HTTP 418 (IP auto-banned). */
+    const val DEFAULT_418_COOLDOWN_MS = 60_000L
+
+    /** Process-wide cooldown deadline (epoch ms); requests return null while active. */
+    @Volatile
+    var cooldownUntilMs: Long = 0L
+
+    @Volatile
+    var consecutiveFailures: Int = 0
+
+    fun isInCooldown(nowMs: Long = System.currentTimeMillis()): Boolean = cooldownUntilMs > nowMs
+
+    fun resetCooldown() {
+        cooldownUntilMs = 0L
+        consecutiveFailures = 0
+    }
+
     // ---------------------------------------------------------------- DTOs
 
     data class ExchangeSymbol(
@@ -225,23 +253,69 @@ object BinanceFuturesClient {
 
     private fun JSONObject.optIsNull(key: String): Boolean = opt(key) == JSONObject.NULL
 
-    /** All failures (non-2xx, timeout, malformed URL) collapse to null; never throws. */
+    /**
+     * All failures (non-2xx, timeout, malformed URL) collapse to null; never throws.
+     *
+     * Retries 5xx / IOException with exponential backoff. On HTTP 429 (rate limited)
+     * or 418 (IP auto-banned) the client enters a process-wide cooldown derived from
+     * the `Retry-After` header (or a sensible default) and returns null without retrying.
+     */
     internal fun getJson(urlSpec: String): String? {
-        var connection: HttpURLConnection? = null
-        return try {
-            connection = (URL(urlSpec).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 5_000
-                readTimeout = 7_000
-                requestMethod = "GET"
-                setRequestProperty("Accept", "application/json")
-                useCaches = false
+        if (isInCooldown()) return null
+        var attempt = 0
+        while (true) {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(urlSpec).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5_000
+                    readTimeout = 7_000
+                    requestMethod = "GET"
+                    setRequestProperty("Accept", "application/json")
+                    useCaches = false
+                }
+                val code = connection.responseCode
+                when {
+                    code in 200..299 -> {
+                        consecutiveFailures = 0
+                        return connection.inputStream.bufferedReader().use { it.readText() }
+                    }
+
+                    code == 429 -> {
+                        val wait = (connection.getHeaderField("Retry-After")?.toLongOrNull()?.times(1000L))
+                            ?: DEFAULT_429_COOLDOWN_MS
+                        cooldownUntilMs = System.currentTimeMillis() + wait
+                        return null
+                    }
+
+                    code == 418 -> {
+                        val wait = (connection.getHeaderField("Retry-After")?.toLongOrNull()?.times(1000L))
+                            ?: DEFAULT_418_COOLDOWN_MS
+                        cooldownUntilMs = System.currentTimeMillis() + wait
+                        return null
+                    }
+
+                    code in 500..599 && attempt < MAX_RETRIES -> {
+                        attempt++
+                        Thread.sleep(BASE_BACKOFF_MS * (1L shl (attempt - 1)))
+                        continue
+                    }
+
+                    else -> return null
+                }
+            } catch (_: Exception) {
+                consecutiveFailures++
+                if (attempt < MAX_RETRIES) {
+                    attempt++
+                    try {
+                        Thread.sleep(BASE_BACKOFF_MS * (1L shl (attempt - 1)))
+                    } catch (_: InterruptedException) {
+                    }
+                    continue
+                }
+                return null
+            } finally {
+                connection?.disconnect()
             }
-            val code = connection.responseCode
-            if (code in 200..299) connection.inputStream.bufferedReader().use { it.readText() } else null
-        } catch (_: Exception) {
-            null
-        } finally {
-            connection?.disconnect()
         }
     }
 

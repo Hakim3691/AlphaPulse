@@ -26,6 +26,15 @@ data class DerivativesSnapshot(
     val takerBuyRatio: DerivativesField<Double>
 )
 
+/** Recorded when a shadow probe returns a value that diverges from the primary. */
+data class ShadowDivergence(
+    val symbol: String,
+    val field: String,
+    val primary: Double?,
+    val shadow: Double,
+    val atMs: Long
+)
+
 /**
  * Unified market-data provider/router.
  *
@@ -42,16 +51,62 @@ object PublicDerivativesDataSource {
     /** Shadow health: endpoint -> last probe latency (or sentinel). */
     private val shadowHealth = mutableMapOf<String, Long>()
 
+    /** Recorded shadow divergences (newest last). Bounded to avoid unbounded growth. */
+    private val _shadowDivergences = mutableListOf<ShadowDivergence>()
+    val shadowDivergences: List<ShadowDivergence> get() = _shadowDivergences.toList()
+
+    // ---------------------------------------------------------------- test seams (default to real clients)
+
+    /** Seam for Binance funding fetch; tests may override to simulate success/degradation. */
+    var binanceFundingFetcher: suspend (String) -> Double? = { symbol ->
+        runCatching { BinanceFuturesClient.fetchPremiumIndexes().firstOrNull { it.symbol == symbol }?.lastFundingRate }.getOrNull()
+    }
+
+    var binanceOpenInterestFetcher: suspend (String) -> Double? = { symbol ->
+        runCatching { BinanceFuturesClient.fetchOpenInterest(symbol) }.getOrNull()
+    }
+
+    var binanceHistoricalOiFetcher: suspend (String) -> List<Double>? = { symbol ->
+        runCatching { BinanceFuturesClient.fetchOpenInterestHist(symbol) }.getOrNull()
+    }
+
+    var shadowFundingFetcher: suspend (String) -> Double? = { symbol -> CryptoJargonShadowAdapter.shadowFunding(symbol) }
+    var shadowOpenInterestFetcher: suspend (String) -> Double? = { symbol -> CryptoJargonShadowAdapter.shadowOpenInterest(symbol) }
+    var shadowHistoricalOiFetcher: suspend (String) -> List<Double>? = { symbol -> CryptoJargonShadowAdapter.shadowHistoricalOi(symbol) }
+
+    fun resetSeams() {
+        binanceFundingFetcher = { symbol ->
+            runCatching { BinanceFuturesClient.fetchPremiumIndexes().firstOrNull { it.symbol == symbol }?.lastFundingRate }.getOrNull()
+        }
+        binanceOpenInterestFetcher = { symbol -> runCatching { BinanceFuturesClient.fetchOpenInterest(symbol) }.getOrNull() }
+        binanceHistoricalOiFetcher = { symbol -> runCatching { BinanceFuturesClient.fetchOpenInterestHist(symbol) }.getOrNull() }
+        shadowFundingFetcher = { symbol -> CryptoJargonShadowAdapter.shadowFunding(symbol) }
+        shadowOpenInterestFetcher = { symbol -> CryptoJargonShadowAdapter.shadowOpenInterest(symbol) }
+        shadowHistoricalOiFetcher = { symbol -> CryptoJargonShadowAdapter.shadowHistoricalOi(symbol) }
+        _shadowDivergences.clear()
+    }
+
+    fun clearShadowDivergences() = _shadowDivergences.clear()
+
+    private fun recordDivergence(symbol: String, field: String, primary: Double?, shadow: Double) {
+        if (primary != null && primary != shadow) {
+            _shadowDivergences += ShadowDivergence(symbol, field, primary, shadow, System.currentTimeMillis())
+            if (_shadowDivergences.size > 200) _shadowDivergences.removeAt(0)
+        }
+    }
+
     suspend fun fetchFunding(symbol: String, nowMs: Long = System.currentTimeMillis()): DerivativesField<Double> {
-        val binance = runCatching {
-            BinanceFuturesClient.fetchPremiumIndexes().firstOrNull { it.symbol == symbol }?.lastFundingRate
-        }.getOrNull()
+        // Primary: Binance. A legitimate 0.0 is non-null and must be preserved.
+        val binance = binanceFundingFetcher(symbol)
         if (binance != null) {
-            // Preserve a legitimate 0.0: non-null means present.
+            // Non-blocking shadow probe for divergence logging.
+            runCatching { shadowFundingFetcher(symbol) }.getOrNull()?.let { sh ->
+                recordDivergence(symbol, "FUNDING", binance, sh)
+            }
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
         // Binance degraded or symbol missing -> try shadow (non-blocking, rate-limited).
-        val shadow = CryptoJargonShadowAdapter.shadowFunding(symbol)
+        val shadow = shadowFundingFetcher(symbol)
         return if (shadow != null) {
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
@@ -60,11 +115,14 @@ object PublicDerivativesDataSource {
     }
 
     suspend fun fetchOpenInterest(symbol: String, nowMs: Long = System.currentTimeMillis()): DerivativesField<Double> {
-        val binance = runCatching { BinanceFuturesClient.fetchOpenInterest(symbol) }.getOrNull()
+        val binance = binanceOpenInterestFetcher(symbol)
         if (binance != null) {
+            runCatching { shadowOpenInterestFetcher(symbol) }.getOrNull()?.let { sh ->
+                recordDivergence(symbol, "OPEN_INTEREST", binance, sh)
+            }
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
-        val shadow = CryptoJargonShadowAdapter.shadowOpenInterest(symbol)
+        val shadow = shadowOpenInterestFetcher(symbol)
         return if (shadow != null) {
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
@@ -80,12 +138,12 @@ object PublicDerivativesDataSource {
                 return DerivativesField(cached.second, FieldProvenance(DerivativesSource.CACHE, false, nowMs - cached.first))
             }
         }
-        val binance = runCatching { BinanceFuturesClient.fetchOpenInterestHist(symbol) }.getOrNull()
+        val binance = binanceHistoricalOiFetcher(symbol)
         if (!binance.isNullOrEmpty()) {
             cacheMutex.withLock { historicalOiCache[symbol] = nowMs to binance }
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
-        val shadow = CryptoJargonShadowAdapter.shadowHistoricalOi(symbol)
+        val shadow = shadowHistoricalOiFetcher(symbol)
         return if (!shadow.isNullOrEmpty()) {
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
@@ -98,7 +156,6 @@ object PublicDerivativesDataSource {
         FieldProvenance(DerivativesSource.UNAVAILABLE, false, 0L)
 
     suspend fun fetchAndRecordHistoricalOi(symbol: String, force: Boolean = false) {
-        // Delegate to LiveMarketDataProvider? Keep a no-op cache record here for provenance.
         if (symbol.isBlank()) return
         val field = fetchHistoricalOi(symbol)
         if (field.value != null) {

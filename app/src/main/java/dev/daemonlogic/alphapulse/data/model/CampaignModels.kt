@@ -145,7 +145,14 @@ data class EvidenceFrame(
     val isTrapMeasured: Boolean = true,
     val trapProbabilityMeasured: Boolean = true,
     val trapSource: String = "MEASURED",
-    val trapProbabilityBasis: String = "MEASURED"
+    val trapProbabilityBasis: String = "MEASURED",
+    /**
+     * Provenance of the derivatives fields feeding this frame (field -> source name).
+     * Empty when no provenance was supplied; never affects verdicts.
+     */
+    val sourceProvenance: Map<String, String> = emptyMap(),
+    val fundingSource: String = "UNKNOWN",
+    val openInterestSource: String = "UNKNOWN"
 ) {
     fun isAvailable(field: String): Boolean = field !in unavailableFields
 }
