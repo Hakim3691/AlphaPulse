@@ -91,6 +91,15 @@ class LiveMarketDataProvider(
     var lastUniverse: List<CryptoAsset> = emptyList()
         private set
 
+    fun updateLastUniverse(assets: List<CryptoAsset>) {
+        if (assets.isNotEmpty()) lastUniverse = assets
+    }
+
+    /** Per-symbol OI backfill status (scoped, not global). */
+    private val oiBackfillStatuses = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val oiBackfillCooldownMs = 60_000L
+    private val oiBackfillLastAttemptMs = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
     /**
      * C-74: real open-interest samples per coin, so the 1h delta is measured instead of
      * drawn from a generator. In-process only: no REST endpoint, so C-31's budget is
@@ -157,16 +166,44 @@ class LiveMarketDataProvider(
      *  on startup or coin-switch, so OI Δ 1H can render immediately instead of
      *  waiting for a full hour of live ticks. Falls back to daily snapshots if the
      *  hourly endpoint is unavailable. Records an explicit status; never fabricates. */
+    /**
+     * Per-symbol OI backfill status. Scoped by symbol so a coin switch cannot overwrite
+     * another coin's status. Also exposed as a map for indexing (`status[symbol]`).
+     */
+    val lastOiBackfillStatus: java.util.concurrent.ConcurrentHashMap<String, String> =
+        java.util.concurrent.ConcurrentHashMap()
+
+    /** Convenience alias map for callers/tests expecting a different name. */
+    val oiBackfillStatusBySymbol: java.util.concurrent.ConcurrentHashMap<String, String>
+        get() = lastOiBackfillStatus
+    val backfillStatusBySymbol: java.util.concurrent.ConcurrentHashMap<String, String>
+        get() = lastOiBackfillStatus
+
+    /** Latest global status (compatibility for single-coin callers). */
     @Volatile
-    var lastOiBackfillStatus: String = "PENDING"
+    var lastOiBackfillStatusGlobal: String = "PENDING"
         private set
 
-    suspend fun fetchAndRecordHistoricalOi(symbol: String) {
+    fun lastOiBackfillStatus(symbol: String): String =
+        lastOiBackfillStatus[symbol] ?: lastOiBackfillStatusGlobal
+    fun oiBackfillStatusFor(symbol: String): String = lastOiBackfillStatus(symbol)
+    fun backfillStatusFor(symbol: String): String = lastOiBackfillStatus(symbol)
+
+    suspend fun fetchAndRecordHistoricalOi(symbol: String, force: Boolean = false) {
         if (symbol.isBlank()) {
-            lastOiBackfillStatus = "UNAVAILABLE:blank symbol"
+            val status = "UNAVAILABLE:blank symbol"
+            lastOiBackfillStatusGlobal = status
             return
         }
         val now = System.currentTimeMillis()
+        if (!force) {
+            val lastAttempt = oiBackfillLastAttemptMs[symbol] ?: 0L
+            if (now - lastAttempt < oiBackfillCooldownMs) {
+                // per-coin cooldown/dedup
+                return
+            }
+        }
+        oiBackfillLastAttemptMs[symbol] = now
         try {
             // Try hourly granularity first; fall back to daily if the API does not
             // support the requested period.
@@ -177,16 +214,27 @@ class LiveMarketDataProvider(
                 historical = ResilientBinanceClient().fetchHistoricalOi(symbol, 10, "1d")
             }
             if (historical.isEmpty()) {
-                lastOiBackfillStatus = "UNAVAILABLE:no samples"
+                val status = "UNAVAILABLE:no samples"
+                lastOiBackfillStatus[symbol] = status
+                lastOiBackfillStatusGlobal = status
                 return
             }
             val timestamps = backfillSampleTimestamps(now, historical.size, dailyFallback)
             for (i in historical.indices) {
                 recordOi(symbol, historical[i], timestamps[i])
             }
-            lastOiBackfillStatus = "OK:${historical.size} samples"
+            val status = "OK:${historical.size} samples"
+            lastOiBackfillStatus[symbol] = status
+            lastOiBackfillStatusGlobal = status
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            val status = "CANCELLED"
+            lastOiBackfillStatus[symbol] = status
+            lastOiBackfillStatusGlobal = status
+            throw e
         } catch (e: Exception) {
-            lastOiBackfillStatus = "FAILED:${e.javaClass.simpleName}"
+            val status = "FAILED:${e.javaClass.simpleName}"
+            lastOiBackfillStatus[symbol] = status
+            lastOiBackfillStatusGlobal = status
         }
     }
 
@@ -238,7 +286,8 @@ class LiveMarketDataProvider(
                         asset = asset.symbol,
                         bids = depth.bids.take(BOOK_LADDER_LEVELS).map { OrderBookLevel(it.first, it.second) },
                         asks = depth.asks.take(BOOK_LADDER_LEVELS).map { OrderBookLevel(it.first, it.second) },
-                        spreadPct = Math.round(spreadPct * 1000.0) / 1000.0
+                        spreadPct = Math.round(spreadPct * 1000.0) / 1000.0,
+                        observedAtMs = System.currentTimeMillis()
                     )
                 )
             }
@@ -299,10 +348,12 @@ class LiveMarketDataProvider(
         } else if (asset.takerBuyRatio > 0.0) {
             asset.takerBuyRatio
         } else {
-            0.5
+            null
         }
-        val rollingVolumeDeltaPct = effectiveTakerBuyRatio * 100.0
-        val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus ?: this.lastOiBackfillStatus
+        val rollingVolumeDeltaPct = null
+        val effectiveBackfillStatus = lastOiBackfillStatus ?: backfillStatus ?: oiBackfillStatus
+            ?: this.lastOiBackfillStatus(asset.symbol)
+            ?: this.lastOiBackfillStatusGlobal
         return LiveEvidence.assemble(
             asset = asset,
             samples = oiSamplesFor(asset.symbol),
@@ -312,7 +363,8 @@ class LiveMarketDataProvider(
             takerBuyRatio = effectiveTakerBuyRatio,
             oiBackfillStatus = effectiveBackfillStatus,
             backfillStatus = effectiveBackfillStatus,
-            lastOiBackfillStatus = effectiveBackfillStatus
+            lastOiBackfillStatus = effectiveBackfillStatus,
+            fundingFetched = asset.fundingFetched || asset.fundingRatePct != 0.0
         )
     }
 }

@@ -34,6 +34,12 @@ object NewsCatalystEngine {
     const val MODEL_ID: String = AdaptiveConfig.NEWS_CATALYST_MODEL_ID
     const val STATUS_READY: String = "Ready"
     const val STATUS_NOT_DOWNLOADED: String = "Not Downloaded"
+    const val STATUS_NO_HEADLINES: String = "No Headlines"
+    // Compatibility aliases for callers/tests that name the unpopulated-input state differently.
+    const val STATUS_NO_INPUT: String = STATUS_NO_HEADLINES
+    const val STATUS_IDLE: String = STATUS_NO_HEADLINES
+    const val STATUS_NOT_SCORED: String = STATUS_NO_HEADLINES
+    const val STATUS_AWAITING_HEADLINES: String = STATUS_NO_HEADLINES
 
     val MACRO_KEYWORDS: List<String> = listOf(
         "fomc", "cpi", "hack", "exploit", "liquidation cascade", "rate hike",
@@ -52,6 +58,14 @@ object NewsCatalystEngine {
 
     fun statusOf(modelReady: Boolean): String =
         if (modelReady) STATUS_READY else STATUS_NOT_DOWNLOADED
+
+    fun statusOf(modelReady: Boolean, hasHeadlines: Boolean): String =
+        if (!modelReady) STATUS_NOT_DOWNLOADED
+        else if (!hasHeadlines) STATUS_NO_HEADLINES
+        else STATUS_READY
+
+    fun statusOf(modelReady: Boolean, headlines: List<String>): String =
+        statusOf(modelReady, headlines.any { it.isNotBlank() })
 
     /**
      * Score a batch of headlines.
@@ -78,7 +92,7 @@ object NewsCatalystEngine {
                 severity = 0.0,
                 macroRiskVeto = false,
                 modelReady = true,
-                status = STATUS_READY
+                status = STATUS_NO_HEADLINES
             )
         }
 

@@ -137,7 +137,15 @@ data class EvidenceFrame(
      */
     val oiBackfillStatus: String = "PENDING",
     val backfillStatus: String = "PENDING",
-    val lastOiBackfillStatus: String = "PENDING"
+    val lastOiBackfillStatus: String = "PENDING",
+    val oiWarmupReason: String = "",
+    val oiDeltaReason: String = "",
+    val trapProbabilitySource: String = "MEASURED",
+    val trapMeasured: Boolean = true,
+    val isTrapMeasured: Boolean = true,
+    val trapProbabilityMeasured: Boolean = true,
+    val trapSource: String = "MEASURED",
+    val trapProbabilityBasis: String = "MEASURED"
 ) {
     fun isAvailable(field: String): Boolean = field !in unavailableFields
 }

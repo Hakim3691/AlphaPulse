@@ -88,7 +88,7 @@ fun EvidenceItemRow(
         val takerAvailable = evidence.isAvailable(LiveEvidence.FIELD_TAKER)
         val oiAvailable = evidence.isAvailable(LiveEvidence.FIELD_OI_1H)
         val fundingAvailable = evidence.isAvailable(LiveEvidence.FIELD_FUNDING)
-        val lobAvailable = evidence.isAvailable(LiveEvidence.FIELD_LOB_IMPBALANCE)
+        val lobAvailable = evidence.isAvailable(LiveEvidence.FIELD_ORDER_BOOK_SPREAD)
         val deltaAvailable = evidence.isAvailable(LiveEvidence.FIELD_ROLLING_VOLUME_DELTA)
         // C-88: four SpaceBetween chips printed over the title at phone width. The strip is
         // a two-row grid with measured spacing, so every reading stays legible.
@@ -167,7 +167,7 @@ fun EvidenceItemRow(
                 EvidenceChip(
                     modifier = Modifier.weight(1f),
                     label = "TRAP",
-                    value = "${evidence.trapProbabilityPct}%",
+                    value = "${evidence.trapProbabilityPct}%${if (evidence.trapMeasured) "" else " (rule)"}",
                     tint = when {
                         evidence.trapProbabilityPct >= 60 -> CrimsonBear
                         evidence.trapProbabilityPct >= 40 -> AmberWarning

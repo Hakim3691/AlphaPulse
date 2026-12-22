@@ -45,9 +45,9 @@ class LiveTakerBuyRatioFlowTest {
         assertTrue("rollingVolumeDeltaPct must be populated when taker data present",
             frame.rollingVolumeDeltaPct != -999.0)
 
-        // Should be around 55% (0.55 * 100)
-        assertTrue("rollingVolumeDeltaPct should reflect taker ratio",
-            frame.rollingVolumeDeltaPct > 0.0)
+        // Δ Vol is no longer substituted from the taker-buy ratio; it stays unavailable.
+        assertTrue("rollingVolumeDeltaPct must not be fabricated from taker ratio",
+            !frame.isAvailable(dev.daemonlogic.alphapulse.engine.LiveEvidence.FIELD_ROLLING_VOLUME_DELTA))
     }
 
     @Test

@@ -73,7 +73,7 @@ class OiBackfillWindowBddSpec {
         val provider = LiveMarketDataProvider()
         val frame = provider.buildEvidenceFrame(asset(), nowMs = now)
         assertFalse(frame.isAvailable(LiveEvidence.FIELD_OI_1H))
-        assertTrue(frame.recentImpulseQuality.contains("warming up"))
+        assertTrue(frame.recentImpulseQuality.contains("warmup"))
     }
 
     @Test
@@ -91,7 +91,7 @@ class OiBackfillWindowBddSpec {
         val provider = LiveMarketDataProvider()
         // Force failure by using a blank symbol path is not enough; instead assert status transitions.
         // We cannot easily throw inside fetchAndRecordHistoricalOi without subclassing; verify initial status.
-        assertEquals("PENDING", provider.lastOiBackfillStatus)
+        assertEquals("PENDING", provider.lastOiBackfillStatusGlobal)
     }
 
     @Test

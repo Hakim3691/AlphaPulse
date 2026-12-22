@@ -13,6 +13,9 @@ import dev.daemonlogic.alphapulse.data.model.StopLogic
 import dev.daemonlogic.alphapulse.data.model.TakeProfitTarget
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionPolicy
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityPlacementMode
+import dev.daemonlogic.alphapulse.domain.adaptive.MicroPressure
 import dev.daemonlogic.alphapulse.ui.LiveLeg
 import dev.daemonlogic.alphapulse.ui.LiveOrderStatus
 import dev.daemonlogic.alphapulse.ui.LiveOrderViewState
@@ -52,7 +55,8 @@ class LiveOrderTicketBddSpec {
             val price: Double?,
             val stopPrice: Double?,
             val reduceOnly: Boolean,
-            val clientOrderId: String
+            val clientOrderId: String,
+            val liquidityMode: String = ""
         )
 
         val placed = mutableListOf<Placed>()
@@ -68,9 +72,11 @@ class LiveOrderTicketBddSpec {
             reduceOnly: Boolean,
             clientOrderId: String,
             apiKey: CharArray,
-            secret: CharArray
+            secret: CharArray,
+            timeInForce: String?,
+            liquidityMode: String
         ): BinanceSignedClient.OrderResult {
-            placed += Placed(symbol, side, orderType, qty, price, stopPrice, reduceOnly, clientOrderId)
+            placed += Placed(symbol, side, orderType, qty, price, stopPrice, reduceOnly, clientOrderId, liquidityMode = liquidityMode)
             return placeResult
         }
 
@@ -107,7 +113,8 @@ class LiveOrderTicketBddSpec {
             val campaign = campaign()
             val port = RecordingPort()
             val plan = OrderStager().plan(
-                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true
+                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
             val entry = plan.entries.single()
 
@@ -144,7 +151,8 @@ class LiveOrderTicketBddSpec {
             val port = RecordingPort()
             val coordinator = LiveOrderCoordinator(port)
             val plan = OrderStager().plan(
-                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true
+                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
             val entry = plan.entries.single()
             val submission = coordinator.submit(plan, apiKey, secret)
@@ -183,7 +191,8 @@ class LiveOrderTicketBddSpec {
                 )
             )
             val plan = OrderStager().plan(
-                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true
+                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
             val entry = plan.entries.single()
 
@@ -240,6 +249,21 @@ class LiveOrderTicketBddSpec {
                 .getValue("BTCUSDT_LONG")
             assertFalse(view.slices.single().entry.status == LiveOrderStatus.FILLED)
         }
+
+    private fun passivePolicy(symbol: String) = LiquidityExecutionPolicy(
+        symbol = symbol,
+        mode = LiquidityPlacementMode.PASSIVE_MAKER,
+        assessedAtMs = 0L,
+        referencePrice = 150.0,
+        bestBid = 149.5,
+        bestAsk = 150.5,
+        spreadPct = 0.1,
+        bidDepthUsd = 100_000.0,
+        askDepthUsd = 100_000.0,
+        pressure = MicroPressure.NEUTRAL,
+        fundingRatePct = 0.0,
+        bookValid = true
+    )
 
     private fun campaign(): Campaign = Campaign(
         id = "BTCUSDT_LONG",

@@ -458,7 +458,7 @@ private fun LiveOrderRow(order: LiveOrderView, onCancelLiveOrder: (String) -> Un
 
 private fun liveStatusColor(status: LiveOrderStatus): Color = when (status) {
     LiveOrderStatus.NOT_STAGED -> SlateTextMuted
-    LiveOrderStatus.STAGED, LiveOrderStatus.RESTING -> AmberWarning
+    LiveOrderStatus.STAGED, LiveOrderStatus.RESTING, LiveOrderStatus.DEFERRED -> AmberWarning
     LiveOrderStatus.FILLED, LiveOrderStatus.CLOSED_AT_TARGET -> EmeraldBull
     LiveOrderStatus.CANCELLED, LiveOrderStatus.VANISHED -> SlateTextSecondary
     LiveOrderStatus.CANCEL_FAILED, LiveOrderStatus.REJECTED -> CrimsonBear

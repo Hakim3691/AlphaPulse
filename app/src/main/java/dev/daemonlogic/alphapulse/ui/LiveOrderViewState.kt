@@ -29,6 +29,7 @@ enum class LiveOrderStatus(val label: String) {
     CANCELLED("Cancelled"),
     CANCEL_FAILED("Cancel failed"),
     REJECTED("Rejected"),
+    DEFERRED("Deferred"),
     VANISHED("Vanished")
 }
 
@@ -227,6 +228,7 @@ object LiveOrderViewState {
             // A successful cancel outranks a stale resting flag on the ladder.
             record?.status == LiveOrderStatus.CANCELLED -> LiveOrderStatus.CANCELLED
             record?.status == LiveOrderStatus.REJECTED -> LiveOrderStatus.REJECTED
+            record?.status == LiveOrderStatus.DEFERRED -> LiveOrderStatus.DEFERRED
             record?.status == LiveOrderStatus.VANISHED -> LiveOrderStatus.VANISHED
             id in open || isResting -> LiveOrderStatus.RESTING
             record?.status == LiveOrderStatus.STAGED || record?.status == LiveOrderStatus.RESTING ->
@@ -247,6 +249,7 @@ object LiveOrderViewState {
             isClosedAtTarget || record?.status == LiveOrderStatus.FILLED -> LiveOrderStatus.CLOSED_AT_TARGET
             record?.status == LiveOrderStatus.CANCELLED -> LiveOrderStatus.CANCELLED
             record?.status == LiveOrderStatus.REJECTED -> LiveOrderStatus.REJECTED
+            record?.status == LiveOrderStatus.DEFERRED -> LiveOrderStatus.DEFERRED
             record?.status == LiveOrderStatus.VANISHED -> LiveOrderStatus.VANISHED
             id in open -> LiveOrderStatus.RESTING
             record?.status == LiveOrderStatus.STAGED || record?.status == LiveOrderStatus.RESTING ->

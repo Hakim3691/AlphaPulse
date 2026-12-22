@@ -13,6 +13,9 @@ import dev.daemonlogic.alphapulse.data.model.StopLogic
 import dev.daemonlogic.alphapulse.data.model.TakeProfitTarget
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionPolicy
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityPlacementMode
+import dev.daemonlogic.alphapulse.domain.adaptive.MicroPressure
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,7 +56,9 @@ class LiveOrderStagingBddSpec {
             reduceOnly: Boolean,
             clientOrderId: String,
             apiKey: CharArray,
-            secret: CharArray
+            secret: CharArray,
+            timeInForce: String?,
+            liquidityMode: String
         ): BinanceSignedClient.OrderResult {
             placed += OrderIntent(
                 symbol = symbol,
@@ -66,7 +71,9 @@ class LiveOrderStagingBddSpec {
                 clientOrderId = clientOrderId,
                 campaignId = clientOrderId.substringBeforeLast('_'),
                 sliceIndex = clientOrderId.replace("_tp", "").substringAfterLast('_').toIntOrNull() ?: 0,
-                takeProfitPrice = stopPrice
+                takeProfitPrice = stopPrice,
+                timeInForce = timeInForce,
+                liquidityMode = liquidityMode
             )
             return if (placeResults.isNotEmpty()) placeResults.removeAt(0) else ok()
         }
@@ -126,7 +133,8 @@ class LiveOrderStagingBddSpec {
                 ExecutionMode.SCALED_LIVE,
                 RiskEnvelope(),
                 VenueHealth(),
-                hasActiveSession = true
+                hasActiveSession = true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
             val submissions = LiveOrderCoordinator(port).submit(plan, apiKey, secret)
 
@@ -158,7 +166,8 @@ class LiveOrderStagingBddSpec {
 
         // When:
         val first = stager.plan(
-            listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true
+            listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true,
+            liquidityPolicy = { passivePolicy(it.asset) }
         )
         val second = stager.plan(
             listOf(campaign),
@@ -166,7 +175,8 @@ class LiveOrderStagingBddSpec {
             RiskEnvelope(),
             VenueHealth(),
             true,
-            alreadyStaged = first.intents.map { it.clientOrderId }.toSet()
+            alreadyStaged = first.intents.map { it.clientOrderId }.toSet(),
+            liquidityPolicy = { passivePolicy(it.asset) }
         )
 
         // Then: entry ids are unchanged from the first scheme, exits get their own ids,
@@ -191,7 +201,8 @@ class LiveOrderStagingBddSpec {
                 ExecutionMode.SCALED_LIVE,
                 RiskEnvelope(isKillSwitchEngaged = true),
                 VenueHealth(),
-                hasActiveSession = true
+                hasActiveSession = true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
 
             // When:
@@ -216,7 +227,8 @@ class LiveOrderStagingBddSpec {
                 ExecutionMode.SCALED_LIVE,
                 RiskEnvelope(),
                 VenueHealth(),
-                hasActiveSession = true
+                hasActiveSession = true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
 
             // When:
@@ -423,7 +435,8 @@ class LiveOrderStagingBddSpec {
             val coordinator = LiveOrderCoordinator(port, baseDelayMs = 10L, sleeper = { delays += it })
             val campaign = campaign(slices = 1, budget = 1000.0)
             val plan = OrderStager().plan(
-                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true
+                listOf(campaign), ExecutionMode.SCALED_LIVE, RiskEnvelope(), VenueHealth(), true,
+                liquidityPolicy = { passivePolicy(it.asset) }
             )
 
             // When:
@@ -434,6 +447,21 @@ class LiveOrderStagingBddSpec {
             assertEquals(1, delays.size)
             assertEquals(10L, delays.single())
         }
+
+    private fun passivePolicy(symbol: String) = LiquidityExecutionPolicy(
+        symbol = symbol,
+        mode = LiquidityPlacementMode.PASSIVE_MAKER,
+        assessedAtMs = 0L,
+        referencePrice = 150.0,
+        bestBid = 149.5,
+        bestAsk = 150.5,
+        spreadPct = 0.1,
+        bidDepthUsd = 100_000.0,
+        askDepthUsd = 100_000.0,
+        pressure = MicroPressure.NEUTRAL,
+        fundingRatePct = 0.0,
+        bookValid = true
+    )
 
     private fun campaign(
         slices: Int,

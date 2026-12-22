@@ -55,7 +55,9 @@ class LiveOrderViewStateBddSpec {
             reduceOnly: Boolean,
             clientOrderId: String,
             apiKey: CharArray,
-            secret: CharArray
+            secret: CharArray,
+            timeInForce: String?,
+            liquidityMode: String
         ) = BinanceSignedClient.OrderResult(false, null, null, null, "not used")
 
         override suspend fun cancelOrder(

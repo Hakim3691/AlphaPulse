@@ -35,7 +35,9 @@ class LiveOrderCoordinator(
         val intent: OrderIntent,
         val ok: Boolean,
         val orderId: Long?,
-        val message: String?
+        val message: String?,
+        /** True when a post-only entry was refused instead of silently crossing. */
+        val postOnlyRejected: Boolean = false
     )
 
     /** Outcome of a cancel, with the fill race resolved. */
@@ -77,13 +79,22 @@ class LiveOrderCoordinator(
                 reduceOnly = intent.reduceOnly,
                 clientOrderId = intent.clientOrderId,
                 apiKey = apiKey,
-                secret = secret
+                secret = secret,
+                timeInForce = intent.timeInForce,
+                liquidityMode = intent.liquidityMode
             )
             if (result.ok || !isRetryable(result.message)) break
             attempt++
             if (attempt < maxAttempts) sleeper(backoffDelay(attempt))
         }
-        Submission(intent, result.ok, result.orderId, result.message)
+        Submission(
+            intent = intent,
+            ok = result.ok,
+            orderId = result.orderId,
+            message = result.message,
+            postOnlyRejected = !result.ok && (intent.postOnly || intent.timeInForce == "GTX") &&
+                isPostOnlyReject(result.message)
+        )
     }
 
     /**
@@ -232,6 +243,12 @@ class LiveOrderCoordinator(
         return RETRYABLE_MARKERS.any { it in text }
     }
 
+    /** Binance rejects a post-only order with -5022 / a post-only or GTX explanation. */
+    private fun isPostOnlyReject(message: String?): Boolean {
+        val text = message?.lowercase() ?: return false
+        return POST_ONLY_MARKERS.any { it in text }
+    }
+
     private companion object {
         const val MAX_BACKOFF_MS = 4_000L
         val RETRYABLE_MARKERS = listOf(
@@ -242,6 +259,13 @@ class LiveOrderCoordinator(
             "timeout",
             "timed out",
             "temporarily unavailable"
+        )
+        val POST_ONLY_MARKERS = listOf(
+            "post only",
+            "post-only",
+            "gtx",
+            "-5022",
+            "would immediately match"
         )
     }
 }

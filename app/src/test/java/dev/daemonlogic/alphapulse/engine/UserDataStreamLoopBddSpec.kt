@@ -60,7 +60,7 @@ class UserDataStreamLoopBddSpec {
         override suspend fun placeOrder(
             symbol: String, side: String, orderType: String, qty: Double, price: Double?,
             stopPrice: Double?, reduceOnly: Boolean, clientOrderId: String,
-            apiKey: CharArray, secret: CharArray
+            apiKey: CharArray, secret: CharArray, timeInForce: String?, liquidityMode: String
         ) = BinanceSignedClient.OrderResult.failure("not used here")
 
         override suspend fun cancelOrder(

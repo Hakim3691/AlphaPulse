@@ -35,7 +35,9 @@ class ListenKeyTeardownBddSpec {
             reduceOnly: Boolean,
             clientOrderId: String,
             apiKey: CharArray,
-            secret: CharArray
+            secret: CharArray,
+            timeInForce: String?,
+            liquidityMode: String
         ) = BinanceSignedClient.OrderResult.failure("not used here")
 
         override suspend fun cancelOrder(

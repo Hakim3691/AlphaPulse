@@ -26,6 +26,7 @@ import dev.daemonlogic.alphapulse.data.model.ModelDownloadStore
 import dev.daemonlogic.alphapulse.data.model.ModelFileLocator
 import dev.daemonlogic.alphapulse.data.model.ModelLoadStatus
 import dev.daemonlogic.alphapulse.data.remote.NewsTickerFetcher
+import dev.daemonlogic.alphapulse.data.remote.NewsTickerSnapshot
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveRuntime
 import dev.daemonlogic.alphapulse.domain.decision.DecisionReport
@@ -89,6 +90,9 @@ data class AlphaPulseUiState(
     val backgroundTrainingStatus: String = "Idle",
     /** v1.1.3: active-coin news ticker (RSS headlines + aggTrade whale prints). */
     val newsTickerText: String = "",
+    /** Live headline titles the ticker fetched for [newsHeadlinesSymbol]. */
+    val newsHeadlines: List<String> = emptyList(),
+    val newsHeadlinesSymbol: String = "",
     val spotPrice: Double = 0.0,
     val spotChange: Double = 0.0,
     val high24h: Double = 0.0,
@@ -233,6 +237,8 @@ internal fun AlphaPulseUiState.withSelection(
     isMTFReady = false,
     isHTFReady = false,
     predictions = emptyList(),
+    newsHeadlines = emptyList(),
+    newsHeadlinesSymbol = "",
     decisionHistory = emptyList(),
     decisionLedger = emptyList(),
     patternLedger = emptyList(),
@@ -251,6 +257,27 @@ internal fun AlphaPulseUiState.withSelection(
  */
 internal fun AlphaPulseUiState.acceptsEvaluation(evaluatedSymbol: String): Boolean =
     evaluatedSymbol.isNotBlank() && selectedSymbol == evaluatedSymbol
+
+/** Attach the latest ticker refresh, but only while it still belongs to the selected coin. */
+internal fun AlphaPulseUiState.withLiveNews(
+    symbol: String,
+    snapshot: NewsTickerSnapshot
+): AlphaPulseUiState {
+    if (symbol.isBlank() || selectedSymbol != symbol) return this
+    return copy(
+        newsTickerText = snapshot.tickerText.takeIf { it.isNotBlank() } ?: newsTickerText,
+        newsHeadlines = snapshot.headlines,
+        newsHeadlinesSymbol = symbol
+    )
+}
+
+/** Headline titles the evaluation path may score for [symbol]. */
+internal fun AlphaPulseUiState.liveHeadlinesFor(symbol: String): List<String> =
+    if (symbol.isNotBlank() && selectedSymbol == symbol && newsHeadlinesSymbol == symbol) {
+        newsHeadlines
+    } else {
+        emptyList()
+    }
 
 /**
  * Applies the two universe switches without touching either source list.
@@ -337,9 +364,10 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
             while (isActive) {
                 val symbol = _uiState.value.selectedSymbol
                 if (symbol.isNotBlank()) {
-                    val text = runCatching { NewsTickerFetcher.fetchTicker(symbol) }.getOrDefault("")
-                    if (text.isNotBlank() && _uiState.value.selectedSymbol == symbol) {
-                        _uiState.update { it.copy(newsTickerText = text) }
+                    val snapshot = runCatching { NewsTickerFetcher.fetchSnapshot(symbol) }
+                        .getOrNull()
+                    if (snapshot != null && _uiState.value.selectedSymbol == symbol) {
+                        _uiState.update { it.withLiveNews(symbol, snapshot) }
                     }
                 }
                 delay(AdaptiveConfig.NEWS_TICKER_REFRESH_MS)
@@ -876,10 +904,12 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                 if (symbol.isNotBlank()) {
                     try {
                         val currentModel = _uiState.value.modelState
+                        val liveHeadlines = _uiState.value.liveHeadlinesFor(symbol)
                         val result = repository.executeAssetEvaluation(
                             symbol = symbol,
                             modelState = currentModel,
-                            activeExtraModels = ModelDownloadStore.readyModelIds()
+                            activeExtraModels = ModelDownloadStore.readyModelIds(),
+                            newsHeadlines = liveHeadlines
                         )
                         _uiState.update { state ->
                             // C-38: the evaluation describes the coin it was started for. If

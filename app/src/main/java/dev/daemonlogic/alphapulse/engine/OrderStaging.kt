@@ -7,6 +7,8 @@ import dev.daemonlogic.alphapulse.data.model.OrderType
 import dev.daemonlogic.alphapulse.data.model.RiskEnvelope
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionPolicy
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityPlacementMode
 
 /**
  * One concrete Binance order derived from a campaign ladder slice.
@@ -27,7 +29,13 @@ data class OrderIntent(
     val campaignId: String,
     val sliceIndex: Int,
     /** The campaign's first take-profit, priced from AlphaPulse's forecast ladder. */
-    val takeProfitPrice: Double?
+    val takeProfitPrice: Double?,
+    /** Binance time-in-force: GTX for post-only maker, IOC for marketable cross. */
+    val timeInForce: String? = null,
+    /** True when the entry must rest as maker only and must never cross the book. */
+    val postOnly: Boolean = false,
+    /** Liquidity Execution Engine mode that selected this placement. */
+    val liquidityMode: String = ""
 )
 
 /** Why one leg was not staged. Recorded, never silently dropped (§33). */
@@ -38,12 +46,20 @@ data class StagingRejection(
     val reason: String
 )
 
-/** Everything staging decided: what to submit, and what it refused and why. */
+/** One campaign whose entry the Liquidity Execution Engine asked to delay. */
+data class DeferredEntry(
+    val campaign: Campaign,
+    val policy: LiquidityExecutionPolicy,
+    val reason: String
+)
+
+/** Everything staging decided: what to submit, what to defer, and what it refused. */
 data class StagingPlan(
     val intents: List<OrderIntent>,
-    val rejections: List<StagingRejection>
+    val rejections: List<StagingRejection>,
+    val deferred: List<DeferredEntry> = emptyList()
 ) {
-    val isEmpty: Boolean get() = intents.isEmpty()
+    val isEmpty: Boolean get() = intents.isEmpty() && deferred.isEmpty()
 
     /** Opening orders only. */
     val entries: List<OrderIntent> get() = intents.filter { !it.reduceOnly }
@@ -105,10 +121,12 @@ class OrderStager(private val riskEngine: RiskEngine = RiskEngine()) {
         envelope: RiskEnvelope,
         venueHealth: VenueHealth,
         hasActiveSession: Boolean,
-        alreadyStaged: Set<String> = emptySet()
+        alreadyStaged: Set<String> = emptySet(),
+        liquidityPolicy: (Campaign) -> LiquidityExecutionPolicy? = { null }
     ): StagingPlan {
         val intents = mutableListOf<OrderIntent>()
         val rejections = mutableListOf<StagingRejection>()
+        val deferred = mutableListOf<DeferredEntry>()
 
         if (mode != ExecutionMode.CAPPED_LIVE && mode != ExecutionMode.SCALED_LIVE) {
             return StagingPlan(emptyList(), rejectAll(campaigns, "Mode ${mode.name} does not submit exchange orders"))
@@ -160,6 +178,36 @@ class OrderStager(private val riskEngine: RiskEngine = RiskEngine()) {
                 continue
             }
 
+            val policy = liquidityPolicy(campaign) ?: LiquidityExecutionPolicy.unavailable(
+                symbol = campaign.asset,
+                atMs = 0L,
+                reason = "No live L2 liquidity policy for ${campaign.asset}"
+            )
+            if (policy.mode == LiquidityPlacementMode.DELAY_ENTRY) {
+                val hasPendingEntry = campaign.entryLadder.any { slice ->
+                    !slice.isFilled && slice.isResting &&
+                        ClientOrderIds.forSlice(campaign.id, slice.sliceIndex) !in alreadyStaged
+                }
+                if (hasPendingEntry) {
+                    deferred += DeferredEntry(
+                        campaign = campaign,
+                        policy = policy,
+                        reason = policy.reason ?: "Liquidity engine requested delayed entry"
+                    )
+                }
+                continue
+            }
+            if (policy.mode == LiquidityPlacementMode.CROSS_SPREAD &&
+                (!policy.bookValid || policy.bestBid == null || policy.bestAsk == null)
+            ) {
+                campaign.entryLadder.forEach { slice ->
+                    val reason = "CROSS_SPREAD requires a valid L2 book"
+                    rejections += rejection(campaign, slice.sliceIndex, ClientOrderIds.forSlice(campaign.id, slice.sliceIndex), reason)
+                    rejections += rejection(campaign, slice.sliceIndex, ClientOrderIds.forTakeProfit(campaign.id, slice.sliceIndex), reason)
+                }
+                continue
+            }
+
             val takeProfitPrice = campaign.targets.firstOrNull()?.price
             for (slice in campaign.entryLadder) {
                 val entryId = ClientOrderIds.forSlice(campaign.id, slice.sliceIndex)
@@ -173,12 +221,27 @@ class OrderStager(private val riskEngine: RiskEngine = RiskEngine()) {
                 val qty = slice.qty * capScale
                 val side = if (campaign.isLong) "BUY" else "SELL"
 
-                if (qty <= 0.0 || slice.price <= 0.0) {
+                val crossPrice = if (policy.mode == LiquidityPlacementMode.CROSS_SPREAD &&
+                    slice.orderType == OrderType.PASSIVE_LIMIT
+                ) {
+                    if (campaign.isLong) policy.bestAsk else policy.bestBid
+                } else slice.price
+                val entryTimeInForce = when {
+                    policy.mode == LiquidityPlacementMode.PASSIVE_MAKER &&
+                        slice.orderType == OrderType.PASSIVE_LIMIT -> "GTX"
+                    policy.mode == LiquidityPlacementMode.CROSS_SPREAD &&
+                        slice.orderType == OrderType.PASSIVE_LIMIT -> "IOC"
+                    slice.orderType == OrderType.PASSIVE_LIMIT || slice.orderType == OrderType.STOP_LIMIT -> "GTC"
+                    else -> null
+                }
+                val entryPostOnly = policy.mode == LiquidityPlacementMode.PASSIVE_MAKER &&
+                    slice.orderType == OrderType.PASSIVE_LIMIT
+                if (!qty.isFinite() || qty <= 0.0 || crossPrice == null || !crossPrice.isFinite() || crossPrice <= 0.0) {
                     rejections += rejection(
                         campaign,
                         slice.sliceIndex,
                         entryId,
-                        "Non-positive quantity or price (qty=$qty, price=${slice.price})"
+                        "Non-positive or non-finite quantity/price (qty=$qty, price=$crossPrice)"
                     )
                     rejections += rejection(
                         campaign,
@@ -196,13 +259,16 @@ class OrderStager(private val riskEngine: RiskEngine = RiskEngine()) {
                         side = side,
                         type = binanceType(slice.orderType),
                         qty = qty,
-                        price = slice.price,
+                        price = crossPrice,
                         stopPrice = if (slice.orderType == OrderType.PASSIVE_LIMIT) null else slice.price,
                         reduceOnly = false,
                         clientOrderId = entryId,
                         campaignId = campaign.id,
                         sliceIndex = slice.sliceIndex,
-                        takeProfitPrice = takeProfitPrice
+                        takeProfitPrice = takeProfitPrice,
+                        timeInForce = entryTimeInForce,
+                        postOnly = entryPostOnly,
+                        liquidityMode = policy.mode.name
                     )
                 }
 
@@ -241,11 +307,12 @@ class OrderStager(private val riskEngine: RiskEngine = RiskEngine()) {
                     clientOrderId = tpId,
                     campaignId = campaign.id,
                     sliceIndex = slice.sliceIndex,
-                    takeProfitPrice = takeProfitPrice
+                    takeProfitPrice = takeProfitPrice,
+                    liquidityMode = policy.mode.name
                 )
             }
         }
-        return StagingPlan(intents, rejections)
+        return StagingPlan(intents, rejections, deferred)
     }
 
     private fun rejectAll(campaigns: List<Campaign>, reason: String): List<StagingRejection> =
@@ -288,7 +355,9 @@ interface SignedOrderPort {
         reduceOnly: Boolean,
         clientOrderId: String,
         apiKey: CharArray,
-        secret: CharArray
+        secret: CharArray,
+        timeInForce: String? = null,
+        liquidityMode: String = ""
     ): BinanceSignedClient.OrderResult
 
     suspend fun cancelOrder(
@@ -326,7 +395,9 @@ object BinanceSignedOrderPort : SignedOrderPort {
         reduceOnly: Boolean,
         clientOrderId: String,
         apiKey: CharArray,
-        secret: CharArray
+        secret: CharArray,
+        timeInForce: String?,
+        liquidityMode: String
     ) = BinanceSignedClient.placeOrder(
         symbol = symbol,
         side = side,
@@ -337,7 +408,9 @@ object BinanceSignedOrderPort : SignedOrderPort {
         reduceOnly = reduceOnly,
         clientOrderId = clientOrderId,
         apiKey = apiKey,
-        secret = secret
+        secret = secret,
+        timeInForce = timeInForce,
+        liquidityMode = liquidityMode
     )
 
     override suspend fun cancelOrder(

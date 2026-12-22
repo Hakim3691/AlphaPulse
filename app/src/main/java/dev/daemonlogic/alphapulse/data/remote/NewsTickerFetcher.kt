@@ -14,6 +14,12 @@ import java.util.concurrent.TimeUnit
  * unreachable wire cannot blank the ticker; when everything fails the ticker is
  * simply absent.
  */
+/** One ticker refresh: the displayed text and the relevant headlines it scored. */
+data class NewsTickerSnapshot(
+    val tickerText: String = "",
+    val headlines: List<String> = emptyList()
+)
+
 object NewsTickerFetcher {
 
     private val client: OkHttpClient by lazy {
@@ -25,8 +31,11 @@ object NewsTickerFetcher {
     }
 
     /** Fetch and filter headlines + whale prints for [symbol]. Never throws. */
-    suspend fun fetchTicker(symbol: String): String = withContext(Dispatchers.IO) {
-        if (symbol.isBlank()) return@withContext ""
+    suspend fun fetchTicker(symbol: String): String = fetchSnapshot(symbol).tickerText
+
+    /** Fetch the ticker text and the relevant headline titles for [symbol]. Never throws. */
+    suspend fun fetchSnapshot(symbol: String): NewsTickerSnapshot = withContext(Dispatchers.IO) {
+        if (symbol.isBlank()) return@withContext NewsTickerSnapshot()
         val headlines = mutableListOf<NewsHeadline>()
         for ((source, url) in NewsTickerEngine.FEEDS) {
             runCatching {
@@ -67,6 +76,9 @@ object NewsTickerFetcher {
             }
         }.getOrDefault(emptyList())
         val relevant = NewsTickerEngine.headlinesForSymbol(headlines, symbol)
-        NewsTickerEngine.tickerText(relevant, whales, symbol)
+        NewsTickerSnapshot(
+            tickerText = NewsTickerEngine.tickerText(relevant, whales, symbol),
+            headlines = relevant.map { it.title }
+        )
     }
 }

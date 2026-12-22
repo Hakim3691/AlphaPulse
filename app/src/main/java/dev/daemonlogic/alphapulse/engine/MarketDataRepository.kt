@@ -8,7 +8,9 @@ data class OrderBookSnapshot(
     val asset: String,
     val bids: List<OrderBookLevel>,
     val asks: List<OrderBookLevel>,
-    val spreadPct: Double
+    val spreadPct: Double,
+    /** Monotonic wall-clock stamp of when this L2 snapshot was observed. */
+    val observedAtMs: Long = System.currentTimeMillis()
 )
 data class TakerTrade(
     val id: Long,

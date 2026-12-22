@@ -84,6 +84,27 @@ object AdaptiveConfig {
     const val L2_SWEEP_IMBALANCE_WEIGHT: Double = 0.70
     const val L2_SWEEP_THINNESS_WEIGHT: Double = 0.30
 
+    /** A book snapshot older than this cannot choose an execution mode. */
+    const val LIQUIDITY_SNAPSHOT_MAX_AGE_MS: Long = 5_000L
+
+    /** How long a DELAY_ENTRY decision holds before it is re-validated. */
+    const val DELAY_ENTRY_WAIT_MS: Long = 15_000L
+
+    /** A deferred entry older than this is dropped even if the coroutine wakes late. */
+    const val DELAY_ENTRY_TTL_MS: Long = 45_000L
+
+    /** Maximum reference-price move tolerated during a DELAY_ENTRY hold. */
+    const val DELAY_ENTRY_MAX_PRICE_DRIFT_PCT: Double = 0.50
+
+    /** Maximum spread tolerated when a deferred entry is released. */
+    const val DELAY_ENTRY_MAX_SPREAD_PCT: Double = 0.25
+
+    /** Minimum quoted depth per side required to release a deferred entry. */
+    const val DELAY_ENTRY_MIN_DEPTH_USD: Double = 5_000.0
+
+    /** Extreme funding magnitude that aborts a deferred entry. */
+    const val DELAY_ENTRY_MAX_ABS_FUNDING_PCT: Double = 0.02
+
     // ---- RAM ceilings (MiB) within the ~4 GB device budget ------------------
     const val REGIME_RAM_CAP_MB: Int = 2
     const val LIQUIDITY_RAM_CAP_MB: Int = 2

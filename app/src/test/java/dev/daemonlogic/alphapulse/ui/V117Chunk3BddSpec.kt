@@ -91,7 +91,7 @@ class V117Chunk3BddSpec {
         assertTrue("Evidence must show TAKER BUY chip", evidence.contains("TAKER BUY"))
         assertTrue("Evidence must show OI delta chip", evidence.contains("OI"))
         assertTrue("TAKER BUY must be wired conditionally not always unavailable",
-            liveEvidence.contains("if (takerBuyRatio == NEUTRAL_TAKER_RATIO) unavailable += FIELD_TAKER"))
+            liveEvidence.contains("if (!takerIsMeasured) unavailable += FIELD_TAKER"))
         assertTrue("Provider must pass takerBuyRatio",
             provider.contains("takerBuyRatio"))
     }

@@ -35,6 +35,9 @@ import dev.daemonlogic.alphapulse.data.remote.BinanceUserDataClient
 import dev.daemonlogic.alphapulse.data.remote.CoinGlassClient
 import dev.daemonlogic.alphapulse.data.remote.NewsTickerFetcher
 import dev.daemonlogic.alphapulse.domain.adaptive.AdaptiveConfig
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionEngine
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionPolicy
+import dev.daemonlogic.alphapulse.domain.quant.DepthTier
 import dev.daemonlogic.alphapulse.engine.CampaignBudget
 import dev.daemonlogic.alphapulse.engine.CampaignEngine
 import dev.daemonlogic.alphapulse.engine.BinanceSignedOrderPort
@@ -273,6 +276,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val orderStager = OrderStager(riskEngine)
     private val liveOrders = LiveOrderCoordinator(BinanceSignedOrderPort)
     private val consecutiveRejectsBySymbol = mutableMapOf<String, Int>()
+    /** Latest live L2 execution policy per symbol, produced from the streamed book. */
+    private val liquidityPolicies = java.util.concurrent.ConcurrentHashMap<String, LiquidityExecutionPolicy>()
     private var userDataJob: Job? = null
     private var lastPositionCheckMs = 0L
 
@@ -301,7 +306,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             consecutiveRejectsBySymbol[symbol] =
                 if (rejects > 0) (consecutiveRejectsBySymbol[symbol] ?: 0) + rejects else 0
         },
-        publish = { publishLiveOrderRecords() }
+        publish = { publishLiveOrderRecords() },
+        scope = viewModelScope,
+        liquidityPolicyFor = { symbol -> liquidityPolicies[symbol] },
+        riskEnvelopeFor = { _uiState.value.riskEnvelope },
+        venueHealthFor = { _uiState.value.venueHealth }
     )
 
     /** Client order ids the venue holds, as last reconciled. */
@@ -430,7 +439,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             _uiState.value.selectedAsset?.symbol?.let { refreshAdditiveEvidence(it) }
-        return liveProvider.universeFrom(screened, forecasts)
+        val snapshot = liveProvider.universeFrom(screened, forecasts)
+        // Wire CoinGlass funding so FUNDING availability reflects a fetched sample,
+        // including a legitimate 0.0 rate.
+        val fundingRates = runCatching { CoinGlassClient.fetchFundingRates() }.getOrDefault(emptyMap())
+        val enriched = snapshot.assets.map { asset ->
+            val rate = fundingRates[asset.symbol]?.first
+            if (rate != null) asset.copy(fundingRatePct = rate, fundingFetched = true) else asset
+        }
+        if (enriched.isNotEmpty()) liveProvider.updateLastUniverse(enriched)
+        return snapshot.copy(assets = enriched, isLive = snapshot.isLive)
     }
 
     private fun loadInitialData() {
@@ -561,6 +579,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             calibration = calibration,
             forecasts = forecastsBySymbol[chosen.symbol].orEmpty()
         )
+        viewModelScope.launch { liveProvider.fetchAndRecordHistoricalOi(chosen.symbol) }
         val evidence = liveProvider.buildEvidenceFrame(chosen)
         // Phase 4: preserve reconciled fills, then run the staging gate (§22 step 7, §36).
         // C-70: only admitted coins reach the gate; an offline seed stages nothing.
@@ -700,6 +719,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         startActiveDeltaMode(asset)
+        viewModelScope.launch { liveProvider.fetchAndRecordHistoricalOi(asset.symbol) }
 
         // Phase 3 (§8/§10): upgrade to the candle-driven level map + coin calibration
         // once loaded; the synchronous paint above keeps first response instant.
@@ -747,6 +767,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ?: inspectedAssetFor(symbol)
                 ?: return@launch
             if (_uiState.value.selectedAsset?.symbol == symbol) return@launch
+            viewModelScope.launch { liveProvider.fetchAndRecordHistoricalOi(symbol) }
             val assets = if (snapshot.assets.any { it.symbol == symbol }) snapshot.assets else snapshot.assets + chosen
             applyUniverseAndRecompute(assets, chosen, snapshot.isLive)
         }
@@ -930,6 +951,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 routeLiveBoards(regated)
                 startUserDataStreamIfNeeded()
             } else {
+                liveDesk.cancelPending(reason = "Operational mode changed to ${mode.displayName}")
                 userDataJob?.cancel()
                 userDataJob = null
             }
@@ -968,6 +990,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } else _uiState.value.campaigns
         )
         if (updated) {
+            // Purge DEFERRED timers before any venue cancel so no timer can fire into the kill.
+            liveDesk.cancelPending(reason = "Kill-Switch engaged")
             // §22/§27: engagement is not just local — pull every venue order too, and
             // record what each cancel did, so no board keeps claiming an order rests.
             viewModelScope.launch {
@@ -1072,6 +1096,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 invalidationScore = 85,
                 cooldownUntilTs = invalidationEngine.cooldownDeadline(System.currentTimeMillis())
             )
+            liveDesk.cancelPending(campaignId = campaignId, reason = "Hard flatten ${c.family.displayName}")
             currentCampaigns[index] = updated
             _uiState.value = _uiState.value.copy(
                 campaigns = currentCampaigns,
@@ -1155,6 +1180,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun acknowledgeOrphanedOrderWarning() {
         _uiState.value = _uiState.value.copy(isOrphanedOrderWarningOpen = false)
+        liveDesk.cancelPending(reason = "Suspension wipe")
         // Suspension wipe: immediately wipe API keys from RAM
         sessionManager.terminateSessionAndWipeRam()
         proactiveCycle.recordMinimizeEvent(warnedAndWiped = true)
@@ -1187,6 +1213,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ) {
             OrphanInterceptDecision.SHOW_INTERCEPT -> openOrphanedOrderWarning()
             OrphanInterceptDecision.WIPE_ONLY -> {
+                liveDesk.cancelPending(reason = "App backgrounded")
                 sessionManager.terminateSessionAndWipeRam()
                 // §38: RAM was wiped, but no intercept warned the operator.
                 proactiveCycle.recordMinimizeEvent(warnedAndWiped = false)
@@ -1220,6 +1247,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun terminateApiSession() {
+        liveDesk.cancelPending(reason = "API session terminated")
         liveWalletJob?.cancel()
         liveWalletJob = null
         sessionManager.terminateSessionAndWipeRam()
@@ -1574,6 +1602,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // 2. Order book stream (real best bid/ask with synthesized depth ladder)
         orderBookJob = viewModelScope.launch {
             liveProvider.orderBookStream(asset).collect { ob ->
+                val currentAsset = _uiState.value.selectedAsset?.takeIf { it.symbol == asset.symbol }
+                liquidityPolicies[asset.symbol] = LiquidityExecutionEngine.policy(
+                    symbol = asset.symbol,
+                    bids = ob.bids.map { DepthTier(price = it.price, quantity = it.size) },
+                    asks = ob.asks.map { DepthTier(price = it.price, quantity = it.size) },
+                    nowMs = System.currentTimeMillis(),
+                    observedAtMs = ob.observedAtMs,
+                    referencePrice = currentAsset?.lastPrice,
+                    fundingRatePct = currentAsset?.fundingRatePct
+                )
                 _uiState.value = _uiState.value.copy(orderBook = ob)
             }
         }
@@ -2070,6 +2108,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 prior.status == CampaignState.PARTIALLY_FILLED ||
                 prior.status == CampaignState.ACTIVE
             val nowDead = c.status == CampaignState.CANCELLED || c.status == CampaignState.SUPPRESSED
+            if (nowDead) {
+                liveDesk.cancelPending(campaignId = c.id, reason = "Campaign became ${c.status.name}")
+            }
             if (wasLive && nowDead && prior.entryLadder.any { it.isResting && !it.isFilled }) {
                 val creds = sessionManager.copyCredentials() ?: continue
                 val cancelled = BinanceSignedClient.cancelAllOpenOrders(c.asset, creds.first, creds.second)
@@ -2376,6 +2417,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        liveDesk.cancelPending(reason = "ViewModel cleared")
         activeDeltaJob?.cancel()
         orderBookJob?.cancel()
         takerFlowJob?.cancel()

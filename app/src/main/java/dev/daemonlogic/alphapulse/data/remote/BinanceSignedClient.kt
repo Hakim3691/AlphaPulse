@@ -176,9 +176,17 @@ object BinanceSignedClient {
         reduceOnly: Boolean = false,
         clientOrderId: String,
         apiKey: CharArray,
-        secret: CharArray
+        secret: CharArray,
+        timeInForce: String? = null,
+        liquidityMode: String = ""
     ): OrderResult = withContext(Dispatchers.IO) {
-        if (qty <= 0.0) return@withContext OrderResult.failure("Non-positive quantity")
+        if (!qty.isFinite() || qty <= 0.0) return@withContext OrderResult.failure("Non-positive or non-finite quantity")
+        if (price != null && (!price.isFinite() || price <= 0.0)) {
+            return@withContext OrderResult.failure("Non-positive or non-finite price")
+        }
+        if (stopPrice != null && (!stopPrice.isFinite() || stopPrice <= 0.0)) {
+            return@withContext OrderResult.failure("Non-positive or non-finite stop price")
+        }
         val params = mutableListOf(
             "symbol" to symbol,
             "side" to side,
@@ -192,12 +200,18 @@ object BinanceSignedClient {
         // rejected outright and a breakout/breakdown campaign never rests.
         if (orderType == "LIMIT" || orderType == "STOP") {
             params.add("price" to formatPrice(price ?: return@withContext OrderResult.failure("$orderType requires price")))
-            params.add("timeInForce" to "GTC")
+            val tif = timeInForce?.trim()?.uppercase() ?: "GTC"
+            if (tif !in SUPPORTED_TIME_IN_FORCE) {
+                return@withContext OrderResult.failure("Unsupported timeInForce: $timeInForce")
+            }
+            params.add("timeInForce" to tif)
         }
         if (stopPrice != null) params.add("stopPrice" to formatPrice(stopPrice))
         val (code, body) = signedRequest("POST", "/fapi/v1/order", params, apiKey, secret)
         parseOrderResult(code, body)
     }
+
+    private val SUPPORTED_TIME_IN_FORCE = setOf("GTC", "IOC", "FOK", "GTX")
 
     /** §22 amend a resting ladder slice (price and/or quantity) by clientOrderId. */
     suspend fun amendOrder(
@@ -362,7 +376,7 @@ object BinanceSignedClient {
     }
 
     private fun formatQty(qty: Double): String {
-        val rounded = Math.round(qty * 1000.0) / 1000.0
+        val rounded = Math.floor(qty * 1000.0 + 1e-9) / 1000.0
         return if (rounded == Math.floor(rounded) && rounded >= 1.0) rounded.toInt().toString() else rounded.toString()
     }
 

@@ -198,7 +198,21 @@ class AlphaPulseRepository(
      * would issue; without it a fast test would see every TTL as still fresh and could
      * never prove the hourly budget.
      */
-    private val clock: () -> Long = System::currentTimeMillis
+    private val clock: () -> Long = System::currentTimeMillis,
+    /**
+     * Whether the optional News Catalyst checkpoint is mounted and readable.
+     *
+     * Production reads the live model store. The seam lets the decision-path spec
+     * prove that a real ticker headline reaches the veto without downloading the
+     * 283 MB checkpoint.
+     */
+    private val newsModelReadyProvider: () -> Boolean = {
+        runCatching {
+            ModelDownloadStore.isReady(NewsCatalystEngine.MODEL_ID) &&
+                ModelDownloadStore.installedFile(NewsCatalystEngine.MODEL_ID)
+                    ?.let { it.isFile && it.length() > 0 } == true
+        }.getOrDefault(false)
+    }
 ) {
     /** One horizon's cached bars, refreshed at most once per bar (§73). */
     private data class CachedPatternSeries(val fetchedAt: Long, val candles: List<PatternCandle>, val fetchLatencyMs: Long)
@@ -1542,11 +1556,7 @@ class AlphaPulseRepository(
             bids = depthSnapshot?.bids ?: emptyList(),
             asks = depthSnapshot?.asks ?: emptyList()
         )
-        val newsModelReady = runCatching {
-            ModelDownloadStore.isReady(NewsCatalystEngine.MODEL_ID) &&
-                ModelDownloadStore.installedFile(NewsCatalystEngine.MODEL_ID)
-                    ?.let { it.isFile && it.length() > 0 } == true
-        }.getOrDefault(false)
+        val newsModelReady = newsModelReadyProvider()
         val news = NewsCatalystEngine.evaluate(newsHeadlines, modelReady = newsModelReady)
 
         val proposal = DecisionProposal(

@@ -7,6 +7,7 @@ import dev.daemonlogic.alphapulse.data.db.AppDatabase
 import dev.daemonlogic.alphapulse.data.db.DecisionRecordEntity
 import dev.daemonlogic.alphapulse.data.network.BinanceWebSocketManager
 import dev.daemonlogic.alphapulse.data.network.ResilientBinanceClient
+import dev.daemonlogic.alphapulse.domain.adaptive.NewsTickerEngine
 import dev.daemonlogic.alphapulse.domain.decision.DecisionSource
 import dev.daemonlogic.alphapulse.domain.decision.DecisionState
 import dev.daemonlogic.alphapulse.domain.decision.FakeNeedle3Bridge
@@ -296,6 +297,41 @@ class AssetEvaluationDecisionRecordBddSpec {
         assertTrue("ETH history leaked: $eth", eth.all { it.symbol == "ETHUSDT" })
     }
 
+    // ------------------------------------------- live ticker -> news veto path
+
+    @Test
+    fun `given a macro headline from the ticker when an evaluation runs then the news veto reaches the stored decision`() = runBlocking {
+        val rss = """
+            <rss><channel>
+              <item><title>FOMC emergency rate hike after exchange hack and liquidation cascade</title></item>
+            </channel></rss>
+        """.trimIndent()
+        val tickerHeadlines = NewsTickerEngine.headlinesForSymbol(
+            NewsTickerEngine.parseRss(rss, "CoinDesk"),
+            "BTCUSDT"
+        ).map { it.title }
+        assertTrue("The ticker must keep the macro headline: $tickerHeadlines", tickerHeadlines.isNotEmpty())
+
+        val newsReady = modelBackedRepository(tool = "decide_strong_long", confidence = 0.83, newsReady = true)
+        val result = newsReady.executeAssetEvaluation(
+            symbol = "BTCUSDT",
+            modelState = ModelState(),
+            newsHeadlines = tickerHeadlines
+        )
+
+        assertTrue("The macro headline must veto the directional route", result.decision.newsVeto)
+        assertEquals(DecisionState.NEUTRAL, result.decision.state)
+        assertEquals(DecisionSource.DETERMINISTIC, result.decision.source)
+        assertTrue(
+            "The reason must name the News Catalyst Engine veto: ${result.decision.reason}",
+            result.decision.reason.contains("News Catalyst Engine macro risk veto")
+        )
+        val row = db.decisionRecordDao().getAllDecisionRecords().single()
+        assertTrue("The stored decision must record the veto", row.newsVeto)
+        assertTrue("The macro headline must score negative sentiment", row.newsSentiment < 0.0)
+        assertEquals(DecisionState.NEUTRAL.name, row.state)
+    }
+
     // ---------------------------------------------------------------- fixtures
 
     /**
@@ -307,7 +343,8 @@ class AssetEvaluationDecisionRecordBddSpec {
     private fun modelBackedRepository(
         tool: String,
         confidence: Double,
-        reasoning: String = "both legs agree"
+        reasoning: String = "both legs agree",
+        newsReady: Boolean = false
     ): AlphaPulseRepository {
         val answer = "{\"function_calls\":[{\"name\":\"$tool\",\"arguments\":{}}]," +
             "\"suppressed_calls\":[],\"reasoning\":\"$reasoning\"," +
@@ -320,7 +357,8 @@ class AssetEvaluationDecisionRecordBddSpec {
             tsfmForecaster = NoTsfmForecaster(),
             decisionRouterProvider = {
                 Needle3DecisionRouter(engine = engine, weightsPathProvider = { checkpointPath })
-            }
+            },
+            newsModelReadyProvider = { newsReady }
         )
     }
 

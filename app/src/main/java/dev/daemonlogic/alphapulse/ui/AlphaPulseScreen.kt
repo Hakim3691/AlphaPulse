@@ -46,6 +46,7 @@ import dev.daemonlogic.alphapulse.ui.components.*
 import dev.daemonlogic.alphapulse.ui.theme.BrandDark
 import dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseUiState
 import dev.daemonlogic.alphapulse.ui.viewmodel.AlphaPulseViewModel
+import dev.daemonlogic.alphapulse.ui.viewmodel.liveHeadlinesFor
 
 @Composable
 fun AlphaPulseScreen(
@@ -283,6 +284,7 @@ private fun AlphaPulseAnalysis(
                 painPathPrior = uiState.painPathPrior,
                 onExportUniverseClick = { viewModel.export4TabUniverseCsv() },
                 modelStates = uiState.modelDownloads,
+                newsHeadlines = uiState.liveHeadlinesFor(uiState.selectedSymbol),
                 onDownloadModel = { viewModel.downloadModel(it) }
             )
 

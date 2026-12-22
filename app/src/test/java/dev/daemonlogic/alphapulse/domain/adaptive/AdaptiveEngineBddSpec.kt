@@ -137,7 +137,7 @@ class AdaptiveEngineBddSpec {
         assertTrue(bullish.sentiment > 0.0)
         assertEquals(0.0, empty.sentiment, 1e-12)
         assertFalse(empty.macroRiskVeto)
-        assertEquals("Ready", empty.status)
+        assertEquals(NewsCatalystEngine.STATUS_NO_HEADLINES, empty.status)
     }
 
     // -------------------------------------------------------- liquidity

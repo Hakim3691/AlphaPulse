@@ -87,6 +87,7 @@ fun TopWorkspaceCards(
     onExportUniverseClick: () -> Unit = {},
     // Directive §3 / C-57: the two TSFM quick actions live on the weights card now.
     modelStates: Map<String, ModelDownloadState> = emptyMap(),
+    newsHeadlines: List<String> = emptyList(),
     onDownloadModel: (String) -> Unit = {}
 ) {
     Column(
@@ -123,14 +124,17 @@ fun TopWorkspaceCards(
         }
 
         // Row 2: ML Ensemble Weights (Always Visible)
+        val liquidityStatus = decision?.executionMode?.takeIf { it.isNotBlank() } ?: "Not Verified"
         MlEnsembleWeightsCard(
             modelState = modelState,
             totalSettled = totalSettled,
             coneHitRate = coneHitRate,
             mountedModelIds = mountedModelIds,
             modelStates = modelStates,
+            newsHeadlines = newsHeadlines,
             onDownloadModel = onDownloadModel,
             regimeStatus = if (decision?.regimeFitted == true) "Ready" else "Not Fitted",
+            liquidityStatus = liquidityStatus,
             trainingStatus = trainingStatus,
             onRunBackgroundTraining = onRunBackgroundTraining
         )
@@ -568,6 +572,8 @@ fun MlEnsembleWeightsCard(
     coneHitRate: Double?,
     mountedModelIds: List<String> = emptyList(),
     modelStates: Map<String, ModelDownloadState> = emptyMap(),
+    newsHeadlines: List<String> = emptyList(),
+    liquidityStatus: String = "Not Verified",
     onDownloadModel: (String) -> Unit = {},
     regimeStatus: String = "Not Fitted",
     trainingStatus: String = "Idle",
@@ -674,6 +680,8 @@ fun MlEnsembleWeightsCard(
             val newsState = modelStates[ModelArtifacts.NEWS_CATALYST.modelId]
             val newsReady = newsState?.status == ModelLoadStatus.READY
             val newsDownloading = newsState?.status == ModelLoadStatus.DOWNLOADING
+            // The Liquidity pill must never claim Ready from a hardcoded stub: it follows
+            // the execution mode the evaluation actually routed (or stays unverified).
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -688,7 +696,7 @@ fun MlEnsembleWeightsCard(
                 AdaptiveEnginePill(
                     modifier = Modifier.weight(1f),
                     label = EnsembleWeighting.NEWS_CATALYST_ENGINE,
-                    status = NewsCatalystEngine.statusOf(newsReady),
+                    status = NewsCatalystEngine.statusOf(newsReady, newsHeadlines),
                     accent = if (newsReady) BrandBullish else BrandAmber,
                     tag = "engine_pill_news_catalyst",
                     onClick = if (newsReady || newsDownloading) null else ({
@@ -698,8 +706,8 @@ fun MlEnsembleWeightsCard(
                 AdaptiveEnginePill(
                     modifier = Modifier.weight(1f),
                     label = EnsembleWeighting.LIQUIDITY_EXECUTION_ENGINE,
-                    status = "Ready",
-                    accent = BrandAccent,
+                    status = liquidityStatus,
+                    accent = if (liquidityStatus == "Not Verified") BrandAmber else BrandAccent,
                     tag = "engine_pill_liquidity_execution"
                 )
             }

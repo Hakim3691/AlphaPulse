@@ -13,6 +13,9 @@ import dev.daemonlogic.alphapulse.data.model.StopLogic
 import dev.daemonlogic.alphapulse.data.model.TakeProfitTarget
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.data.remote.BinanceSignedClient
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityExecutionPolicy
+import dev.daemonlogic.alphapulse.domain.adaptive.LiquidityPlacementMode
+import dev.daemonlogic.alphapulse.domain.adaptive.MicroPressure
 import dev.daemonlogic.alphapulse.ui.CampaignLiveView
 import dev.daemonlogic.alphapulse.ui.LiveOrderStatus
 import dev.daemonlogic.alphapulse.ui.LiveOrderViewState
@@ -54,7 +57,9 @@ class LiveOrderDeskBddSpec {
             reduceOnly: Boolean,
             clientOrderId: String,
             apiKey: CharArray,
-            secret: CharArray
+            secret: CharArray,
+            timeInForce: String?,
+            liquidityMode: String
         ): BinanceSignedClient.OrderResult {
             placed += clientOrderId
             return place(clientOrderId)
@@ -101,7 +106,23 @@ class LiveOrderDeskBddSpec {
             },
             note = { campaignId, code, message -> notes += "$campaignId/$code/$message" },
             onRejectStreak = { symbol, rejects -> streaks += symbol to rejects },
-            publish = { publishes++ }
+            publish = { publishes++ },
+            liquidityPolicyFor = { symbol ->
+                LiquidityExecutionPolicy(
+                    symbol = symbol,
+                    mode = LiquidityPlacementMode.PASSIVE_MAKER,
+                    assessedAtMs = 0L,
+                    referencePrice = 150.0,
+                    bestBid = 149.5,
+                    bestAsk = 150.5,
+                    spreadPct = 0.1,
+                    bidDepthUsd = 100_000.0,
+                    askDepthUsd = 100_000.0,
+                    pressure = MicroPressure.NEUTRAL,
+                    fundingRatePct = 0.0,
+                    bookValid = true
+                )
+            }
         )
 
         fun board(campaignId: String): CampaignLiveView = LiveOrderViewState.project(
