@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 own `versionName` (`1.0.<versionCode>+<sha>`), which is stamped by CI.
 
 
+## [Unreleased]
+
+## [1.1.24] — 2026-12-22
+
+### Fixed
+
+- **Forecast horizon table is scoped to the selected coin.** `ForecastLedgerScope` binds the price prediction ledger to the selected coin and the active universe switches (`SHOW ALL`, `≤ $10 Only`, quant/verification gate). With no coin selected, a filtered-out coin, or zero verified coins, the table renders 0 rows with an explicit empty state (`No coin selected` / `No forecast rows match the active filter`) instead of every coin's rows.
+- **Selection and refresh re-key the ledgers.** `AlphaPulseViewModel` queries predictions per selected symbol, clears the previous coin's price, pattern and decision rows on a switch, and drops late emissions from a superseded symbol.
+- **Mobile layout and overflow regressions.** Header brand/status row no longer overlaps; data source chip and status pill ellipsize; filter chip row scrolls instead of clipping `S SHOW ALL`; `Low` price readout no longer clips `$0.00000`; `Baseline Init` mode no longer stacks vertically; narrow viewports stack the universe and spot-price cards.
+- **Derivatives provenance telemetry wiring.** `PublicDerivativesDataSource` now reports per-field sources to `DerivativesTelemetry`, and the Proactive Telemetry tab renders the DERIVATIVES PROVENANCE section.
+
+### Tests
+
+- Added `ForecastLedgerScopeBddSpec` and `PriceLedgerAssetScopeBddSpec` covering selected-coin scoping, deselected/empty state, filter-excluded coin, zero verified coins, horizon filtering and refresh/switch with no cross-coin bleed.
+- Full `:app:testDebugUnitTest` (1673 tests) and `:app:assembleDebug` pass; `scripts/check_integrity.py` passes (545 files).
+
 ## [1.1.23] — 2026-12-22
 
 ### Added

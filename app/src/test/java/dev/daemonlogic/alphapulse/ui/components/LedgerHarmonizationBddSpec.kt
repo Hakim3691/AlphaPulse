@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.daemonlogic.alphapulse.domain.presentation.ForecastLedgerScope
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +39,12 @@ class LedgerHarmonizationBddSpec {
                 horizonFilter = "ALL",
                 onFilterChange = {},
                 onClearClick = {},
-                onExportClick = {}
+                onExportClick = {},
+                scope = ForecastLedgerScope.resolve(
+                    predictions = emptyList(),
+                    selectedSymbol = "",
+                    screenedCoins = emptyList()
+                )
             )
         }
 

@@ -36,6 +36,8 @@ import dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedger
 import dev.daemonlogic.alphapulse.domain.catalogue.CatalogueLedgerInfo
 import dev.daemonlogic.alphapulse.domain.catalogue.TradeIdea
 import dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
+import androidx.compose.ui.platform.testTag
+import dev.daemonlogic.alphapulse.domain.presentation.ForecastScopeResult
 import dev.daemonlogic.alphapulse.domain.presentation.HorizonGroups
 import dev.daemonlogic.alphapulse.ui.theme.*
 import dev.daemonlogic.alphapulse.core.Formatters
@@ -53,6 +55,8 @@ fun PredictionLedgerSection(
     onFilterChange: (String) -> Unit,
     onClearClick: () -> Unit,
     onExportClick: () -> Unit,
+    /** Single source of truth for the asset/filter scope; rows in it are already scoped. */
+    scope: ForecastScopeResult,
     /** Settled rows are hidden by default; the toggle reveals them. */
     initiallyShowSettled: Boolean = false,
     /** C-66: the catalogue the price ledger cites, shown from its info action. */
@@ -62,14 +66,12 @@ fun PredictionLedgerSection(
     var catalogueOpen by remember { mutableStateOf(false) }
     val catalogue = catalogueIdeas.ifEmpty { TradeIdeasCatalog.all }
 
-    val pendingCount = predictions.count { !it.settled }
-    val settledCount = predictions.count { it.settled }
+    // Scope owns asset matching, the universe filters and the horizon filter. The table
+    // never reads the raw predictions list, so rows from another coin cannot leak in.
+    val filteredList = scope.rows
+    val pendingCount = filteredList.count { !it.settled }
+    val settledCount = filteredList.count { it.settled }
 
-    val filteredList = if (horizonFilter == "ALL") {
-        predictions
-    } else {
-        predictions.filter { it.horizonId == horizonFilter }
-    }
     // The ledger is a working list: a settled row has already been graded, so it only
     // appears when the user asks for it.
     val visibleList = filteredList.filter { showSettled || !it.settled }
@@ -301,13 +303,14 @@ fun PredictionLedgerSection(
             emptyContent = {
                 Text(
                     text = if (filteredList.isEmpty()) {
-                        "No predictions logged yet. Predictions settle automatically via online SGD."
+                        scope.emptyMessage
                     } else {
                         "No pending predictions for this filter. $settledCount settled row(s) hidden \u2014 SHOW ALL to review them."
                     },
                     color = TextTertiary,
                     fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.testTag("price_ledger_empty")
                 )
             }
         )

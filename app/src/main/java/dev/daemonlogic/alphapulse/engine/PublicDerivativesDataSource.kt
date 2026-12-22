@@ -84,6 +84,7 @@ object PublicDerivativesDataSource {
         shadowOpenInterestFetcher = { symbol -> CryptoJargonShadowAdapter.shadowOpenInterest(symbol) }
         shadowHistoricalOiFetcher = { symbol -> CryptoJargonShadowAdapter.shadowHistoricalOi(symbol) }
         _shadowDivergences.clear()
+        DerivativesTelemetry.reset()
     }
 
     fun clearShadowDivergences() = _shadowDivergences.clear()
@@ -103,13 +104,16 @@ object PublicDerivativesDataSource {
             runCatching { shadowFundingFetcher(symbol) }.getOrNull()?.let { sh ->
                 recordDivergence(symbol, "FUNDING", binance, sh)
             }
+            DerivativesTelemetry.reportFunding(DerivativesSource.BINANCE_REST.name)
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
         // Binance degraded or symbol missing -> try shadow (non-blocking, rate-limited).
         val shadow = shadowFundingFetcher(symbol)
         return if (shadow != null) {
+            DerivativesTelemetry.reportFunding(DerivativesSource.CRYPTO_JARGON_SHADOW.name)
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
+            DerivativesTelemetry.reportFunding(DerivativesSource.UNAVAILABLE.name)
             DerivativesField(null, FieldProvenance(DerivativesSource.UNAVAILABLE, false, 0L))
         }
     }
@@ -120,12 +124,15 @@ object PublicDerivativesDataSource {
             runCatching { shadowOpenInterestFetcher(symbol) }.getOrNull()?.let { sh ->
                 recordDivergence(symbol, "OPEN_INTEREST", binance, sh)
             }
+            DerivativesTelemetry.reportOpenInterest(DerivativesSource.BINANCE_REST.name)
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
         val shadow = shadowOpenInterestFetcher(symbol)
         return if (shadow != null) {
+            DerivativesTelemetry.reportOpenInterest(DerivativesSource.CRYPTO_JARGON_SHADOW.name)
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
+            DerivativesTelemetry.reportOpenInterest(DerivativesSource.UNAVAILABLE.name)
             DerivativesField(null, FieldProvenance(DerivativesSource.UNAVAILABLE, false, 0L))
         }
     }
@@ -135,18 +142,22 @@ object PublicDerivativesDataSource {
         cacheMutex.withLock {
             val cached = historicalOiCache[symbol]
             if (cached != null && nowMs - cached.first < 60_000L) {
+                DerivativesTelemetry.reportHistoricalOi(DerivativesSource.CACHE.name)
                 return DerivativesField(cached.second, FieldProvenance(DerivativesSource.CACHE, false, nowMs - cached.first))
             }
         }
         val binance = binanceHistoricalOiFetcher(symbol)
         if (!binance.isNullOrEmpty()) {
             cacheMutex.withLock { historicalOiCache[symbol] = nowMs to binance }
+            DerivativesTelemetry.reportHistoricalOi(DerivativesSource.BINANCE_REST.name)
             return DerivativesField(binance, FieldProvenance(DerivativesSource.BINANCE_REST, false, 0L))
         }
         val shadow = shadowHistoricalOiFetcher(symbol)
         return if (!shadow.isNullOrEmpty()) {
+            DerivativesTelemetry.reportHistoricalOi(DerivativesSource.CRYPTO_JARGON_SHADOW.name)
             DerivativesField(shadow, FieldProvenance(DerivativesSource.CRYPTO_JARGON_SHADOW, true, 0L))
         } else {
+            DerivativesTelemetry.reportHistoricalOi(DerivativesSource.UNAVAILABLE.name)
             DerivativesField(emptyList(), FieldProvenance(DerivativesSource.UNAVAILABLE, false, 0L))
         }
     }

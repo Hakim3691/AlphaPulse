@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.daemonlogic.alphapulse.data.model.ExecutionMode
@@ -134,12 +135,13 @@ fun AlphaPulseHeader(
             // Row 1 — Brand & Global Status
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -160,16 +162,29 @@ fun AlphaPulseHeader(
                         text = "AlphaPulse",
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 Row(
+                    modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End)
                 ) {
-                    vip?.let { DataSourceChip(status = it.universeStatus) }
-                    HeaderStatusPill(pipelineRunning, pipelineSecondsRemaining)
+                    vip?.let {
+                        DataSourceChip(
+                            status = it.universeStatus,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                    }
+                    HeaderStatusPill(
+                        pipelineRunning,
+                        pipelineSecondsRemaining,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                     val lastRefreshTapMs = remember { mutableStateOf(0L) }
                     IconButton(
                         onClick = {
@@ -474,7 +489,7 @@ private fun Modifier.tickerEdgeFade(): Modifier = drawWithContent {
 }
 
 @Composable
-private fun DataSourceChip(status: UniverseStatus) {
+private fun DataSourceChip(status: UniverseStatus, modifier: Modifier = Modifier) {
     if (status.provenance == UniverseProvenance.EMPTY) return
     val tone = when (status.provenance) {
         UniverseProvenance.LIVE -> Color(0xFF4EC287)
@@ -482,7 +497,7 @@ private fun DataSourceChip(status: UniverseStatus) {
         UniverseProvenance.SEED, UniverseProvenance.EMPTY -> Color(0xFFFFB74D)
     }
     Box(
-        modifier = Modifier
+        modifier = modifier
             .testTag("data_source_chip")
             .clip(RoundedCornerShape(10.dp))
             .background(tone.copy(alpha = 0.15f))
@@ -494,7 +509,9 @@ private fun DataSourceChip(status: UniverseStatus) {
             color = tone,
             fontWeight = FontWeight.Bold,
             fontSize = 9.sp,
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -652,10 +669,14 @@ private fun OrphanWarningButton(
 }
 
 @Composable
-private fun HeaderStatusPill(pipelineRunning: Boolean, pipelineSecondsRemaining: Int) {
+private fun HeaderStatusPill(
+    pipelineRunning: Boolean,
+    pipelineSecondsRemaining: Int,
+    modifier: Modifier = Modifier
+) {
     val tone = if (pipelineRunning) Color(0xFFFFB74D) else Color(0xFF4EC287)
     Box(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .background(tone.copy(alpha = 0.15f))
             .border(1.dp, tone.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
@@ -687,7 +708,10 @@ private fun HeaderStatusPill(pipelineRunning: Boolean, pipelineSecondsRemaining:
                 },
                 color = tone,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

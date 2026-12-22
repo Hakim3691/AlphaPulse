@@ -33,6 +33,7 @@ import dev.daemonlogic.alphapulse.data.model.ExecutionMode
 import dev.daemonlogic.alphapulse.data.model.VenueHealth
 import dev.daemonlogic.alphapulse.domain.adaptive.ModelHealthTelemetry
 import dev.daemonlogic.alphapulse.domain.adaptive.SourceType
+import dev.daemonlogic.alphapulse.engine.DerivativesTelemetry
 import dev.daemonlogic.alphapulse.engine.HardwareDiagnosticsProvider
 import dev.daemonlogic.alphapulse.ui.theme.AmberWarning
 import dev.daemonlogic.alphapulse.ui.theme.CardBackground
@@ -161,6 +162,24 @@ fun ProactiveTelemetryTab(state: MainUiState, modifier: Modifier = Modifier) {
                     val row = modelHealth[base.id] ?: base
                     healthBadgeRow(row.sourceType, "${row.label}", row.status)
                 }
+            }
+        }
+
+        item {
+            val derivatives by DerivativesTelemetry.state.collectAsState()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(CardBackground, RoundedCornerShape(10.dp))
+                    .border(1.dp, CardBorder, RoundedCornerShape(10.dp))
+                    .padding(12.dp)
+                    .testTag("telemetry_derivatives_provenance")
+            ) {
+                SectionTitle("DERIVATIVES PROVENANCE")
+                HealthRow("Funding", derivatives.fundingSource, derivatives.fundingSource == "BINANCE_REST")
+                HealthRow("Open interest", derivatives.openInterestSource, derivatives.openInterestSource == "BINANCE_REST" || derivatives.openInterestSource == "CACHE")
+                HealthRow("Historical OI", derivatives.historicalOiSource, derivatives.historicalOiSource != "UNAVAILABLE")
+                HealthRow("Shadow divergences", derivatives.shadowDivergenceCount.toString(), derivatives.shadowDivergenceCount == 0)
             }
         }
 

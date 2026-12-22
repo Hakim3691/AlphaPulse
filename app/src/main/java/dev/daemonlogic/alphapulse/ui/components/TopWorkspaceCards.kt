@@ -94,33 +94,62 @@ fun TopWorkspaceCards(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Row 1: Screened Universe Selector & Spot Price
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            ScreenedUniverseCard(
-                modifier = Modifier.weight(1.3f),
-                screenedCoins = screenedCoins,
-                allActiveCoins = allActiveCoins,
-                selectedSymbol = selectedSymbol,
-                under10Only = under10Only,
-                liveSpotPrice = spotPrice,
-                showAllActive = showAllActive,
-                onSelectCoin = onSelectCoin,
-                onToggleUnder10 = onToggleUnder10,
-                onToggleShowAll = onToggleShowAll,
-                onExportUniverseClick = onExportUniverseClick
-            )
-
-            SpotPriceCard(
-                modifier = Modifier.weight(1f),
-                spotPrice = spotPrice,
-                spotChange = spotChange,
-                high24h = high24h,
-                low24h = low24h,
-                painPathPrior = painPathPrior
-            )
+        // Row 1: Screened Universe Selector & Spot Price. Stack on narrow viewports so
+        // neither card is squeezed into clipped or wrapped readouts.
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val narrow = maxWidth < 400.dp
+            if (narrow) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ScreenedUniverseCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        screenedCoins = screenedCoins,
+                        allActiveCoins = allActiveCoins,
+                        selectedSymbol = selectedSymbol,
+                        under10Only = under10Only,
+                        liveSpotPrice = spotPrice,
+                        showAllActive = showAllActive,
+                        onSelectCoin = onSelectCoin,
+                        onToggleUnder10 = onToggleUnder10,
+                        onToggleShowAll = onToggleShowAll,
+                        onExportUniverseClick = onExportUniverseClick
+                    )
+                    SpotPriceCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        spotPrice = spotPrice,
+                        spotChange = spotChange,
+                        high24h = high24h,
+                        low24h = low24h,
+                        painPathPrior = painPathPrior
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    ScreenedUniverseCard(
+                        modifier = Modifier.weight(1.3f),
+                        screenedCoins = screenedCoins,
+                        allActiveCoins = allActiveCoins,
+                        selectedSymbol = selectedSymbol,
+                        under10Only = under10Only,
+                        liveSpotPrice = spotPrice,
+                        showAllActive = showAllActive,
+                        onSelectCoin = onSelectCoin,
+                        onToggleUnder10 = onToggleUnder10,
+                        onToggleShowAll = onToggleShowAll,
+                        onExportUniverseClick = onExportUniverseClick
+                    )
+                    SpotPriceCard(
+                        modifier = Modifier.weight(1f),
+                        spotPrice = spotPrice,
+                        spotChange = spotChange,
+                        high24h = high24h,
+                        low24h = low24h,
+                        painPathPrior = painPathPrior
+                    )
+                }
+            }
         }
 
         // Row 2: ML Ensemble Weights (Always Visible)
@@ -210,11 +239,7 @@ fun ScreenedUniverseCard(
             .padding(10.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = UniverseSelectionLabel.title(showAllActive),
                     color = TextTertiary,
@@ -222,10 +247,14 @@ fun ScreenedUniverseCard(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f).testTag("universe_card_title")
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().testTag("universe_card_title")
                 )
 
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -454,14 +483,18 @@ fun ScreenedUniverseCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = UniverseSelectionLabel.footer(showAllActive),
                     color = TextTertiary,
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.testTag("universe_card_footer")
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).testTag("universe_card_footer")
                 )
                 Text(
                     text = UniverseSelectionLabel.badge(visibleCoins.size),
@@ -469,6 +502,8 @@ fun ScreenedUniverseCard(
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
                     modifier = Modifier.testTag("universe_card_badge")
                 )
             }
@@ -506,6 +541,7 @@ fun SpotPriceCard(
             )
 
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -517,7 +553,8 @@ fun SpotPriceCard(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
                 Box(
                     modifier = Modifier
@@ -539,15 +576,31 @@ fun SpotPriceCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text("High", color = TextTertiary, fontSize = 9.sp)
-                    Text(formatPrice(high24h), color = TextSecondary, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    Text(
+                        formatPrice(high24h),
+                        color = TextSecondary,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text("Low", color = TextTertiary, fontSize = 9.sp)
-                    Text(formatPrice(low24h), color = TextSecondary, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
+                    Text(
+                        formatPrice(low24h),
+                        color = TextSecondary,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
@@ -595,20 +648,24 @@ fun MlEnsembleWeightsCard(
             .padding(12.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = "ML ENSEMBLE WEIGHTS",
                     color = TextTertiary,
                     fontSize = 9.sp,
                     fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
+                // Let the action row scroll instead of squeezing the mode badge into a
+                // one-character-wide column on narrow screens.
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -637,7 +694,8 @@ fun MlEnsembleWeightsCard(
                             fontSize = 8.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false
                         )
                     }
                     Box(
@@ -652,7 +710,10 @@ fun MlEnsembleWeightsCard(
                             color = if (modelState.mode.contains("SGD")) BrandAccent else TextSecondary,
                             fontSize = 9.sp,
                             fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -723,7 +784,11 @@ fun MlEnsembleWeightsCard(
                     color = TextSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 9.sp
+                    fontSize = 9.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -731,7 +796,9 @@ fun MlEnsembleWeightsCard(
                         text = "VALID $totalSettled",
                         color = TextTertiary,
                         fontFamily = FontFamily.Monospace,
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Text(
                         text = "CONE " + (
@@ -740,7 +807,9 @@ fun MlEnsembleWeightsCard(
                         color = BrandBullish,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 9.sp
+                        fontSize = 9.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -824,7 +893,8 @@ private fun AdaptiveEnginePill(
             fontSize = 7.sp,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

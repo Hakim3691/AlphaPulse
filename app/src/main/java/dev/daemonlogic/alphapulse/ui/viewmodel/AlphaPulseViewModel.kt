@@ -561,13 +561,27 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun observePredictions() {
         viewModelScope.launch {
-            repository.allPredictionsFlow.collect { allList ->
+            uiState
+                .map { it.selectedSymbol }
+                .distinctUntilChanged()
+                .collectLatest { symbol ->
+                    // Re-key on selection: no coin means no rows, and a coin switch drops
+                    // the previous coin's snapshot before the new symbol's query emits.
+                    if (symbol.isBlank()) {
+                        _uiState.update { state -> state.withClearedPredictions() }
+                        return@collectLatest
+                    }
+                    _uiState.update { state ->
+                        if (state.selectedSymbol != symbol) state
+                        else state.withClearedPredictions()
+                    }
+                    repository.getPredictionsBySymbolFlow(symbol).collect { coinList ->
                 _uiState.update { state ->
-                    val coinList = if (state.selectedSymbol.isNotBlank()) {
-                        allList.filter { it.symbol == state.selectedSymbol }
-                    } else allList
+                    // A late emission from a superseded symbol is refused, not shown.
+                    if (state.selectedSymbol != symbol) return@update state
+                    val scopedList = coinList.filter { it.symbol == symbol }
 
-                    val settled = coinList.filter { it.settled }
+                    val settled = scopedList.filter { it.settled }
                     val hitRate = if (settled.isNotEmpty()) {
                         (settled.count { it.inCone == true }.toDouble() / settled.size) * 100.0
                     } else null
@@ -600,7 +614,7 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                     val isHTF = (count30m >= 2 && count1h >= 1) || passesHitGate(htfRate, htfN)
 
                     val next = state.copy(
-                        predictions = coinList,
+                        predictions = scopedList,
                         totalSettledForCoin = settled.size,
                         coneHitRateForCoin = hitRate,
                         ltfHitRate = ltfRate,
@@ -619,9 +633,27 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                         decisionLedger = DecisionLedgerJoin.settle(next.decisionHistory, next.predictions)
                     )
                 }
-            }
+                    }
+                }
         }
     }
+
+    /** Clears the per-coin price ledger snapshot and its derived readiness counters. */
+    private fun AlphaPulseUiState.withClearedPredictions(): AlphaPulseUiState = copy(
+        predictions = emptyList(),
+        totalSettledForCoin = 0,
+        coneHitRateForCoin = null,
+        ltfHitRate = null,
+        mtfHitRate = null,
+        htfHitRate = null,
+        isLTFReady = false,
+        isMTFReady = false,
+        isHTFReady = false,
+        ltfSettled = 0,
+        mtfSettled = 0,
+        htfSettled = 0,
+        decisionLedger = DecisionLedgerJoin.settle(decisionHistory, emptyList())
+    )
 
     /**
      * §21/§29: follow the selected asset's recorded verdicts.
@@ -639,6 +671,11 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                     if (symbol.isBlank()) {
                         _uiState.update { it.copy(decisionHistory = emptyList()) }
                         return@collectLatest
+                    }
+                    // Drop the previous asset's verdicts before the new query emits.
+                    _uiState.update { state ->
+                        if (state.selectedSymbol != symbol) state
+                        else state.copy(decisionHistory = emptyList(), decisionLedger = emptyList())
                     }
                     repository.getDecisionHistoryFlow(symbol).collect { records ->
                         _uiState.update { state ->
@@ -667,6 +704,11 @@ class AlphaPulseViewModel(application: Application) : AndroidViewModel(applicati
                     if (symbol.isBlank()) {
                         _uiState.update { it.copy(patternLedger = emptyList()) }
                         return@collectLatest
+                    }
+                    // Drop the previous asset's pattern rows before the new query emits.
+                    _uiState.update { state ->
+                        if (state.selectedSymbol != symbol) state
+                        else state.copy(patternLedger = emptyList())
                     }
                     repository.patternLedgerFlow(symbol).collect { rows ->
                         _uiState.update { it.copy(patternLedger = rows) }

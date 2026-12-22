@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.daemonlogic.alphapulse.domain.catalogue.TradeIdeasCatalog
 import dev.daemonlogic.alphapulse.domain.decision.Needle3Engine
+import dev.daemonlogic.alphapulse.domain.presentation.ForecastLedgerScope
 import dev.daemonlogic.alphapulse.engine.ReadinessProgress
 import dev.daemonlogic.alphapulse.engine.VenueHealthVerdict
 import dev.daemonlogic.alphapulse.ui.components.*
@@ -306,10 +307,21 @@ private fun AlphaPulseAnalysis(
                 mountedModelIds = uiState.mountedModelIds
             )
 
-            // Prediction Audit Ledger (Always Visible)
+            // Prediction Audit Ledger (Always Visible). The scope binds the table to the
+            // selected coin and the same switches/gates the universe selector applies.
+            val forecastScope = ForecastLedgerScope.resolve(
+                predictions = uiState.predictions,
+                selectedSymbol = uiState.selectedSymbol,
+                screenedCoins = uiState.screenedCoins,
+                activeCoins = uiState.allActiveCoins,
+                showAllActive = uiState.showAllActive,
+                under10Only = uiState.under10Only,
+                horizonFilter = uiState.horizonFilter
+            )
             PredictionLedgerSection(
                 predictions = uiState.predictions,
                 horizonFilter = uiState.horizonFilter,
+                scope = forecastScope,
                 onFilterChange = { viewModel.setHorizonFilter(it) },
                 onClearClick = { viewModel.clearLedger() },
                 onExportClick = { viewModel.exportAndShareAuditCsv() },
